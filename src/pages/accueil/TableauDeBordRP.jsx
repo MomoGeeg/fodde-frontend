@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { Bloc, Carte } from "@/components/tableau/Blocs";
 import { dateCourte, montant } from "@/lib/format";
 import { enRetard, joursAvant, usePortefeuille } from "./portefeuille";
@@ -72,6 +72,14 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Link
+          to="/acquisitions/nouvelle"
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-dark"
+        >
+          <Plus size={16} /> Demander un achat
+        </Link>
+      </div>
       <Bloc titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
         {chargeProjets ? (
           <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
