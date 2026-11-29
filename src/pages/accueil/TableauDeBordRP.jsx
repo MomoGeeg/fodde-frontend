@@ -12,20 +12,47 @@ import { useAcquisitions } from "@/api/acquisitions";
 // clés du portefeuille, l'état de chaque projet en cours et les activités à suivre.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Budget de chaque projet en cours : total, dépensé, reste. */
+function BudgetsParProjet({ lignes, chargement }) {
+  if (chargement || !lignes.length) return null;
+  return (
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {lignes.map(({ projet: p }) => {
+        const budget = Number(p.budgetTotal) || 0;
+        const depense = Number(p.montantDepense) || 0;
+        const taux = budget > 0 ? Math.min(100, Math.round((depense / budget) * 100)) : 0;
+        return (
+          <Link
+            key={p.id}
+            to={`/projets/${p.id}`}
+            className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-primary/40"
+          >
+            <p className="truncate text-sm font-medium text-gray-900">{p.titre}</p>
+            <p className="text-xs text-gray-500">{p.code}</p>
+            <p className="mt-2 text-lg font-semibold tabular-nums text-gray-900">{montant(budget)}</p>
+            <div className="mt-2 h-1.5 rounded-full bg-gray-100">
+              <div className="h-1.5 rounded-full bg-primary" style={{ width: `${taux}%` }} />
+            </div>
+            <p className="mt-1 text-xs tabular-nums text-gray-500">
+              Dépensé {montant(depense)} · Reste {montant(p.budgetRestant ?? budget - depense)}
+            </p>
+          </Link>
+        );
+      })}
+    </section>
+  );
+}
+
 export default function TableauDeBordRP() {
   const {
     projets,
     chargeProjets,
-    chargeBudget,
     chargeActivites,
     lignesProjets,
     toutesActivites,
     retards,
     actifs,
     termines,
-    budgetTotal,
-    prevuTotal,
-    depenseTotal,
   } = usePortefeuille();
   const { data: acquisitions = [] } = useAcquisitions();
 
@@ -72,6 +99,8 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="space-y-6">
+      <BudgetsParProjet lignes={lignesProjets} chargement={chargeProjets} />
+
       <Bloc titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
         {chargeProjets ? (
           <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
@@ -95,16 +124,9 @@ export default function TableauDeBordRP() {
         )}
       </Bloc>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Carte libelle="Projets en cours" valeur={actifs.length} chargement={chargeProjets} />
         <Carte libelle="Projets terminés" valeur={termines.length} chargement={chargeProjets} />
-        <Carte libelle="Budget des projets en cours" valeur={montant(budgetTotal)} chargement={chargeBudget} />
-        <Carte
-          libelle="Dépensé"
-          valeur={montant(depenseTotal)}
-          detail={prevuTotal > 0 ? `${Math.round((depenseTotal / prevuTotal) * 100)} % du budget ventilé` : null}
-          chargement={chargeBudget}
-        />
         <Carte libelle="Activités en retard" valeur={retards.length} chargement={chargeActivites} />
       </section>
 

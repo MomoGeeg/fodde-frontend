@@ -6,6 +6,8 @@ import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { ChampsRubriques } from "./RepartitionBudget";
+import { RUBRIQUES_VIDES, plafondRubriques, totalRubriques, versApi } from "@/lib/rubriques";
 
 const DEVISES = ["XOF", "EUR", "USD"];
 
@@ -18,6 +20,7 @@ const CHAMPS_ETAPE_1 = [
   "bailleur",
   "chefProjetId",
 ];
+const CHAMPS_ETAPE_2 = ["dateDebut", "dateFin", "budgetTotal", "resultats"];
 
 const emptyForm = {
   code: "",
@@ -69,10 +72,10 @@ function FormInput({
   );
 }
 
-function Etapes({ etape }) {
+function Etapes({ etape, etapes }) {
   return (
     <ol className="flex items-center gap-3">
-      {ETAPES.map((libelle, i) => {
+      {etapes.map((libelle, i) => {
         const n = i + 1;
         const faite = n < etape;
         const active = n === etape;
@@ -103,11 +106,15 @@ function Etapes({ etape }) {
 export default function ProjetForm() {
   const { id } = useParams();
   const isEditMode = !!id;
+  // En création, une troisième étape répartit le budget en rubriques.
+  const etapes = isEditMode ? ETAPES : [...ETAPES, "Répartition du budget"];
+  const derniere = etapes.length;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const [form, setForm] = useState(emptyForm);
   const [resultats, setResultats] = useState([""]);
+  const [rubriques, setRubriques] = useState(RUBRIQUES_VIDES);
   const [errors, setErrors] = useState({});
   const [etape, setEtape] = useState(1);
 
@@ -188,8 +195,6 @@ export default function ProjetForm() {
     if (!form.zoneGeographique.trim())
       errs.zoneGeographique = "La zone géographique est obligatoire";
     if (!form.bailleur.trim()) errs.bailleur = "Le bailleur est obligatoire";
-    if (!form.chefProjetId)
-      errs.chefProjetId = "Le chargé de projet est obligatoire";
     if (!form.dateDebut) errs.dateDebut = "La date de début est obligatoire";
     if (!form.dateFin) {
       errs.dateFin = "La date de fin est obligatoire";
@@ -202,6 +207,9 @@ export default function ProjetForm() {
     ) {
       errs.budgetTotal = "Le budget doit être supérieur à 0";
     }
+    if (!isEditMode && totalRubriques(rubriques) > plafondRubriques(form.budgetTotal) + 0.005) {
+      errs.repartition = "Les rubriques dépassent 90 % du budget";
+    }
     if (!isEditMode && resultats.filter((r) => r.trim()).length === 0) {
       errs.resultats = "Au moins un résultat attendu est obligatoire";
     }
@@ -212,20 +220,24 @@ export default function ProjetForm() {
     Object.fromEntries(
       Object.entries(errs).filter(([k]) => CHAMPS_ETAPE_1.includes(k)),
     );
+  const erreursEtape2 = (errs) =>
+    Object.fromEntries(
+      Object.entries(errs).filter(([k]) => CHAMPS_ETAPE_2.includes(k)),
+    );
 
   const suivant = () => {
-    const errs = erreursEtape1(validate());
+    const errs = etape === 1 ? erreursEtape1(validate()) : erreursEtape2(validate());
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       toast.error("Veuillez corriger les erreurs du formulaire");
       return;
     }
-    setEtape(2);
+    setEtape(etape + 1);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (etape === 1) {
+    if (etape < derniere) {
       suivant();
       return;
     }
@@ -233,6 +245,7 @@ export default function ProjetForm() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       if (Object.keys(erreursEtape1(errs)).length > 0) setEtape(1);
+      else if (Object.keys(erreursEtape2(errs)).length > 0) setEtape(2);
       toast.error("Veuillez corriger les erreurs du formulaire");
       return;
     }
@@ -247,7 +260,9 @@ export default function ProjetForm() {
       dateFin: form.dateFin,
       budgetTotal: parseFloat(form.budgetTotal),
       devise: form.devise,
-      chefProjetId: form.chefProjetId,
+      chefProjetId: form.chefProjetId || null,
+      repartition:
+        isEditMode || totalRubriques(rubriques) === 0 ? undefined : versApi(rubriques),
       resultats: isEditMode
         ? undefined
         : resultats.map((r) => r.trim()).filter(Boolean),
@@ -301,7 +316,7 @@ export default function ProjetForm() {
             {isEditMode ? "Modifier le projet" : "Nouveau projet"}
           </h1>
         </div>
-        <Etapes etape={etape} />
+        <Etapes etape={etape} etapes={etapes} />
       </div>
 
       <form
@@ -378,14 +393,15 @@ export default function ProjetForm() {
               <FieldError msg={errors.bailleur} />
             </div>
 
+            {isEditMode && (
             <div>
-              <FormLabel required>Chargé de projet</FormLabel>
+              <FormLabel>Chargé de projet</FormLabel>
               <select
                 value={form.chefProjetId}
                 onChange={set("chefProjetId")}
                 className={CHAMP}
               >
-                <option value="">Choisir</option>
+                <option value="">Non désigné</option>
                 {charges.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nom}
@@ -394,6 +410,7 @@ export default function ProjetForm() {
               </select>
               <FieldError msg={errors.chefProjetId} />
             </div>
+            )}
           </div>
         )}
 
@@ -497,6 +514,18 @@ export default function ProjetForm() {
           </div>
         )}
 
+        {etape === 3 && (
+          <div className="space-y-2 p-6">
+            <ChampsRubriques
+              valeurs={rubriques}
+              onChange={setRubriques}
+              budget={form.budgetTotal}
+              devise={form.devise}
+            />
+            <FieldError msg={errors.repartition} />
+          </div>
+        )}
+
         {/* Actions */}
         <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
           {etape === 1 ? (
@@ -522,11 +551,23 @@ export default function ProjetForm() {
             <>
               <button
                 type="button"
-                onClick={() => setEtape(1)}
+                onClick={() => setEtape(etape - 1)}
                 className="mr-auto rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 Précédent
               </button>
+              {etape < derniere ? (
+                <button
+                  type="submit"
+                  className="rounded-lg px-5 py-2 text-sm font-medium text-white transition-colors"
+                  style={{
+                    background: "linear-gradient(135deg, #5A9C3A, #4A7C2F)",
+                  }}
+                >
+                  Suivant
+                </button>
+              ) : (
+              <>
               {!isEditMode && (
                 <button
                   type="submit"
@@ -558,6 +599,8 @@ export default function ProjetForm() {
                     ? "Enregistrer"
                     : "Soumettre à validation"}
               </button>
+              </>
+              )}
             </>
           )}
         </div>

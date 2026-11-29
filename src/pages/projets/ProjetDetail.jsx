@@ -26,6 +26,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import TabPerimetres from "./TabPerimetres";
 import TabEquipe from "./TabEquipe";
+import { BlocRepartition } from "./RepartitionBudget";
 import { TYPES_ACTIVITE } from "@/api/animateurs";
 import PiecesActivite from "@/components/activites/PiecesActivite";
 
@@ -195,7 +196,7 @@ function InfoRow({ label, children }) {
 }
 
 // ─── Onglet Infos générales ───────────────────────────────────────────────
-function TabInfos({ projet, users }) {
+function TabInfos({ projet, users, peutRepartir }) {
   const responsable = users.find((u) => u.id === projet.responsableId);
 
   return (
@@ -213,7 +214,7 @@ function TabInfos({ projet, users }) {
           <InfoRow label="Titre">{projet.titre}</InfoRow>
           <InfoRow label="Zone géographique">{projet.zoneGeographique}</InfoRow>
           <InfoRow label="Bailleur">{projet.bailleur}</InfoRow>
-          <InfoRow label="Chargé de projet">{projet.chefProjetNom}</InfoRow>
+          <InfoRow label="Chargé de projet">{projet.chefProjetNom ?? "Non désigné"}</InfoRow>
           <InfoRow label="Statut">
             <StatusBadge statut={projet.statut} />
           </InfoRow>
@@ -267,6 +268,8 @@ function TabInfos({ projet, users }) {
           </InfoRow>
         </dl>
       </div>
+
+      <BlocRepartition projet={projet} peutModifier={peutRepartir} />
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
         <h3 className="text-sm font-semibold text-gray-700 mb-3">
@@ -1605,7 +1608,13 @@ export default function ProjetDetail() {
       </div>
 
       {/* Contenu des onglets */}
-      {activeTab === "infos" && <TabInfos projet={projet} users={users} />}
+      {activeTab === "infos" && (
+        <TabInfos
+          projet={projet}
+          users={users}
+          peutRepartir={canManage && !["CLOTURE", "ARCHIVE"].includes(projet.statut)}
+        />
+      )}
 
       {activeTab === "equipe" && (
         <TabEquipe
