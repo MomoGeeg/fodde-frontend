@@ -31,7 +31,7 @@ const dansJours = (n) => {
 
 /** Demandes qui attendent la décision du SE, et les missions (pour le terrain). */
 async function chargerSE() {
-  const [depenses, missions, allocations, documents, alertes, depensesMois] = await Promise.all([
+  const [depenses, missions, allocations, documents, alertes, depensesMois, acquisitions] = await Promise.all([
     liste("/api/depenses?statut=EN_APPROBATION_SE"),
     liste("/api/missions"),
     liste("/api/allocations/en-validation"),
@@ -41,8 +41,17 @@ async function chargerSE() {
       .get("/api/depenses/stats/mois-courant")
       .then((r) => r.data?.total ?? 0)
       .catch(() => null),
+    liste("/api/acquisitions"),
   ]);
-  return { depenses, missions, allocations, documents, alertes: alertes.filter((a) => !a.lue), depensesMois };
+  return {
+    depenses,
+    missions,
+    allocations,
+    documents,
+    alertes: alertes.filter((a) => !a.lue),
+    depensesMois,
+    bons: acquisitions.filter((a) => a.statut === "BON_COMMANDE" && !a.conformeDe),
+  };
 }
 
 function Ligne({ lien, gauche, classeGauche = "text-primary", titre, detail, droite }) {
@@ -67,12 +76,20 @@ export default function TableauDeBordSE() {
   const se = useQuery({ queryKey: ["accueil", "se"], queryFn: chargerSE, staleTime: 60_000 });
   const { data: employes = [], isLoading: chargeEmployes } = useEmployes();
   const { data: conges = [] } = useConges();
-  const d = se.data ?? { depenses: [], missions: [], allocations: [], documents: [], alertes: [], depensesMois: null };
+  const d = se.data ?? { depenses: [], missions: [], allocations: [], documents: [], alertes: [], depensesMois: null, bons: [] };
 
   const aujourdhui = iso(new Date());
 
   // ── À valider ─────────────────────────────────────────────────────────────
   const aValider = [
+    ...d.bons.map((a) => ({
+      id: `bc-${a.id}`,
+      lien: `/acquisitions/${a.id}`,
+      type: "Bon de commande",
+      titre: a.designation,
+      detail: [a.bonNumero, a.bonFournisseur, a.projetCode].filter(Boolean).join(" · "),
+      montant: a.bonMontant,
+    })),
     ...d.depenses.map((x) => ({
       id: `d-${x.id}`,
       lien: `/finances/depenses/${x.id}`,

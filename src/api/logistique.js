@@ -107,7 +107,7 @@ export function useAcquisitionsAInventorier(actif) {
         api.get("/api/logistique/materiels").then(tableau),
       ]);
       const deja = new Set(materiels.map((m) => m.acquisitionId).filter(Boolean));
-      return acquisitions.filter((a) => a.statut === "VALIDEE" && !deja.has(a.id));
+      return acquisitions.filter((a) => a.statut === "CONFORME" && !deja.has(a.id));
     },
     enabled: !!actif,
   });

@@ -91,8 +91,8 @@ export const MENU = {
   pasPret: [],
   /** Les RH gèrent le personnel : pas de missions ni d'achats à demander. */
   sansDemandesTerrain: [R.RH],
-  /** Achats : lancés par le coordonnateur du projet, traités par le RAF et le RP. */
-  acquisitions: [R.CP, R.RP, R.RAF, R.SE, R.ADMIN, R.LOG],
+  /** Achats : demandés par tout utilisateur, validés par le RP et le RAF, bon du comptable, vérifiés par le RAF et le DE. */
+  acquisitions: Object.values(R),
   /** Techniciens, animateurs et superviseurs : congés seulement. */
   sansMissions: [R.RH, R.TT, R.SUP, R.ANIM],
   terrain: [R.TT, R.SUP, R.ANIM],

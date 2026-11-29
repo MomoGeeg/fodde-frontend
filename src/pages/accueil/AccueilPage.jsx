@@ -1,3 +1,4 @@
+import { estATraiter } from "@/api/acquisitions";
 import api from "@/api/axios";
 import { R, aAcces, estTerrain, sansDemandesTerrain } from "@/lib/navigation";
 import useAuthStore from "@/stores/auth.store";
@@ -47,9 +48,6 @@ async function chargerATraiter(roles, userId) {
           "/missions",
         ),
       ),
-      liste("/api/acquisitions").then((a) =>
-        ajouter("Acquisitions à valider", a.filter((x) => x.statut === "EN_ATTENTE").length, "/acquisitions"),
-      ),
       liste("/api/conges/en-attente").then((c) =>
         ajouter("Congés à approuver", c.filter((x) => x.statut === "VALIDE_RH").length, "/conges"),
       ),
@@ -85,10 +83,11 @@ async function chargerATraiter(roles, userId) {
     );
   }
 
-  if (aAcces(roles, [R.RP])) {
+  // Acquisitions : validation (RP, RAF), bon de commande (comptable), vérification (RAF, DE)
+  if (aAcces(roles, [R.RP, R.RAF, R.COMPTABLE, R.SE])) {
     appels.push(
       liste("/api/acquisitions").then((a) =>
-        ajouter("Achats à valider", a.filter((x) => x.statut === "ATTENTE_RP").length, "/acquisitions"),
+        ajouter("Acquisitions à traiter", a.filter((x) => estATraiter(x, roles)).length, "/acquisitions"),
       ),
     );
   }
@@ -129,7 +128,8 @@ async function chargerMesDemandes(roles, userId) {
     { libelle: "Missions en préparation", nombre: compter(missions, ["SOUMISE", "APPROUVEE_N1", "ORGANISEE", "EN_VALIDATION_SE", "VALIDEE"]), lien: "/missions?vue=toutes" },
     { libelle: "Missions prêtes à venir", nombre: missions.filter((x) => x.statut === "PRETE" && x.dateFin >= new Date().toISOString().slice(0, 10)).length, lien: "/missions?vue=toutes" },
     { libelle: "Achats en attente", nombre: compter(achats, ["EN_ATTENTE"]), lien: "/acquisitions?vue=toutes" },
-    { libelle: "Achats validés", nombre: compter(achats, ["VALIDEE"]), lien: "/acquisitions?vue=toutes" },
+    { libelle: "Achats approuvés", nombre: compter(achats, ["APPROUVEE", "BON_COMMANDE"]), lien: "/acquisitions?vue=toutes" },
+    { libelle: "Achats conformes", nombre: compter(achats, ["CONFORME"]), lien: "/acquisitions?vue=toutes" },
     { libelle: "Congés en attente", nombre: compter(conges, ["EN_ATTENTE", "VALIDE_RH"]), lien: "/conges?vue=toutes" },
     { libelle: "Congés approuvés à venir", nombre: conges.filter((c) => c.statut === "APPROUVE" && c.dateFin >= new Date().toISOString().slice(0, 10)).length, lien: "/conges?vue=toutes" },
   ].filter((r) => r.nombre > 0);
