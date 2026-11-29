@@ -61,6 +61,11 @@ export function usePortefeuille() {
       bailleurs,
       budget: Number(p.budgetTotal) || t.prevu,
       ...t,
+      // Dépensé : dépenses validées imputées au projet (comme sur la fiche et la règle de budget).
+      ...(p.montantDepense != null && {
+        depense: Number(p.montantDepense),
+        taux: Number(p.budgetTotal) > 0 ? Number(p.montantDepense) / Number(p.budgetTotal) : 0,
+      }),
       realisees: acts.filter((a) => a.statut === "REALISEE").length,
       totalActivites: acts.length,
       retards: acts.filter(enRetard).length,
