@@ -167,7 +167,7 @@ export default function TableauDeBordRH() {
         {chargeEmployes ? (
           <Vide>Chargement…</Vide>
         ) : aTraiter.length ? (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-filet/70">
             {aTraiter.map((t) => (
               <Ligne key={t.id} lien={t.lien} gauche={t.type} titre={t.titre} detail={t.detail} />
             ))}
@@ -182,7 +182,7 @@ export default function TableauDeBordRH() {
           {chargeEmployes ? (
             <Vide>Chargement…</Vide>
           ) : contrats.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {contrats.map((e) => (
                 <Ligne
                   key={e.id}
@@ -210,7 +210,7 @@ export default function TableauDeBordRH() {
           {chargeConges ? (
             <Vide>Chargement…</Vide>
           ) : enConge.length + prochains.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {enConge.map((c) => (
                 <Ligne
                   key={c.id}
@@ -240,11 +240,19 @@ export default function TableauDeBordRH() {
           {chargeEmployes ? (
             <Vide>Chargement…</Vide>
           ) : parPole.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {parPole.map((p) => (
-                <li key={p.code || "aucun"} className="flex items-center justify-between px-4 py-3 text-sm">
-                  <span className={p.code ? "text-gray-800" : "text-amber-700"}>{p.libelle}</span>
-                  <span className="font-semibold tabular-nums text-gray-900">{p.nombre}</span>
+                <li key={p.code || "aucun"} className="px-4 py-3 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className={p.code ? "text-gray-800" : "text-amber-700"}>{p.libelle}</span>
+                    <span className="font-semibold tabular-nums text-encre">{p.nombre}</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 rounded-full bg-fond">
+                    <div
+                      className={`h-1.5 rounded-full ${p.code ? "bg-primary" : "bg-mil"}`}
+                      style={{ width: `${presents.length ? (p.nombre / presents.length) * 100 : 0}%` }}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

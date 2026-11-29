@@ -7,6 +7,8 @@ import { ChevronRight, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import TableauDeBordRH from "./TableauDeBordRH";
 import TableauDeBordRP from "./TableauDeBordRP";
+import BudgetsProjets from "@/components/tableau/BudgetsProjets";
+import { usePortefeuille } from "./portefeuille";
 import TableauDeBordSE from "./TableauDeBordSE";
 import TableauDeBordTerrain from "./TableauDeBordTerrain";
 
@@ -186,6 +188,12 @@ function dateDuJour() {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
+/** Règle de budget des projets en cours (accueil du RAF). */
+function BudgetsDuPortefeuille() {
+  const { lignesProjets, chargeProjets } = usePortefeuille();
+  return <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />;
+}
+
 export default function AccueilPage() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
@@ -232,7 +240,7 @@ export default function AccueilPage() {
   return (
     <div className={`mx-auto space-y-6 ${tableauDeBord ? "max-w-6xl" : "max-w-5xl"}`}>
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-encre">
           {titreAccueil(roles, { estSE, estRP, estRH, terrain })}
         </h1>
         <p className="mt-1 text-sm text-gray-500">{dateDuJour()}</p>
@@ -241,9 +249,9 @@ export default function AccueilPage() {
       {voitChiffres && (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => (
-            <div key={c.libelle ?? i} className="rounded-lg border border-gray-200 bg-white p-4">
-              <p className="text-xs text-gray-500">{c.libelle ?? " "}</p>
-              <p className="mt-1 text-lg font-semibold text-gray-900 tabular-nums">
+            <div key={c.libelle ?? i} className="rounded-xl border border-filet bg-white p-4">
+              <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
                 {chiffres.isLoading ? "…" : c.valeur}
               </p>
             </div>
@@ -257,12 +265,12 @@ export default function AccueilPage() {
       {terrain && <TableauDeBordTerrain />}
 
       {!tableauDeBord && (
-        <section className="rounded-lg border border-gray-200 bg-white">
-          <h2 className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">À traiter</h2>
+        <section className="rounded-xl border border-filet bg-white">
+          <h2 className="border-b border-filet px-4 py-3 text-[15px] font-semibold text-encre">À traiter</h2>
           {aTraiter.isLoading ? (
             <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
           ) : aTraiter.data?.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {aTraiter.data.map((t) => (
                 <li key={t.libelle}>
                   <Link to={t.lien} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50">
@@ -281,11 +289,13 @@ export default function AccueilPage() {
         </section>
       )}
 
+      {voitChiffres && <BudgetsDuPortefeuille />}
+
       <div className="grid gap-6 lg:grid-cols-2">
         {!sansMesDemandes && (
-          <section className="rounded-lg border border-gray-200 bg-white">
-            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-              <h2 className="text-sm font-semibold text-gray-900">Mes demandes</h2>
+          <section className="rounded-xl border border-filet bg-white">
+            <div className="flex items-center justify-between border-b border-filet px-4 py-3">
+              <h2 className="text-[15px] font-semibold text-encre">Mes demandes</h2>
               {terrain ? (
                 <span className="flex gap-3 text-xs font-medium">
                   <Link to="/conges/nouveau" className="text-primary hover:underline">
@@ -297,16 +307,14 @@ export default function AccueilPage() {
                   <Link to="/missions/nouvelle" className="text-primary hover:underline">
                     Mission
                   </Link>
-                  {aAcces(roles, [R.CP]) && (
-                    <Link to="/acquisitions/nouvelle" className="text-primary hover:underline">
-                      Achat
-                    </Link>
-                  )}
+                  <Link to="/acquisitions/nouvelle" className="text-primary hover:underline">
+                    Achat
+                  </Link>
                 </span>
               )}
             </div>
             {mesDemandes.data?.length ? (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-filet/70">
                 {mesDemandes.data.map((m) => (
                   <li key={m.libelle}>
                     <Link to={m.lien} className="flex items-center justify-between px-4 py-3 text-sm hover:bg-gray-50">
@@ -325,10 +333,10 @@ export default function AccueilPage() {
         )}
 
         {voitAlertes && (
-          <section className="rounded-lg border border-gray-200 bg-white">
-            <h2 className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">Alertes</h2>
+          <section className="rounded-xl border border-filet bg-white">
+            <h2 className="border-b border-filet px-4 py-3 text-[15px] font-semibold text-encre">Alertes</h2>
             {alertes.data?.length ? (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-filet/70">
                 {alertes.data.map((a) => {
                   const contenu = (
                     <>
