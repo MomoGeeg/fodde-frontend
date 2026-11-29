@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import "@fontsource-variable/public-sans";
 @import "tailwindcss";
 
 @theme {
@@ -17,16 +17,31 @@
   --color-warning: #d97706;
   --color-danger: #dc2626;
   --color-info: #2563eb;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+
+  /* Base des tableaux de bord : encre, fond de page, filets, et deux teintes du terrain. */
+  --color-encre: #1e2a1f;
+  --color-fond: #f3f5f1;
+  --color-filet: #dde3d8;
+  --color-vert-pale: #c9d9bd;
+  --color-mil: #c8962b;
+  --color-mil-pale: #f1e2bd;
+  --color-laterite: #a63d2a;
+
+  /* Rubriques du budget d'un projet. */
+  --color-rub-salaires: #2f5d3a;
+  --color-rub-activites: #7aa556;
+  --color-rub-achats: #3b7a8c;
+  --color-rub-carburant: #8a6a3b;
 }
 
 * {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Public Sans Variable", system-ui, sans-serif;
 }
 
 body {
-  background-color: #f8fafb;
-  color: #111827;
+  background-color: #f3f5f1;
+  color: #1e2a1f;
 }
 
 ::-webkit-scrollbar {

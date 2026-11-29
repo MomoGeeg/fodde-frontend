@@ -4,16 +4,16 @@ import { Link } from "react-router-dom";
 export function Carte({ libelle, valeur, detail, chargement, lien, alerte = false }) {
   const contenu = (
     <>
-      <p className="text-xs text-gray-500">{libelle}</p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${alerte && !chargement ? "text-red-600" : "text-gray-900"}`}>
+      <p className="text-[13px] text-gray-600">{libelle}</p>
+      <p className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${alerte && !chargement ? "text-laterite" : "text-encre"}`}>
         {chargement ? "…" : valeur}
       </p>
       {detail && !chargement && <p className="text-xs text-gray-500 tabular-nums">{detail}</p>}
     </>
   );
-  const classe = "rounded-lg border border-gray-200 bg-white p-4";
+  const classe = "rounded-xl border border-filet bg-white p-4";
   return lien ? (
-    <Link to={lien} className={`${classe} block hover:border-primary/40`}>
+    <Link to={lien} className={`${classe} block transition-colors hover:border-primary/50`}>
       {contenu}
     </Link>
   ) : (
@@ -22,11 +22,11 @@ export function Carte({ libelle, valeur, detail, chargement, lien, alerte = fals
 }
 
 /** Bloc titré de tableau de bord, avec un lien facultatif en haut à droite. */
-export function Bloc({ titre, lien, libelleLien, children }) {
+export function Bloc({ titre, lien, libelleLien, children, className = "" }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white">
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-        <h2 className="text-sm font-semibold text-gray-900">{titre}</h2>
+    <section className={`overflow-hidden rounded-xl border border-filet bg-white ${className}`}>
+      <div className="flex items-center justify-between border-b border-filet px-4 py-3">
+        <h2 className="text-[15px] font-semibold text-encre">{titre}</h2>
         {lien && (
           <Link to={lien} className="text-xs font-medium text-primary hover:underline">
             {libelleLien}

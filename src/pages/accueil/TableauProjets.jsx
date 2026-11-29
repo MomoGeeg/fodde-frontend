@@ -21,7 +21,7 @@ export default function TableauProjets({ lignesProjets, chargement }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-gray-100 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <tr className="border-b border-filet text-left text-xs font-medium text-gray-500">
                 <th className="px-4 py-2.5">Projet</th>
                 <th className="px-4 py-2.5">Période</th>
                 <th className="px-4 py-2.5 text-right">Budget</th>
@@ -30,7 +30,7 @@ export default function TableauProjets({ lignesProjets, chargement }) {
                 <th className="px-4 py-2.5">État</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-filet/70">
               {lignesProjets.map((l) => {
                 const statut = STATUTS_PROJET[l.projet.statut];
                 return (
