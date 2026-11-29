@@ -64,7 +64,7 @@ export default function AppLayout() {
 
         <nav className="flex-1 overflow-y-auto px-3 py-3">
           {sections.map((section, i) => (
-            <div key={section.titre ?? i} className="mb-3">
+            <div key={section.titre ?? i} className={section.separe ? "mb-3 border-t border-white/10 pt-3" : "mb-3"}>
               {section.titre && (
                 <p className="mb-1 px-3 text-[11px] font-medium uppercase tracking-wide text-gray-500">
                   {section.titre}
