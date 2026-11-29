@@ -4,7 +4,6 @@ import { Bloc, Carte } from "@/components/tableau/Blocs";
 import { dateCourte, montant } from "@/lib/format";
 import { enRetard, joursAvant, usePortefeuille } from "./portefeuille";
 import TableauProjets from "./TableauProjets";
-import BlocCartePerimetres from "@/components/perimetres/BlocCartePerimetres";
 import { useAcquisitions } from "@/api/acquisitions";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -131,8 +130,6 @@ export default function TableauDeBordRP() {
       </section>
 
       <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
-
-      <BlocCartePerimetres />
 
       <Bloc titre="Activités à suivre">
         {chargeActivites ? (
