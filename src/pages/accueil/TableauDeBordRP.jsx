@@ -5,6 +5,7 @@ import { dateCourte, montant } from "@/lib/format";
 import { enRetard, joursAvant, usePortefeuille } from "./portefeuille";
 import TableauProjets from "./TableauProjets";
 import BlocCartePerimetres from "@/components/perimetres/BlocCartePerimetres";
+import { useAcquisitions } from "@/api/acquisitions";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Accueil du responsable des programmes : ce qu'il doit valider, les chiffres
@@ -26,11 +27,21 @@ export default function TableauDeBordRP() {
     prevuTotal,
     depenseTotal,
   } = usePortefeuille();
+  const { data: acquisitions = [] } = useAcquisitions();
 
   // ── À valider ─────────────────────────────────────────────────────────────
   const renvoyes = projets.filter((p) => p.statut === "BROUILLON" && p.motifRenvoi);
   const brouillons = projets.filter((p) => p.statut === "BROUILLON" && !p.motifRenvoi);
   const aValider = [
+    ...acquisitions
+      .filter((a) => a.statut === "EN_ATTENTE" && !a.valideRp)
+      .map((a) => ({
+        id: `ac-${a.id}`,
+        lien: `/acquisitions/${a.id}`,
+        type: "Achat",
+        titre: a.designation,
+        detail: [a.projetCode, a.soumisPar, montant(a.valeur)].filter(Boolean).join(" · "),
+      })),
     ...renvoyes.map((p) => ({
       id: `r-${p.id}`,
       lien: `/projets/${p.id}`,

@@ -6,13 +6,14 @@ import {
   estATraiter,
   etapesAcquisition,
   useAcquisitions,
-  useProjetsPilotes,
+  useProjetsActifs,
 } from "@/api/acquisitions";
 import { peutSaisir, useMateriels } from "@/api/logistique";
 import Cellule from "@/components/demande/Cellule";
 import FicheDemande from "@/components/demande/FicheDemande";
 import { CHAMP, CadreFormulaire, Ligne } from "@/components/demande/Formulaire";
 import ListeDemandes from "@/components/demande/ListeDemandes";
+import FormulaireBon from "@/pages/acquisitions/FormulaireBon";
 import { messageErreur } from "@/lib/erreurs";
 import { dateCourte, montant } from "@/lib/format";
 import { perimetresApi } from "@/api/perimetres";
@@ -35,7 +36,7 @@ const COLONNES = [
 export function AcquisitionsPage() {
   const { user } = useAuthStore();
   const { data, isLoading, isError } = useAcquisitions();
-  const { data: pilotes = [] } = useProjetsPilotes();
+  const { data: pilotes = [] } = useProjetsActifs();
   const aTraiter = useCallback((a) => estATraiter(a, user?.roles ?? []), [user]);
   return (
     <ListeDemandes
@@ -48,7 +49,7 @@ export function AcquisitionsPage() {
       texteRecherche={(a) => [a.designation, a.soumisPar, a.projetCode, a.perimetreNom, a.codeActif]}
       lien={(a) => `/acquisitions/${a.id}`}
       placeholder="Bien, demandeur, projet…"
-      nouveau={pilotes.length ? { label: "Lancer un achat", to: "/acquisitions/nouvelle" } : null}
+      nouveau={pilotes.length ? { label: "Demander un achat", to: "/acquisitions/nouvelle" } : null}
     />
   );
 }
@@ -82,15 +83,36 @@ export function AcquisitionFichePage() {
           { libelle: "Demandée par", valeur: a.soumisPar },
           { libelle: "Demandée le", valeur: dateCourte(a.createdAt) },
           { libelle: "Justification", valeur: a.justification },
+          ...(a.statut === "EN_ATTENTE"
+            ? [
+                { libelle: "Validation du RP", valeur: a.valideRp ? "Faite" : "En attente" },
+                { libelle: "Validation du RAF", valeur: a.valideRaf ? "Faite" : "En attente" },
+              ]
+            : []),
+          ...(a.bonNumero
+            ? [
+                { libelle: "Bon de commande", valeur: a.bonNumero },
+                { libelle: "Fournisseur", valeur: a.bonFournisseur },
+                { libelle: "Montant décaissé", valeur: montant(a.bonMontant) },
+                { libelle: "Date du bon", valeur: dateCourte(a.bonDate) },
+              ]
+            : []),
+          ...(a.statut === "BON_COMMANDE"
+            ? [
+                { libelle: "Vérification du RAF", valeur: a.conformeRaf ? "Faite" : "En attente" },
+                { libelle: "Vérification du Directeur exécutif", valeur: a.conformeDe ? "Faite" : "En attente" },
+              ]
+            : []),
         ],
       })}
     >
-      {a?.statut === "VALIDEE" && peutSaisir(user?.roles ?? []) && <LienInventaire acquisition={a} />}
+      {a?.statut === "APPROUVEE" && <FormulaireBon acquisition={a} />}
+      {a?.statut === "CONFORME" && peutSaisir(user?.roles ?? []) && <LienInventaire acquisition={a} />}
     </FicheDemande>
   );
 }
 
-/** Acquisition validée : l'ajouter à l'inventaire, ou ouvrir le bien qui en vient. */
+/** Acquisition conforme : l'ajouter à l'inventaire, ou ouvrir le bien qui en vient. */
 function LienInventaire({ acquisition }) {
   const { data: materiels, isLoading } = useMateriels();
   if (isLoading) return null;
@@ -98,7 +120,7 @@ function LienInventaire({ acquisition }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-5">
       <p className="text-sm text-gray-700">
-        {bien ? `Dans l'inventaire sous le code ${bien.codeActif}.` : "Acquisition validée : pas encore dans l'inventaire."}
+        {bien ? `Dans l'inventaire sous le code ${bien.codeActif}.` : "Achat conforme : pas encore dans l'inventaire."}
       </p>
       <Link
         to={bien ? `/logistique/materiels/${bien.id}` : `/logistique/materiels/nouveau?acquisition=${acquisition.id}`}
@@ -118,7 +140,7 @@ export function AcquisitionFormPage() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: projets = [] } = useProjetsPilotes();
+  const { data: projets = [] } = useProjetsActifs();
   const [f, setF] = useState({
     designation: "",
     categorie: "EQUIPEMENT",
@@ -165,7 +187,7 @@ export function AcquisitionFormPage() {
         user.id,
       );
       await queryClient.invalidateQueries({ queryKey: ["acquisitions"] });
-      toast.success("Achat envoyé au RAF");
+      toast.success("Demande envoyée au RP et au RAF");
       navigate(`/acquisitions/${creee.id}`);
     } catch (err) {
       toast.error(messageErreur(err));
@@ -177,9 +199,9 @@ export function AcquisitionFormPage() {
   return (
     <CadreFormulaire
       retour={{ to: "/acquisitions", label: "Acquisitions" }}
-      titre="Lancer un achat"
+      titre="Demander un achat"
       onSoumettre={soumettre}
-      libelleSoumettre="Envoyer au RAF"
+      libelleSoumettre="Envoyer la demande"
       envoi={envoi}
     >
       <Ligne libelle="Bien à acheter" erreur={erreurs.designation}>
