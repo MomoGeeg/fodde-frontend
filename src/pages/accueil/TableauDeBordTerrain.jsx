@@ -2,6 +2,7 @@ import { TYPES_ACTIVITE, animateursApi } from "@/api/animateurs";
 import { indicateursPerimetreApi, perimetresApi, terrainApi } from "@/api/perimetres";
 import FormulairePlanification from "@/components/activites/FormulairePlanification";
 import PiecesActivite from "@/components/activites/PiecesActivite";
+import ActivitesParMois from "@/components/tableau/ActivitesParMois";
 import IndicateursPerimetre from "@/components/perimetres/IndicateursPerimetre";
 import { Bloc, Carte, Vide } from "@/components/tableau/Blocs";
 import { dateCourte } from "@/lib/format";
@@ -101,9 +102,11 @@ export default function TableauDeBordTerrain() {
         </section>
       )}
 
-      <section className="rounded-lg border border-gray-200 bg-white">
-        <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 px-4 py-3">
-          <h2 className="mr-auto text-sm font-semibold text-gray-900">Mes activités</h2>
+      {(technicien || animateur) && <ActivitesParMois activites={valides} chargement={chargeActivites} />}
+
+      <section className="rounded-xl border border-filet bg-white">
+        <div className="flex flex-wrap items-center gap-2 border-b border-filet px-4 py-3">
+          <h2 className="mr-auto text-[15px] font-semibold text-encre">Mes activités</h2>
           {[
             ["aVenir", `À venir (${aVenir.length})`],
             ["realisees", `Réalisées (${realisees.length})`],
@@ -144,7 +147,7 @@ export default function TableauDeBordTerrain() {
         {chargeActivites ? (
           <Vide>Chargement…</Vide>
         ) : liste.length ? (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-filet/70">
             {liste.map((a) => {
               const ouvert = ouverte === a.id;
               return (
@@ -195,7 +198,7 @@ export default function TableauDeBordTerrain() {
             {chargeProjets ? (
               <Vide>Chargement…</Vide>
             ) : projets.length ? (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-filet/70">
                 {projets.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 px-4 py-3 text-sm">
                     <span className="min-w-0 flex-1">
@@ -222,7 +225,7 @@ export default function TableauDeBordTerrain() {
             {chargePerimetres ? (
               <Vide>Chargement…</Vide>
             ) : perimetres.length ? (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-filet/70">
                 {perimetres.map((p) => {
                   const activitesDuPerimetre = activitesParPerimetre(p.id);
                   const faites = activitesDuPerimetre.filter((a) => a.statut === "REALISEE").length;

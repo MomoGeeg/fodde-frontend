@@ -8,6 +8,8 @@ import { Bloc, Carte, Vide } from "@/components/tableau/Blocs";
 import { dateCourte, montant } from "@/lib/format";
 import { usePortefeuille } from "./portefeuille";
 import TableauProjets from "./TableauProjets";
+import BudgetsProjets from "@/components/tableau/BudgetsProjets";
+import ActivitesParMois from "@/components/tableau/ActivitesParMois";
 import BlocCartePerimetres from "@/components/perimetres/BlocCartePerimetres";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -72,7 +74,18 @@ function Ligne({ lien, gauche, classeGauche = "text-primary", titre, detail, dro
 
 export default function TableauDeBordSE() {
   const portefeuille = usePortefeuille();
-  const { projets, chargeProjets, chargeBudget, lignesProjets, actifs, termines, prevuTotal, depenseTotal } = portefeuille;
+  const {
+    projets,
+    chargeProjets,
+    chargeBudget,
+    chargeActivites,
+    lignesProjets,
+    toutesActivites,
+    actifs,
+    termines,
+    budgetTotal,
+    depenseTotal,
+  } = portefeuille;
   const se = useQuery({ queryKey: ["accueil", "se"], queryFn: chargerSE, staleTime: 60_000 });
   const { data: employes = [], isLoading: chargeEmployes } = useEmployes();
   const { data: conges = [] } = useConges();
@@ -158,8 +171,8 @@ export default function TableauDeBordSE() {
         />
         <Carte
           libelle="Budget consommé"
-          valeur={prevuTotal > 0 ? `${Math.round((depenseTotal / prevuTotal) * 100)} %` : "—"}
-          detail={`${montant(depenseTotal)} sur ${montant(prevuTotal)}`}
+          valeur={budgetTotal > 0 ? `${Math.round((depenseTotal / budgetTotal) * 100)} %` : "—"}
+          detail={`${montant(depenseTotal)} sur ${montant(budgetTotal)}`}
           chargement={chargeBudget}
           lien="/finances/budgets"
         />
@@ -184,11 +197,13 @@ export default function TableauDeBordSE() {
         />
       </section>
 
-      <Bloc titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="min-w-0 lg:col-span-3">
+      <Bloc className="h-full" titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
         {se.isLoading || chargeProjets ? (
           <Vide>Chargement…</Vide>
         ) : aValider.length ? (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-filet/70">
             {aValider.map((v) => (
               <Ligne
                 key={v.id}
@@ -208,6 +223,13 @@ export default function TableauDeBordSE() {
           <Vide>Rien à valider.</Vide>
         )}
       </Bloc>
+        </div>
+        <div className="min-w-0 lg:col-span-2">
+          <ActivitesParMois activites={toutesActivites} chargement={chargeActivites} />
+        </div>
+      </div>
+
+      <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />
 
       <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
 
@@ -218,7 +240,7 @@ export default function TableauDeBordSE() {
           {se.isLoading ? (
             <Vide>Chargement…</Vide>
           ) : surLeTerrain.length + departs.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {surLeTerrain.map((m) => (
                 <Ligne
                   key={m.id}
@@ -248,7 +270,7 @@ export default function TableauDeBordSE() {
           {chargeEmployes ? (
             <Vide>Chargement…</Vide>
           ) : enConge.length + contrats.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {enConge.map((c) => (
                 <Ligne
                   key={c.id}
@@ -278,7 +300,7 @@ export default function TableauDeBordSE() {
           {se.isLoading ? (
             <Vide>Chargement…</Vide>
           ) : d.alertes.length ? (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-filet/70">
               {d.alertes.slice(0, 6).map((a) => {
                 const contenu = (
                   <>

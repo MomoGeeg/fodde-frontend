@@ -89,6 +89,7 @@ export default function ActivitesParMois({ activites, chargement }) {
                     dataKey={s.cle}
                     name={s.libelle}
                     stackId="a"
+                    maxBarSize={44}
                     fill={s.couleur}
                     radius={i === SERIES.length - 1 ? [3, 3, 0, 0] : 0}
                   />
