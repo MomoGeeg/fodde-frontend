@@ -229,10 +229,22 @@ export function menuPour(userRoles = []) {
     return NAVIGATION.filter((section) => section.titre === "Administration");
   }
   if (neCreeRien(userRoles)) return NAVIGATION_SE;
-  return NAVIGATION.map((section) => ({
+  const menu = NAVIGATION.map((section) => ({
     ...section,
     items: section.items.filter((item) => dansMenu(userRoles, item)),
   })).filter((section) => section.items.length > 0);
+  return aAcces(userRoles, [R.RP]) ? regrouperApresDemandes(menu) : menu;
+}
+
+/**
+ * Menu du RP : tout ce qui suit « Demandes » (terrain, équipe, indicateurs, documents)
+ * forme un seul groupe sans titre, séparé par un trait, pour que le menu tienne sans défiler.
+ */
+function regrouperApresDemandes(menu) {
+  const i = menu.findIndex((section) => section.titre === "Demandes");
+  if (i < 0 || i === menu.length - 1) return menu;
+  const suite = menu.slice(i + 1);
+  return [...menu.slice(0, i + 1), { separe: true, items: suite.flatMap((section) => section.items) }];
 }
 
 /** Libellé de la page courante (entrée de menu la plus précise qui correspond). */
