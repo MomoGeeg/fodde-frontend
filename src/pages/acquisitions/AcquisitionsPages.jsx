@@ -36,7 +36,6 @@ const COLONNES = [
 export function AcquisitionsPage() {
   const { user } = useAuthStore();
   const { data, isLoading, isError } = useAcquisitions();
-  const { data: pilotes = [] } = useProjetsActifs();
   const aTraiter = useCallback((a) => estATraiter(a, user?.roles ?? []), [user]);
   return (
     <ListeDemandes
@@ -49,7 +48,7 @@ export function AcquisitionsPage() {
       texteRecherche={(a) => [a.designation, a.soumisPar, a.projetCode, a.perimetreNom, a.codeActif]}
       lien={(a) => `/acquisitions/${a.id}`}
       placeholder="Bien, demandeur, projet…"
-      nouveau={pilotes.length ? { label: "Demander un achat", to: "/acquisitions/nouvelle" } : null}
+      nouveau={{ label: "Demander un achat", to: "/acquisitions/nouvelle" }}
     />
   );
 }
@@ -140,7 +139,7 @@ export function AcquisitionFormPage() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: projets = [] } = useProjetsActifs();
+  const { data: projets = [], isLoading: chargeProjets } = useProjetsActifs();
   const [f, setF] = useState({
     designation: "",
     categorie: "EQUIPEMENT",
@@ -217,7 +216,7 @@ export function AcquisitionFormPage() {
             ))}
           </select>
         </Ligne>
-        <Ligne libelle="Projet" erreur={erreurs.projetId}>
+        <Ligne libelle="Projet" erreur={erreurs.projetId} aide={!chargeProjets && !projets.length ? "Aucun projet actif" : undefined}>
           <select value={f.projetId} onChange={maj("projetId")} className={CHAMP}>
             <option value="">Choisir…</option>
             {projets.map((p) => (
