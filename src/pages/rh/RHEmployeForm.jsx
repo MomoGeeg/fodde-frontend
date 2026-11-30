@@ -29,6 +29,7 @@ const emptyForm = {
   superieurId: "",
   typeContrat: "CDD",
   dateDebutContrat: "",
+  dateEmbauche: "",
   dateFinContrat: "",
   salaireBase: "",
   devise: "XOF",
@@ -164,6 +165,7 @@ export default function RHEmployeForm() {
           superieurId: emp.superieurId || "",
           typeContrat: emp.typeContrat,
           dateDebutContrat: emp.dateDebutContrat || "",
+          dateEmbauche: emp.dateEmbauche || "",
           dateFinContrat: emp.dateFinContrat || "",
           salaireBase: emp.salaireBase?.toString() || "",
           devise: emp.devise || "XOF",
@@ -252,7 +254,8 @@ export default function RHEmployeForm() {
         adresse: form.adresse.trim(),
         poste: form.poste,
         departement: form.departement,
-        dateEmbauche: form.dateDebutContrat,
+        // En modification, la date d'embauche de la fiche est gardée ; à la création, c'est la date de début du contrat.
+        dateEmbauche: isEditMode ? form.dateEmbauche || null : form.dateDebutContrat,
         pole: form.pole || null,
         superieurId: form.superieurId || null,
       };
