@@ -412,7 +412,7 @@ export default function ProjetForm() {
                 <option value="">Choisir un bailleur</option>
                 {bailleurs.map((b) => (
                   <option key={b.id} value={b.nom}>
-                    {b.sigle ? `${b.sigle} : ${b.nom}` : b.nom}
+                    {b.sigle || b.nom}
                   </option>
                 ))}
                 <option value="__nouveau__">Nouveau bailleur</option>
