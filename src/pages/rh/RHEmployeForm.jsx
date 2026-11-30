@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { useComptesSansFiche, useCreateEmploye, useEmployes, useModifierEmploye } from "@/api/rh-data";
 import { getPropositionRattachement } from "@/api/rhService";
 import { poleDuService } from "@/lib/poles";
-import { OptionsServices } from "@/lib/services";
+import { DEPARTEMENTS, OptionsServices, servicesDuDepartement } from "@/lib/services";
 import { messageErreur } from "@/lib/erreurs";
 
 const TYPES_CONTRAT = ["CDI", "CDD", "CONSULTANT", "VOLONTAIRE", "STAGIAIRE"];
@@ -128,6 +128,7 @@ export default function RHEmployeForm() {
       prenom: c.prenom ?? prev.prenom,
       telephone: prev.telephone || c.telephone || "",
       departement: prev.departement || c.service || "",
+      pole: prev.pole || poleDuService(c.service) || "",
     }));
   };
   // Fiche existante, sans compte, au même nom que le compte choisi : risque de doublon.
@@ -197,6 +198,7 @@ export default function RHEmployeForm() {
       errs.nationalite = "La nationalité est obligatoire";
     if (!form.adresse.trim()) errs.adresse = "L'adresse est obligatoire";
     if (!form.poste.trim()) errs.poste = "Le poste est obligatoire";
+    if (!form.pole) errs.pole = "Le département est obligatoire";
     if (!form.departement.trim())
       errs.departement = "Le service est obligatoire";
     if (isEditMode) return errs; // le contrat et le salaire ne se modifient pas ici
@@ -251,8 +253,7 @@ export default function RHEmployeForm() {
         poste: form.poste,
         departement: form.departement,
         dateEmbauche: form.dateDebutContrat,
-        // Ancienne valeur gardée si le service n'est pas dans la liste
-        pole: poleDuService(form.departement) || form.pole || null,
+        pole: form.pole || null,
         superieurId: form.superieurId || null,
       };
 
@@ -433,13 +434,38 @@ export default function RHEmployeForm() {
                 <FieldError msg={errors.poste} />
               </div>
               <div>
+                <FormLabel required>Département</FormLabel>
+                <select
+                  value={form.pole}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      pole: e.target.value,
+                      departement: servicesDuDepartement(e.target.value).includes(prev.departement)
+                        ? prev.departement
+                        : "",
+                    }))
+                  }
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:outline-none"
+                >
+                  <option value="">Choisir…</option>
+                  {DEPARTEMENTS.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+                <FieldError msg={errors.pole} />
+              </div>
+              <div>
                 <FormLabel required>Service</FormLabel>
                 <select
                   value={form.departement}
                   onChange={set("departement")}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:outline-none"
+                  disabled={!form.pole}
+                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:outline-none disabled:bg-gray-50"
                 >
-                  <OptionsServices valeur={form.departement} />
+                  <OptionsServices valeur={form.departement} departement={form.pole} />
                 </select>
                 <FieldError msg={errors.departement} />
               </div>
