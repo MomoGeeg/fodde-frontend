@@ -28,6 +28,12 @@ export async function updateProjet(id, payload) {
   return res.data;
 }
 
+/** Le RP (ou le chargé de projet) soumet le projet : le serveur vérifie les contrôles. */
+export async function soumettreProjet(id) {
+  const res = await api.patch(`/api/projets/${id}/soumettre`);
+  return res.data;
+}
+
 export async function changerStatutProjet(id, { statut, validateurId, commentaire }) {
   const res = await api.patch(`/api/projets/${id}/statut`, {
     statut,

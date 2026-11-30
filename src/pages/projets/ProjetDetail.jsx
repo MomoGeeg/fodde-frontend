@@ -900,6 +900,7 @@ function TabAvancement({
   projet,
   activites,
   onChangerStatut,
+  onSoumettre,
   isPending,
   isSE,
   isRP,
@@ -1101,7 +1102,7 @@ function TabAvancement({
             {projet.statut === "BROUILLON" && (isRP || isRAF) && (
               <button
                 disabled={isPending}
-                onClick={() => onChangerStatut("EN_VALIDATION")}
+                onClick={() => onSoumettre()}
                 className="flex w-full items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors"
               >
                 <Send size={15} />
@@ -1443,6 +1444,17 @@ export default function ProjetDetail() {
       toast.error(err.message ?? "Erreur lors du changement de statut"),
   });
 
+  const { mutate: soumettre } = useMutation({
+    mutationFn: () => projetsApi.soumettre(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projet", id] });
+      queryClient.invalidateQueries({ queryKey: ["projets"] });
+      toast.success("Projet soumis à validation");
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.erreur ?? err.message ?? "Soumission impossible"),
+  });
+
   const handleChangerStatut = (statut, commentaire = null) => {
     changerStatut({
       statut,
@@ -1658,6 +1670,7 @@ export default function ProjetDetail() {
           projet={projet}
           activites={activites}
           onChangerStatut={handleChangerStatut}
+          onSoumettre={() => soumettre()}
           isPending={changingStatut}
           isSE={isSE}
           isRP={isRP}

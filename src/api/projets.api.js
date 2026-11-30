@@ -6,6 +6,7 @@ export const projetsApi = {
   create: (data) => ps.createProjet(data),
   update: (id, data) => ps.updateProjet(id, data),
   changerStatut: (id, body) => ps.changerStatutProjet(id, body),
+  soumettre: (id) => ps.soumettreProjet(id),
   prolongerDateFin: (id, nouvelleDateFin, justification) =>
     ps.prolongerProjet(id, nouvelleDateFin, justification),
   ajouterMembre: (id, userId) => ps.ajouterMembreEquipe(id, userId),
