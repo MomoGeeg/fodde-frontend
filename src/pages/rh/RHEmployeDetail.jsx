@@ -267,7 +267,7 @@ export default function RHEmployeDetail() {
               </h3>
               <InfoRow label="Poste" value={employe.poste} />
               <InfoRow label="Service" value={employe.departement} />
-              <InfoRow label="Pôle" value={POLES[employe.pole]?.label ?? "À préciser"} />
+              <InfoRow label="Département" value={POLES[employe.pole]?.label ?? "À préciser"} />
               <InfoRow label="Supérieur direct" value={employe.superieurNom ?? "Aucun"} />
               <InfoRow
                 label="Date d'embauche"

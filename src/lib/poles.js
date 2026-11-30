@@ -5,7 +5,7 @@
 
 const POLE_DU_SERVICE = {
   "Secrétariat exécutif": "DIRECTION",
-  "Suivi-évaluation": "DIRECTION",
+  "Suivi-évaluation": "PROGRAMMES",
   "Administration et finances": "RAF",
   Secrétariat: "RAF",
   Comptabilité: "RAF",
