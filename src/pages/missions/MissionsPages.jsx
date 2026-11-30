@@ -393,7 +393,7 @@ function FormPreparation({ m }) {
           <p className="text-sm font-semibold text-gray-900">Total : {montant(total)}</p>
           <label className="mt-1 flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={soumettreSe} onChange={(e) => setSoumettreSe(e.target.checked)} />
-            Soumettre au Secrétaire exécutif
+            Soumettre au Directeur exécutif
           </label>
           {versSe && <p className="mt-1 text-xs font-medium text-amber-700">Validation du SE requise</p>}
         </div>
@@ -571,7 +571,7 @@ export function OrdreMissionPage() {
             <div className="mt-14 border-t border-gray-300" />
           </div>
           <div>
-            <p>{m.validationSeRequise ? "Le Secrétaire exécutif" : "Le chef de mission"}</p>
+            <p>{m.validationSeRequise ? "Le Directeur exécutif" : "Le chef de mission"}</p>
             <div className="mt-14 border-t border-gray-300" />
           </div>
         </div>

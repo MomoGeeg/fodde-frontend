@@ -144,7 +144,7 @@ export function actionsMission(m, roles, userId) {
       label: "Valider la mission",
       style: "principal",
       confirmation: m.validationSeRequise
-        ? "Valider l'équipe et le budget enregistrés ? La mission ira ensuite au Secrétaire exécutif."
+        ? "Valider l'équipe et le budget enregistrés ? La mission ira ensuite au Directeur exécutif."
         : `Valider l'équipe et le budget enregistrés ? ${suiteValidation(m)}`,
       executer: async () => {
         await api.patch(`/api/missions/${m.id}/valider`);

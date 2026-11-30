@@ -233,7 +233,7 @@ export default function DocumentDetail() {
               En attente de validation
             </p>
             <p className="text-xs text-yellow-600 mt-0.5">
-              Ce document est en cours d'examen par le Secrétaire Exécutif.
+              Ce document est en cours d'examen par le Directeur Exécutif.
             </p>
           </div>
         </div>

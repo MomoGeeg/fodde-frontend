@@ -44,7 +44,7 @@ const STATUT_BA = {
   CLOTURE:   { label: "Clôturé",   cls: "bg-purple-100 text-purple-700" },
 };
 
-/** Le Secrétaire exécutif consulte les budgets ; la saisie revient au RAF. */
+/** Le Directeur exécutif consulte les budgets ; la saisie revient au RAF. */
 function useSaisie() {
   const { user } = useAuthStore();
   return !neCreeRien(user?.roles);
@@ -419,7 +419,7 @@ function VueLignes({ allocation, onBack }) {
         {allocation.statut === "EN_VALIDATION" && (
           <div className="mt-3 rounded-lg bg-yellow-50 border border-yellow-200 px-4 py-2 text-xs text-yellow-800 flex items-center gap-1.5">
             <Clock size={13} />
-            En attente de validation par le Secrétaire Exécutif — lignes verrouillées.
+            En attente de validation par le Directeur Exécutif — lignes verrouillées.
           </div>
         )}
         {allocation.statut === "ACTIVE" && (

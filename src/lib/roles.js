@@ -1,6 +1,6 @@
 // Rôles attribuables aux utilisateurs (noms identiques à la table roles du backend).
 export const ROLES_DISPONIBLES = [
-  { value: "ROLE_SE",                    label: "Secrétaire Exécutif" },
+  { value: "ROLE_SE",                    label: "Directeur Exécutif" },
   { value: "ROLE_RAF",                   label: "Responsable Admin. & Financier" },
   { value: "ROLE_RH",                   label: "Responsable RH" },
   { value: "ROLE_RESPONSABLE_PROGRAMMES", label: "Responsable de Programmes" },

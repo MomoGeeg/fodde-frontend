@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Dépenses : appels au backend et règles du circuit de validation.
 // Circuit : BROUILLON → SOUMISE → VERIFIEE → (EN_APPROBATION_SE →) VALIDEE
-// Au-delà du seuil, la dépense doit être approuvée par le Secrétaire exécutif.
+// Au-delà du seuil, la dépense doit être approuvée par le Directeur exécutif.
 // ─────────────────────────────────────────────────────────────────────────────
 import api from "@/api/axios";
 import { R, aAcces } from "@/lib/navigation";
@@ -177,7 +177,7 @@ export function actionsDepense(d, roles, userId) {
           cle: "transmettre",
           label: "Vérifier et transmettre au SE",
           style: "principal",
-          confirmation: `Montant supérieur à ${montant(SEUIL_APPROBATION_SE)} : l'approbation du Secrétaire exécutif est requise.`,
+          confirmation: `Montant supérieur à ${montant(SEUIL_APPROBATION_SE)} : l'approbation du Directeur exécutif est requise.`,
           executer: transitions([...avant, "EN_APPROBATION_SE"], "Dépense transmise au SE"),
         });
       } else {

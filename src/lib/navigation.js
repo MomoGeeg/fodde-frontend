@@ -177,7 +177,7 @@ export const NAVIGATION = [
 const entree = (path) => NAVIGATION.flatMap((section) => section.items).find((item) => item.path === path);
 
 /**
- * Menu du Secrétaire exécutif : il dirige et consulte, il ne saisit rien. Ses décisions
+ * Menu du Directeur exécutif : il dirige et consulte, il ne saisit rien. Ses décisions
  * sont toutes sur l'accueil (« À valider ») ; le reste est rangé en trois sujets.
  */
 const NAVIGATION_SE = [
@@ -209,7 +209,7 @@ export function aAcces(userRoles = [], roles) {
 /** Vrai si tous les rôles de l'utilisateur font partie de la liste (et qu'il en a au moins un). */
 const seulement = (userRoles, roles) => userRoles.length > 0 && userRoles.every((r) => roles.includes(r));
 
-/** Vrai pour le Secrétaire exécutif (sans autre rôle) : il décide et consulte, il ne saisit rien. */
+/** Vrai pour le Directeur exécutif (sans autre rôle) : il décide et consulte, il ne saisit rien. */
 export const neCreeRien = (userRoles = []) => seulement(userRoles, [R.SE]);
 
 /** Vrai si l'utilisateur ne fait pas de demandes de terrain (missions, achats). */
@@ -263,7 +263,7 @@ export function titrePage(pathname) {
 /** Libellés lisibles des rôles (affichés sous le nom de l'utilisateur). */
 export const LIBELLES_ROLES = {
   ROLE_ADMIN: "Administrateur",
-  ROLE_SE: "Secrétaire exécutif",
+  ROLE_SE: "Directeur exécutif",
   ROLE_RAF: "Responsable administratif et financier",
   ROLE_COMPTABLE: "Comptable",
   ROLE_RH: "Ressources humaines",

@@ -318,7 +318,7 @@ export default function AdminUsersPage() {
           <button
             onClick={() => navigate("/admin/utilisateurs/nouveau")}
             className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-            title="RAF, responsable des programmes, Secrétaire exécutif, personnes sans dossier RH"
+            title="RAF, responsable des programmes, Directeur exécutif, personnes sans dossier RH"
           >
             <Plus size={16} />
             Nouveau compte (RAF, RP, SE…)
