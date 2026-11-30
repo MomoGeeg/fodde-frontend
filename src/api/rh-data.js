@@ -87,7 +87,7 @@ export function useModifierEmploye() {
 
 /** Pôles de l'ONG, dans l'ordre d'affichage. */
 export const POLES = {
-  DIRECTION: { label: "Direction", detail: "Secrétaire exécutif, suivi-évaluation" },
+  DIRECTION: { label: "Direction", detail: "Directeur exécutif, suivi-évaluation" },
   RAF: { label: "Administration et finances (RAF)", detail: "Secrétariat, comptabilité, logistique, RH" },
   PROGRAMMES: { label: "Programmes (RP)", detail: "Chargés de programme, techniciens" },
   RED_CAP_COM: { label: "RED / CAP / COM", detail: "Éducation au développement, capitalisation, communication" },

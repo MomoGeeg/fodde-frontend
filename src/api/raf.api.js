@@ -114,7 +114,7 @@ export function useSoumettreAllocation() {
       api.patch(`/api/allocations/${id}/soumettre`).then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["allocations"] });
-      toast.success("Allocation soumise au Secrétaire Exécutif");
+      toast.success("Allocation soumise au Directeur Exécutif");
     },
     onError: (err) =>
       toast.error(err?.response?.data?.message || "Erreur lors de la soumission"),

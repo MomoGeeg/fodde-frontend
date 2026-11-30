@@ -198,7 +198,7 @@ export default function DepenseFormPage() {
         </div>
         {montantSaisi > SEUIL_APPROBATION_SE && (
           <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Approbation du Secrétaire exécutif requise (plus de {montant(SEUIL_APPROBATION_SE)}).
+            Approbation du Directeur exécutif requise (plus de {montant(SEUIL_APPROBATION_SE)}).
           </p>
         )}
 
