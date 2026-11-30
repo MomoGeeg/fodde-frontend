@@ -149,10 +149,14 @@ async function chargerChiffres(roles) {
   ]);
   const actifs = projets.filter((p) => p.statut === "ACTIF");
   const chiffres = [
-    { libelle: "Projets actifs", valeur: actifs.length },
-    { libelle: "Budget des projets actifs", valeur: fcfa(actifs.reduce((s, p) => s + Number(p.budgetTotal ?? 0), 0)) },
+    { libelle: "Projets actifs", valeur: actifs.length, lien: "/projets" },
+    {
+      libelle: "Budget des projets actifs",
+      valeur: fcfa(actifs.reduce((s, p) => s + Number(p.budgetTotal ?? 0), 0)),
+      lien: "/finances/budgets",
+    },
   ];
-  if (stats !== null) chiffres.push({ libelle: "Dépenses validées ce mois", valeur: fcfa(stats) });
+  if (stats !== null) chiffres.push({ libelle: "Dépenses validées ce mois", valeur: fcfa(stats), lien: "/finances/depenses" });
   if (avances !== null) chiffres.push({ libelle: "Avances non justifiées", valeur: avances.length });
   return chiffres;
 }
@@ -248,14 +252,26 @@ export default function AccueilPage() {
 
       {voitChiffres && (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => (
-            <div key={c.libelle ?? i} className="rounded-xl border border-filet bg-white p-4">
-              <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
-                {chiffres.isLoading ? "…" : c.valeur}
-              </p>
-            </div>
-          ))}
+          {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => {
+            const contenu = (
+              <>
+                  <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
+                    {chiffres.isLoading ? "…" : c.valeur}
+                  </p>
+              </>
+            );
+            const classe = "block rounded-xl border border-filet bg-white p-4";
+            return c.lien ? (
+              <Link key={c.libelle} to={c.lien} className={`${classe} hover:bg-gray-50`}>
+                {contenu}
+              </Link>
+            ) : (
+              <div key={c.libelle ?? i} className={classe}>
+                {contenu}
+              </div>
+            );
+          })}
         </section>
       )}
 

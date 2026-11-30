@@ -1097,17 +1097,9 @@ function TabAvancement({
             Actions disponibles
           </h3>
           <div className="space-y-3">
-            {/* EN_VALIDATION → Approuver (SE) */}
-            {projet.statut === "EN_VALIDATION" && isSE && (
+            {/* EN_VALIDATION_SE → Rejeter (SE). La validation est dans l'en-tête. */}
+            {projet.statut === "EN_VALIDATION_SE" && isSE && (
               <>
-                <button
-                  disabled={isPending}
-                  onClick={() => onChangerStatut("ACTIF")}
-                  className="flex w-full items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100 disabled:opacity-50 transition-colors"
-                >
-                  <CheckCircle2 size={15} />
-                  Approuver le projet
-                </button>
                 <button
                   disabled={isPending}
                   onClick={() => setShowRejetForm(true)}
@@ -1442,6 +1434,28 @@ export default function ProjetDetail() {
       toast.error(err?.response?.data?.erreur ?? err.message ?? "Soumission impossible"),
   });
 
+  const { mutate: verifierBudget, isPending: verificationEnCours } = useMutation({
+    mutationFn: () => projetsApi.verifierBudget(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projet", id] });
+      queryClient.invalidateQueries({ queryKey: ["projets"] });
+      toast.success("Budget validé, projet transmis au Directeur exécutif");
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.erreur ?? err.message ?? "Validation du budget impossible"),
+  });
+
+  const { mutate: validerProjet, isPending: validationEnCours } = useMutation({
+    mutationFn: () => projetsApi.valider(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projet", id] });
+      queryClient.invalidateQueries({ queryKey: ["projets"] });
+      toast.success("Projet validé, il est actif");
+    },
+    onError: (err) =>
+      toast.error(err?.response?.data?.erreur ?? err.message ?? "Validation impossible"),
+  });
+
   const handleChangerStatut = (statut, commentaire = null) => {
     changerStatut({
       statut,
@@ -1537,6 +1551,26 @@ export default function ProjetDetail() {
           >
             <Send size={15} />
             Soumettre à validation
+          </button>
+        )}
+        {projet.statut === "EN_VALIDATION" && isRAF && (
+          <button
+            disabled={verificationEnCours}
+            onClick={() => verifierBudget()}
+            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 transition-colors shrink-0"
+          >
+            <CheckCircle2 size={15} />
+            Valider le budget
+          </button>
+        )}
+        {projet.statut === "EN_VALIDATION_SE" && isSE && (
+          <button
+            disabled={validationEnCours}
+            onClick={() => validerProjet()}
+            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 transition-colors shrink-0"
+          >
+            <CheckCircle2 size={15} />
+            Valider le projet
           </button>
         )}
         {canManage && !isReadOnly && (

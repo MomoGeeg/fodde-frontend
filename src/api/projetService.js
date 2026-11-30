@@ -34,6 +34,18 @@ export async function soumettreProjet(id) {
   return res.data;
 }
 
+/** Le RAF vérifie le budget d'un projet soumis : il passe au Directeur exécutif. */
+export async function verifierBudgetProjet(id) {
+  const res = await api.patch(`/api/projets/${id}/verifier-budget`);
+  return res.data;
+}
+
+/** Le Directeur exécutif valide un projet vérifié : il devient actif. */
+export async function validerProjet(id) {
+  const res = await api.patch(`/api/projets/${id}/valider`);
+  return res.data;
+}
+
 export async function changerStatutProjet(id, { statut, validateurId, commentaire }) {
   const res = await api.patch(`/api/projets/${id}/statut`, {
     statut,
