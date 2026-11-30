@@ -11,6 +11,12 @@ import { RUBRIQUES_VIDES, plafondRubriques, totalRubriques, versApi } from "@/li
 
 const DEVISES = ["XOF", "EUR", "USD"];
 
+const AXES_PROGRAMMATIQUES = [
+  "Protection et promotion des groupes vulnérables",
+  "Protection de l'environnement et promotion d'une agriculture durable",
+  "Promotion de la bonne gouvernance",
+];
+
 const ETAPES = ["Identification", "Budget et résultats"];
 const CHAMPS_ETAPE_1 = [
   "titre",
@@ -20,6 +26,7 @@ const CHAMPS_ETAPE_1 = [
   "bailleur",
   "bailleurSigle",
   "bailleurPays",
+  "axeProgrammatique",
   "chefProjetId",
 ];
 const CHAMPS_ETAPE_2 = ["dateDebut", "dateFin", "budgetTotal", "resultats"];
@@ -35,6 +42,7 @@ const emptyForm = {
   bailleurSigle: "",
   bailleurPays: "",
   bailleurIntermediaire: "",
+  axeProgrammatique: "",
   dateDebut: "",
   dateFin: "",
   budgetTotal: "",
@@ -157,6 +165,7 @@ export default function ProjetForm() {
         bailleurSigle: "",
         bailleurPays: "",
         bailleurIntermediaire: p.bailleurIntermediaire ?? "",
+        axeProgrammatique: p.axeProgrammatique ?? "",
         dateDebut: p.dateDebut ?? "",
         dateFin: p.dateFin ?? "",
         budgetTotal: p.budgetTotal?.toString() ?? "",
@@ -205,6 +214,7 @@ export default function ProjetForm() {
     if (!form.zoneGeographique.trim())
       errs.zoneGeographique = "La zone géographique est obligatoire";
     if (!form.bailleur.trim()) errs.bailleur = "Le bailleur est obligatoire";
+    if (!form.axeProgrammatique) errs.axeProgrammatique = "L'axe programmatique est obligatoire";
     if (form.bailleurNouveau) {
       if (!form.bailleurSigle.trim()) errs.bailleurSigle = "Le sigle est obligatoire";
       if (!form.bailleurPays.trim()) errs.bailleurPays = "Le pays est obligatoire";
@@ -273,6 +283,7 @@ export default function ProjetForm() {
       bailleurSigle: form.bailleurNouveau ? form.bailleurSigle.trim() : null,
       bailleurPays: form.bailleurNouveau ? form.bailleurPays.trim() : null,
       bailleurIntermediaire: form.bailleurIntermediaire.trim() || null,
+      axeProgrammatique: form.axeProgrammatique || null,
       dateDebut: form.dateDebut,
       dateFin: form.dateFin,
       budgetTotal: parseFloat(form.budgetTotal),
@@ -455,6 +466,23 @@ export default function ProjetForm() {
             </div>
 
                         <div>
+              <FormLabel required>Axe programmatique</FormLabel>
+              <select
+                value={form.axeProgrammatique}
+                onChange={set("axeProgrammatique")}
+                className={CHAMP}
+              >
+                <option value="">Choisir un axe</option>
+                {AXES_PROGRAMMATIQUES.map((axe) => (
+                  <option key={axe} value={axe}>
+                    {axe}
+                  </option>
+                ))}
+              </select>
+              <FieldError msg={errors.axeProgrammatique} />
+            </div>
+
+            <div>
               <FormLabel>Intermédiaire du bailleur</FormLabel>
               <FormInput
                 value={form.bailleurIntermediaire}
