@@ -34,6 +34,7 @@ const emptyForm = {
   bailleurNouveau: false,
   bailleurSigle: "",
   bailleurPays: "",
+  bailleurIntermediaire: "",
   dateDebut: "",
   dateFin: "",
   budgetTotal: "",
@@ -155,6 +156,7 @@ export default function ProjetForm() {
         bailleurNouveau: false,
         bailleurSigle: "",
         bailleurPays: "",
+        bailleurIntermediaire: p.bailleurIntermediaire ?? "",
         dateDebut: p.dateDebut ?? "",
         dateFin: p.dateFin ?? "",
         budgetTotal: p.budgetTotal?.toString() ?? "",
@@ -270,6 +272,7 @@ export default function ProjetForm() {
       bailleur: form.bailleur.trim(),
       bailleurSigle: form.bailleurNouveau ? form.bailleurSigle.trim() : null,
       bailleurPays: form.bailleurNouveau ? form.bailleurPays.trim() : null,
+      bailleurIntermediaire: form.bailleurIntermediaire.trim() || null,
       dateDebut: form.dateDebut,
       dateFin: form.dateFin,
       budgetTotal: parseFloat(form.budgetTotal),
@@ -451,7 +454,16 @@ export default function ProjetForm() {
               )}
             </div>
 
-            {isEditMode && (
+                        <div>
+              <FormLabel>Intermédiaire du bailleur</FormLabel>
+              <FormInput
+                value={form.bailleurIntermediaire}
+                onChange={set("bailleurIntermediaire")}
+                placeholder="Ex : Alianza por la Solidaridad (facultatif)"
+              />
+            </div>
+
+{isEditMode && (
             <div>
               <FormLabel>Chargé de projet</FormLabel>
               <select
