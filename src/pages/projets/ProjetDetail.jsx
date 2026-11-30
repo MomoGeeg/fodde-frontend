@@ -900,7 +900,6 @@ function TabAvancement({
   projet,
   activites,
   onChangerStatut,
-  onSoumettre,
   isPending,
   isSE,
   isRP,
@@ -1098,18 +1097,6 @@ function TabAvancement({
             Actions disponibles
           </h3>
           <div className="space-y-3">
-            {/* BROUILLON → Soumettre (RP, RAF) */}
-            {projet.statut === "BROUILLON" && (isRP || isRAF) && (
-              <button
-                disabled={isPending}
-                onClick={() => onSoumettre()}
-                className="flex w-full items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors"
-              >
-                <Send size={15} />
-                Soumettre à validation
-              </button>
-            )}
-
             {/* EN_VALIDATION → Approuver (SE) */}
             {projet.statut === "EN_VALIDATION" && isSE && (
               <>
@@ -1444,7 +1431,7 @@ export default function ProjetDetail() {
       toast.error(err.message ?? "Erreur lors du changement de statut"),
   });
 
-  const { mutate: soumettre } = useMutation({
+  const { mutate: soumettre, isPending: soumissionEnCours } = useMutation({
     mutationFn: () => projetsApi.soumettre(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projet", id] });
@@ -1542,6 +1529,16 @@ export default function ProjetDetail() {
             {projet.zoneGeographique ?? ""}
           </p>
         </div>
+        {projet.statut === "BROUILLON" && (isRP || isRAF) && !isReadOnly && (
+          <button
+            disabled={soumissionEnCours}
+            onClick={() => soumettre()}
+            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 transition-colors shrink-0"
+          >
+            <Send size={15} />
+            Soumettre à validation
+          </button>
+        )}
         {canManage && !isReadOnly && (
           <button
             onClick={() => navigate("edit")}
@@ -1670,7 +1667,6 @@ export default function ProjetDetail() {
           projet={projet}
           activites={activites}
           onChangerStatut={handleChangerStatut}
-          onSoumettre={() => soumettre()}
           isPending={changingStatut}
           isSE={isSE}
           isRP={isRP}
