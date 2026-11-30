@@ -18,6 +18,8 @@ const CHAMPS_ETAPE_1 = [
   "objectifGeneral",
   "zoneGeographique",
   "bailleur",
+  "bailleurSigle",
+  "bailleurPays",
   "chefProjetId",
 ];
 const CHAMPS_ETAPE_2 = ["dateDebut", "dateFin", "budgetTotal", "resultats"];
@@ -29,6 +31,9 @@ const emptyForm = {
   objectifGeneral: "",
   zoneGeographique: "",
   bailleur: "",
+  bailleurNouveau: false,
+  bailleurSigle: "",
+  bailleurPays: "",
   dateDebut: "",
   dateFin: "",
   budgetTotal: "",
@@ -147,6 +152,9 @@ export default function ProjetForm() {
         objectifGeneral: p.objectifGeneral ?? "",
         zoneGeographique: p.zoneGeographique ?? "",
         bailleur: p.bailleur ?? "",
+        bailleurNouveau: false,
+        bailleurSigle: "",
+        bailleurPays: "",
         dateDebut: p.dateDebut ?? "",
         dateFin: p.dateFin ?? "",
         budgetTotal: p.budgetTotal?.toString() ?? "",
@@ -195,6 +203,10 @@ export default function ProjetForm() {
     if (!form.zoneGeographique.trim())
       errs.zoneGeographique = "La zone géographique est obligatoire";
     if (!form.bailleur.trim()) errs.bailleur = "Le bailleur est obligatoire";
+    if (form.bailleurNouveau) {
+      if (!form.bailleurSigle.trim()) errs.bailleurSigle = "Le sigle est obligatoire";
+      if (!form.bailleurPays.trim()) errs.bailleurPays = "Le pays est obligatoire";
+    }
     if (!form.dateDebut) errs.dateDebut = "La date de début est obligatoire";
     if (!form.dateFin) {
       errs.dateFin = "La date de fin est obligatoire";
@@ -256,6 +268,8 @@ export default function ProjetForm() {
       objectifGeneral: form.objectifGeneral.trim(),
       zoneGeographique: form.zoneGeographique.trim(),
       bailleur: form.bailleur.trim(),
+      bailleurSigle: form.bailleurNouveau ? form.bailleurSigle.trim() : null,
+      bailleurPays: form.bailleurNouveau ? form.bailleurPays.trim() : null,
       dateDebut: form.dateDebut,
       dateFin: form.dateFin,
       budgetTotal: parseFloat(form.budgetTotal),
@@ -378,19 +392,63 @@ export default function ProjetForm() {
 
             <div>
               <FormLabel required>Bailleur de fonds</FormLabel>
-              <input
-                list="liste-bailleurs"
-                value={form.bailleur}
-                onChange={set("bailleur")}
-                placeholder="Ex : Union Européenne, USAID, AFD"
+              <select
+                value={form.bailleurNouveau ? "__nouveau__" : form.bailleur}
+                onChange={(e) =>
+                  setForm((f) =>
+                    e.target.value === "__nouveau__"
+                      ? { ...f, bailleurNouveau: true, bailleur: "" }
+                      : {
+                          ...f,
+                          bailleurNouveau: false,
+                          bailleur: e.target.value,
+                          bailleurSigle: "",
+                          bailleurPays: "",
+                        },
+                  )
+                }
                 className={CHAMP}
-              />
-              <datalist id="liste-bailleurs">
+              >
+                <option value="">Choisir un bailleur</option>
                 {bailleurs.map((b) => (
-                  <option key={b.id} value={b.nom} />
+                  <option key={b.id} value={b.nom}>
+                    {b.sigle || b.nom}
+                  </option>
                 ))}
-              </datalist>
-              <FieldError msg={errors.bailleur} />
+                <option value="__nouveau__">Nouveau bailleur</option>
+              </select>
+              {!form.bailleurNouveau && <FieldError msg={errors.bailleur} />}
+              {form.bailleurNouveau && (
+                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <FormLabel required>Nom complet</FormLabel>
+                    <FormInput
+                      value={form.bailleur}
+                      onChange={set("bailleur")}
+                      placeholder="Ex : Union Européenne"
+                    />
+                    <FieldError msg={errors.bailleur} />
+                  </div>
+                  <div>
+                    <FormLabel required>Sigle</FormLabel>
+                    <FormInput
+                      value={form.bailleurSigle}
+                      onChange={set("bailleurSigle")}
+                      placeholder="Ex : UE"
+                    />
+                    <FieldError msg={errors.bailleurSigle} />
+                  </div>
+                  <div>
+                    <FormLabel required>Pays</FormLabel>
+                    <FormInput
+                      value={form.bailleurPays}
+                      onChange={set("bailleurPays")}
+                      placeholder="Ex : Belgique"
+                    />
+                    <FieldError msg={errors.bailleurPays} />
+                  </div>
+                </div>
+              )}
             </div>
 
             {isEditMode && (
