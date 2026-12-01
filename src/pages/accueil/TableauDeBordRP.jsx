@@ -80,52 +80,23 @@ export default function TableauDeBordRP({ blocDemandes = null }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <div className="min-w-0">
-          <Bloc
-            titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}
-          >
-            {chargeProjets ? (
-              <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
-            ) : aValider.length ? (
-              <ul className="divide-y divide-filet/70">
-                {aValider.map((v) => (
-                  <li key={v.id}>
-                    <Link
-                      to={v.lien}
-                      className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50"
-                    >
-                      <span className="w-28 shrink-0 text-xs font-medium text-primary">
-                        {v.type}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-gray-900">
-                          {v.titre}
-                        </span>
-                        {v.detail && (
-                          <span className="block truncate text-xs text-gray-500">
-                            {v.detail}
-                          </span>
-                        )}
-                      </span>
-                      <ChevronRight
-                        size={16}
-                        className="shrink-0 text-gray-400"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-4 py-6 text-sm text-gray-500">Rien à valider.</p>
-            )}
-          </Bloc>
-        </div>
-        <BudgetsProjets
-          projets={lignesProjets.map((l) => l.projet)}
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Carte
+          libelle="Projets en cours"
+          valeur={actifs.length}
           chargement={chargeProjets}
         />
-      </div>
+        <Carte
+          libelle="Projets terminés"
+          valeur={termines.length}
+          chargement={chargeProjets}
+        />
+        <Carte
+          libelle="Activités en retard"
+          valeur={retards.length}
+          chargement={chargeActivites}
+        />
+      </section>
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
       <Bloc titre="Activités à suivre">
@@ -176,23 +147,52 @@ export default function TableauDeBordRP({ blocDemandes = null }) {
         {blocDemandes}
       </div>
 
-      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Carte
-          libelle="Projets en cours"
-          valeur={actifs.length}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="min-w-0">
+          <Bloc
+            titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}
+          >
+            {chargeProjets ? (
+              <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
+            ) : aValider.length ? (
+              <ul className="divide-y divide-filet/70">
+                {aValider.map((v) => (
+                  <li key={v.id}>
+                    <Link
+                      to={v.lien}
+                      className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50"
+                    >
+                      <span className="w-28 shrink-0 text-xs font-medium text-primary">
+                        {v.type}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-gray-900">
+                          {v.titre}
+                        </span>
+                        {v.detail && (
+                          <span className="block truncate text-xs text-gray-500">
+                            {v.detail}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRight
+                        size={16}
+                        className="shrink-0 text-gray-400"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-4 py-6 text-sm text-gray-500">Rien à valider.</p>
+            )}
+          </Bloc>
+        </div>
+        <BudgetsProjets
+          projets={lignesProjets.map((l) => l.projet)}
           chargement={chargeProjets}
         />
-        <Carte
-          libelle="Projets terminés"
-          valeur={termines.length}
-          chargement={chargeProjets}
-        />
-        <Carte
-          libelle="Activités en retard"
-          valeur={retards.length}
-          chargement={chargeActivites}
-        />
-      </section>
+      </div>
 
       <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
     </div>
