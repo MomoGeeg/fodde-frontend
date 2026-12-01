@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
  * vert FODDE par défaut, laterite quand le chiffre demande une action.
  */
 export function Carte({ libelle, valeur, detail, chargement, lien, alerte = false }) {
-  const bande = alerte ? "bg-laterite" : "bg-primary";
+  // La bande est toujours là, même sans précision : la couleur reste la même sur toutes les cartes.
+  // Les couleurs en alternance viennent de la classe grille-cartes (index.css).
   const contenu = (
     <>
       <div className="p-4">
@@ -14,9 +15,11 @@ export function Carte({ libelle, valeur, detail, chargement, lien, alerte = fals
           {chargement ? "…" : valeur}
         </p>
       </div>
-      {detail && !chargement && (
-        <p className={`${bande} px-4 py-1.5 text-xs font-medium tabular-nums text-white`}>{detail}</p>
-      )}
+      <p
+        className={`bande px-4 py-1.5 text-xs font-medium tabular-nums text-white ${alerte ? "bande-alerte bg-laterite" : "bg-primary"}`}
+      >
+        {detail && !chargement ? detail : " "}
+      </p>
     </>
   );
   const classe = "flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-filet";

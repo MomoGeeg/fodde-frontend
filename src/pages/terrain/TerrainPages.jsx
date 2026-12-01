@@ -601,7 +601,7 @@ export function EquipePage() {
   const { data: membres = [], isLoading } = useMembresEquipe();
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-4">
         <Carte libelle="Membres" valeur={membres.length} chargement={isLoading} />
         <Carte
           libelle="Activités réalisées"
@@ -738,7 +738,7 @@ export function BlocsSuperviseur() {
   const rapports = suivis.filter((s) => s.aDecider && s.type === "RAPPORT");
   return (
     <>
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <section className="grille-cartes grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Carte
           libelle="Plannings à valider"
           valeur={plannings.length}

@@ -143,7 +143,7 @@ export default function TableauDeBordRH() {
 
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Carte libelle="Employés" valeur={presents.length} chargement={chargeEmployes} lien="/rh/employes" />
         <Carte libelle="En congé aujourd'hui" valeur={nbEnConge} chargement={chargeEmployes || chargeConges} lien="/conges" />
         <Carte

@@ -81,11 +81,6 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="space-y-6">
-      <BudgetsProjets
-        projets={lignesProjets.map((l) => l.projet)}
-        chargement={chargeProjets}
-      />
-
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
           <Bloc
@@ -136,7 +131,7 @@ export default function TableauDeBordRP() {
         </div>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
         <Carte
           libelle="Projets en cours"
           valeur={actifs.length}
@@ -154,10 +149,16 @@ export default function TableauDeBordRP() {
         />
       </section>
 
-      <TableauProjets
-        lignesProjets={lignesProjets}
-        chargement={chargeProjets}
-      />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <BudgetsProjets
+          projets={lignesProjets.map((l) => l.projet)}
+          chargement={chargeProjets}
+        />
+        <TableauProjets
+          lignesProjets={lignesProjets}
+          chargement={chargeProjets}
+        />
+      </div>
 
       <Bloc titre="Activités à suivre">
         {chargeActivites ? (

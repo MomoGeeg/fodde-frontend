@@ -85,7 +85,7 @@ export default function TableauDeBordTerrain() {
     <div className="space-y-6">
       {superviseur && <BlocsSuperviseur />}
       {(technicien || animateur) && (
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section className="grille-cartes grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Carte
             libelle="Participants"
             valeur={nombre(participants)}
