@@ -2,6 +2,7 @@
 // Bridge Module RH — mappe l'ancien rh-mock-data vers Supabase
 // ════════════════════════════════════════════════════════════════════════════
 import * as rh from "@/api/rhService";
+import api from "@/api/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 // ── Re-exports helpers synchrones depuis le service ───────────────────────
@@ -92,6 +93,24 @@ export const POLES = {
   PROGRAMMES: { label: "Programmes (RP)", detail: "Chargés de programme, techniciens" },
   RED_CAP_COM: { label: "RED / CAP / COM", detail: "Éducation au développement, capitalisation, communication" },
 };
+
+/** Modification des dates et du poste d'un contrat (CDD ou autre, pas CDI). */
+export function useModifierContrat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => api.put(`/api/contrats/${id}`, payload).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: rhKeys.employes }),
+  });
+}
+
+/** Contrat d'un employé qui n'en a pas encore. */
+export function useCreerContrat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => api.post("/api/contrats", payload).then((r) => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: rhKeys.employes }),
+  });
+}
 
 export function useChangerStatutEmploye() {
   const qc = useQueryClient();

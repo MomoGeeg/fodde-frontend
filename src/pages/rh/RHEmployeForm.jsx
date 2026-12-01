@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useComptesSansFiche, useCreateEmploye, useEmployes, useModifierEmploye } from "@/api/rh-data";
+import { useComptesSansFiche, useCreateEmploye, useCreerContrat, useEmployes, useModifierContrat, useModifierEmploye } from "@/api/rh-data";
 import { getPropositionRattachement } from "@/api/rhService";
 import { poleDuService } from "@/lib/poles";
 import { DEPARTEMENTS, OptionsServices, servicesDuDepartement } from "@/lib/services";
@@ -31,6 +31,7 @@ const emptyForm = {
   dateDebutContrat: "",
   dateEmbauche: "",
   dateFinContrat: "",
+  contratId: "",
   salaireBase: "",
   devise: "XOF",
   motifModifSalaire: "",
@@ -81,6 +82,9 @@ export default function RHEmployeForm() {
   const isEditMode = !!id;
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  // Retour à la page précédente ; à l'ouverture directe, le dossier (modification) ou la liste (création).
+  const retour = () =>
+    window.history.state?.idx > 0 ? navigate(-1) : retour();
 
   const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_ADMIN"].includes(r));
   const isSE = user?.roles?.includes("ROLE_SE");
@@ -90,6 +94,8 @@ export default function RHEmployeForm() {
 
   const createEmployeMutation = useCreateEmploye();
   const modifierEmployeMutation = useModifierEmploye();
+  const modifierContratMutation = useModifierContrat();
+  const creerContratMutation = useCreerContrat();
   const enregistrement = createEmployeMutation.isPending || modifierEmployeMutation.isPending;
 
   // ── Supérieur direct proposé d'après les rôles du compte ──
@@ -110,7 +116,6 @@ export default function RHEmployeForm() {
     ...emptyForm,
     matricule: generateMatricule(),
   });
-  const [originalSalaire, setOriginalSalaire] = useState(null);
   const [errors, setErrors] = useState({});
 
   // ── Compte de la personne sur la plateforme (création seulement) ──
@@ -163,7 +168,8 @@ export default function RHEmployeForm() {
           departement: emp.departement || "",
           pole: emp.pole || "",
           superieurId: emp.superieurId || "",
-          typeContrat: emp.typeContrat,
+          typeContrat: emp.typeContrat || "CDD",
+          contratId: emp.contratId || "",
           dateDebutContrat: emp.dateDebutContrat || "",
           dateEmbauche: emp.dateEmbauche || "",
           dateFinContrat: emp.dateFinContrat || "",
@@ -171,15 +177,14 @@ export default function RHEmployeForm() {
           devise: emp.devise || "XOF",
           motifModifSalaire: "",
         });
-        setOriginalSalaire(emp.salaireBase?.toString() || "");
       }
     }
   }, [id, isEditMode, allEmployes]);
 
-  const salaireModifie =
-    isEditMode &&
-    originalSalaire !== null &&
-    form.salaireBase !== originalSalaire;
+  // Le salaire d'un contrat existant ne se modifie pas ici : pas de motif à saisir.
+  const salaireModifie = false;
+  // Un CDI ne se modifie pas ; un CDD (ou autre contrat à durée déterminée) se corrige.
+  const contratEditable = !form.contratId || form.typeContrat !== "CDI";
 
   // ── Superviseurs disponibles ─────────────────────────────
   const superviseurs = allEmployes.filter(
@@ -203,7 +208,21 @@ export default function RHEmployeForm() {
     if (!form.pole) errs.pole = "Le département est obligatoire";
     if (!form.departement.trim())
       errs.departement = "Le service est obligatoire";
-    if (isEditMode) return errs; // le contrat et le salaire ne se modifient pas ici
+    if (isEditMode) {
+      if (form.contratId && form.typeContrat !== "CDI") {
+        if (!form.dateDebutContrat) errs.dateDebutContrat = "La date de début est obligatoire";
+        if (!form.dateFinContrat)
+          errs.dateFinContrat = "La date de fin est obligatoire pour ce type de contrat";
+      }
+      if (!form.contratId && (form.dateDebutContrat || form.salaireBase)) {
+        if (!form.dateDebutContrat) errs.dateDebutContrat = "La date de début est obligatoire";
+        if (!form.salaireBase || parseFloat(form.salaireBase) <= 0)
+          errs.salaireBase = "Le salaire doit être supérieur à 0";
+        if (form.typeContrat !== "CDI" && !form.dateFinContrat)
+          errs.dateFinContrat = "La date de fin est obligatoire pour ce type de contrat";
+      }
+      return errs;
+    }
 
     if (!form.typeContrat)
       errs.typeContrat = "Le type de contrat est obligatoire";
@@ -262,8 +281,24 @@ export default function RHEmployeForm() {
 
       if (isEditMode) {
         await modifierEmployeMutation.mutateAsync({ id, payload: employePayload });
+        if (form.contratId && form.typeContrat !== "CDI") {
+          await modifierContratMutation.mutateAsync({
+            id: form.contratId,
+            payload: { dateDebut: form.dateDebutContrat, dateFin: form.dateFinContrat, poste: form.poste },
+          });
+        } else if (!form.contratId && (form.dateDebutContrat || form.salaireBase)) {
+          await creerContratMutation.mutateAsync({
+            employeId: id,
+            typeContrat: form.typeContrat,
+            dateDebut: form.dateDebutContrat,
+            dateFin: form.typeContrat === "CDI" ? null : form.dateFinContrat || null,
+            salaireBase: parseFloat(form.salaireBase),
+            devise: form.devise,
+            poste: form.poste,
+          });
+        }
         toast.success("Fiche enregistrée");
-        navigate(`/rh/employes/${id}`);
+        navigate(`/rh/employes/${id}`, { replace: true });
         return;
       }
 
@@ -298,7 +333,7 @@ export default function RHEmployeForm() {
         <div className="flex items-center gap-4">
           <button
             onClick={() =>
-              navigate(isEditMode ? `/rh/employes/${id}` : "/rh/employes")
+              retour()
             }
             className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-gray-50 transition-colors"
           >
@@ -499,8 +534,8 @@ export default function RHEmployeForm() {
             </div>
           </div>
 
-          {/* ── Contrat (création seulement) ────────────── */}
-          {!isEditMode && (
+          {/* ── Contrat ─────────────────────────────────── */}
+          {(
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
             <h2 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3">
               Contrat
@@ -509,6 +544,7 @@ export default function RHEmployeForm() {
               <div>
                 <FormLabel required>Type de contrat</FormLabel>
                 <select
+                  disabled={isEditMode && !!form.contratId}
                   value={form.typeContrat}
                   onChange={(e) =>
                     setForm((prev) => ({
@@ -533,6 +569,7 @@ export default function RHEmployeForm() {
                   type="date"
                   value={form.dateDebutContrat}
                   onChange={set("dateDebutContrat")}
+                  disabled={!contratEditable}
                 />
                 <FieldError msg={errors.dateDebutContrat} />
               </div>
@@ -555,7 +592,7 @@ export default function RHEmployeForm() {
               )}
 
               {/* Salaire : visible par les RH et le SE */}
-              {canSeeSalaire && (
+              {canSeeSalaire && (!isEditMode || !form.contratId) && (
                 <>
                   <div>
                     <FormLabel required>Salaire brut mensuel</FormLabel>
@@ -612,7 +649,7 @@ export default function RHEmployeForm() {
             <button
               type="button"
               onClick={() =>
-                navigate(isEditMode ? `/rh/employes/${id}` : "/rh/employes")
+                retour()
               }
               className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
             >
