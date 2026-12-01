@@ -95,6 +95,8 @@ export default function RHEmployeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  // Retour à la page précédente de l'application ; à l'ouverture directe, la liste des employés.
+  const retour = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/rh/employes"));
 
   const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_ADMIN"].includes(r));
   const isSE = user?.roles?.includes("ROLE_SE");
@@ -135,7 +137,7 @@ export default function RHEmployeDetail() {
     return (
       <div className="space-y-4">
         <button
-          onClick={() => navigate(-1)}
+          onClick={retour}
           className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700"
         >
           <ArrowLeft size={16} /> Retour
@@ -155,7 +157,7 @@ export default function RHEmployeDetail() {
       {/* En-tête */}
       <div className="flex items-start gap-4">
         <button
-          onClick={() => navigate(-1)}
+          onClick={retour}
           className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-gray-50 transition-colors mt-1"
         >
           <ArrowLeft size={18} />
