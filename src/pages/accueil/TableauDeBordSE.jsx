@@ -194,9 +194,9 @@ export default function TableauDeBordSE() {
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="min-w-0">
-      <Bloc className="h-full" titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
+      <Bloc titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
         {se.isLoading || chargeProjets ? (
           <Vide>Chargement…</Vide>
         ) : aValider.length ? (
@@ -228,7 +228,7 @@ export default function TableauDeBordSE() {
 
       <BlocCartePerimetres />
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <Bloc titre="Sur le terrain" lien="/missions" libelleLien="Missions">
           {se.isLoading ? (
             <Vide>Chargement…</Vide>

@@ -12,7 +12,7 @@ import BudgetsProjets from "@/components/tableau/BudgetsProjets";
 // clés du portefeuille, l'état de chaque projet en cours et les activités à suivre.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function TableauDeBordRP() {
+export default function TableauDeBordRP({ blocDemandes = null }) {
   const {
     projets,
     chargeProjets,
@@ -80,10 +80,9 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="min-w-0">
           <Bloc
-            className="h-full"
             titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}
           >
             {chargeProjets ? (
@@ -128,25 +127,7 @@ export default function TableauDeBordRP() {
         />
       </div>
 
-      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Carte
-          libelle="Projets en cours"
-          valeur={actifs.length}
-          chargement={chargeProjets}
-        />
-        <Carte
-          libelle="Projets terminés"
-          valeur={termines.length}
-          chargement={chargeProjets}
-        />
-        <Carte
-          libelle="Activités en retard"
-          valeur={retards.length}
-          chargement={chargeActivites}
-        />
-      </section>
-
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
       <Bloc titre="Activités à suivre">
         {chargeActivites ? (
           <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
@@ -192,7 +173,26 @@ export default function TableauDeBordRP() {
           </ul>
         )}
       </Bloc>
+        {blocDemandes}
       </div>
+
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Carte
+          libelle="Projets en cours"
+          valeur={actifs.length}
+          chargement={chargeProjets}
+        />
+        <Carte
+          libelle="Projets terminés"
+          valeur={termines.length}
+          chargement={chargeProjets}
+        />
+        <Carte
+          libelle="Activités en retard"
+          valeur={retards.length}
+          chargement={chargeActivites}
+        />
+      </section>
 
       <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
     </div>
