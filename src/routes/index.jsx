@@ -28,6 +28,8 @@ import ProjetForm from "@/pages/projets/ProjetForm";
 import ProjetsList from "@/pages/projets/ProjetsList";
 import RAFBudgets from "@/pages/raf/RAFBudgets";
 import RHAlertes from "@/pages/rh/RHAlertes";
+import RHEquipeProjet from "@/pages/rh/RHEquipeProjet";
+import RHEquipesProjets from "@/pages/rh/RHEquipesProjets";
 import RHEmployeDetail from "@/pages/rh/RHEmployeDetail";
 import RHEmployeForm from "@/pages/rh/RHEmployeForm";
 import RHEmployesList from "@/pages/rh/RHEmployesList";
@@ -147,6 +149,8 @@ export default function AppRoutes() {
             <Route path="rh/employes/:id/edit" element={<RHEmployeForm />} />
             <Route path="rh/evaluations" element={<RHEvaluations />} />
             <Route path="rh/alertes" element={<RHAlertes />} />
+            <Route path="rh/equipes" element={<RHEquipesProjets />} />
+            <Route path="rh/equipes/:projetId" element={<RHEquipeProjet />} />
           </Route>
 
           {/* ── Suivi-évaluation ────────────────────────────── */}

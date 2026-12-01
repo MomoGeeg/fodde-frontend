@@ -148,6 +148,7 @@ export const NAVIGATION = [
       { label: "Employés", path: "/rh/employes", icon: Users, menu: MENU.employes },
       { label: "Évaluations", path: "/rh/evaluations", icon: Star, menu: MENU.rhSeulement },
       { label: "Alertes RH", path: "/rh/alertes", icon: TriangleAlert, menu: MENU.rhSeulement },
+      { label: "Équipes projets", path: "/rh/equipes", icon: FolderKanban, menu: MENU.rhSeulement },
     ],
   },
   {
