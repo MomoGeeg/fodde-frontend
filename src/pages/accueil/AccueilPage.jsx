@@ -241,74 +241,8 @@ export default function AccueilPage() {
     staleTime: 5 * 60_000,
   });
 
-  return (
-    <div className={`mx-auto space-y-6 ${tableauDeBord ? "max-w-6xl" : "max-w-5xl"}`}>
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-encre">
-          {titreAccueil(roles, { estSE, estRP, estRH, terrain })}
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">{dateDuJour()}</p>
-      </header>
-
-      {voitChiffres && (
-        <section className="grille-cartes grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => {
-            const contenu = (
-              <>
-                  <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
-                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
-                    {chiffres.isLoading ? "…" : c.valeur}
-                  </p>
-              </>
-            );
-            const classe = "block rounded-xl border border-filet bg-white p-4";
-            return c.lien ? (
-              <Link key={c.libelle} to={c.lien} className={`${classe} hover:bg-gray-50`}>
-                {contenu}
-              </Link>
-            ) : (
-              <div key={c.libelle ?? i} className={classe}>
-                {contenu}
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {estSE && <TableauDeBordSE />}
-      {estRP && <TableauDeBordRP />}
-      {estRH && <TableauDeBordRH />}
-      {terrain && <TableauDeBordTerrain />}
-
-      {!tableauDeBord && (
-        <section className="rounded-xl border border-filet bg-white">
-          <h2 className="border-b border-filet px-4 py-3 text-[15px] font-semibold text-encre">À traiter</h2>
-          {aTraiter.isLoading ? (
-            <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
-          ) : aTraiter.data?.length ? (
-            <ul className="divide-y divide-filet/70">
-              {aTraiter.data.map((t) => (
-                <li key={t.libelle}>
-                  <Link to={t.lien} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50">
-                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-white tabular-nums">
-                      {t.nombre}
-                    </span>
-                    <span className="flex-1 text-gray-800">{t.libelle}</span>
-                    <ChevronRight size={16} className="text-gray-400" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-4 py-6 text-sm text-gray-500">Rien à traiter pour le moment.</p>
-          )}
-        </section>
-      )}
-
-      {voitChiffres && <BudgetsDuPortefeuille />}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {!sansMesDemandes && (
+  // « Mes demandes » : sur l'accueil RP, elle est placée à côté des activités à suivre.
+  const mesDemandesBloc = sansMesDemandes ? null : (
           <section className="rounded-xl border border-filet bg-white">
             <div className="flex items-center justify-between border-b border-filet px-4 py-3">
               <h2 className="text-[15px] font-semibold text-encre">Mes demandes</h2>
@@ -346,7 +280,76 @@ export default function AccueilPage() {
               </p>
             )}
           </section>
-        )}
+  );
+
+  return (
+    <div className={`mx-auto space-y-6 ${tableauDeBord ? "max-w-6xl" : "max-w-5xl"}`}>
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight text-encre">
+          {titreAccueil(roles, { estSE, estRP, estRH, terrain })}
+        </h1>
+        <p className="mt-1 text-sm text-gray-500">{dateDuJour()}</p>
+      </header>
+
+      {voitChiffres && (
+        <section className="grille-cartes grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => {
+            const contenu = (
+              <>
+                  <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
+                    {chiffres.isLoading ? "…" : c.valeur}
+                  </p>
+              </>
+            );
+            const classe = "block rounded-xl border border-filet bg-white p-4";
+            return c.lien ? (
+              <Link key={c.libelle} to={c.lien} className={`${classe} hover:bg-gray-50`}>
+                {contenu}
+              </Link>
+            ) : (
+              <div key={c.libelle ?? i} className={classe}>
+                {contenu}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {estSE && <TableauDeBordSE />}
+      {estRP && <TableauDeBordRP blocDemandes={mesDemandesBloc} />}
+      {estRH && <TableauDeBordRH />}
+      {terrain && <TableauDeBordTerrain />}
+
+      {!tableauDeBord && (
+        <section className="rounded-xl border border-filet bg-white">
+          <h2 className="border-b border-filet px-4 py-3 text-[15px] font-semibold text-encre">À traiter</h2>
+          {aTraiter.isLoading ? (
+            <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
+          ) : aTraiter.data?.length ? (
+            <ul className="divide-y divide-filet/70">
+              {aTraiter.data.map((t) => (
+                <li key={t.libelle}>
+                  <Link to={t.lien} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50">
+                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-white tabular-nums">
+                      {t.nombre}
+                    </span>
+                    <span className="flex-1 text-gray-800">{t.libelle}</span>
+                    <ChevronRight size={16} className="text-gray-400" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 py-6 text-sm text-gray-500">Rien à traiter pour le moment.</p>
+          )}
+        </section>
+      )}
+
+      {voitChiffres && <BudgetsDuPortefeuille />}
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {!estRP && mesDemandesBloc}
 
         {voitAlertes && (
           <section className="rounded-xl border border-filet bg-white">
