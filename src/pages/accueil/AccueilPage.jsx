@@ -251,7 +251,7 @@ export default function AccueilPage() {
       </header>
 
       {voitChiffres && (
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <section className="grille-cartes grid grid-cols-2 gap-3 lg:grid-cols-4">
           {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => {
             const contenu = (
               <>

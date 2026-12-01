@@ -161,7 +161,7 @@ export default function TableauDeBordSE() {
 
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Carte
           libelle="Projets en cours"
           valeur={actifs.length}
@@ -229,9 +229,10 @@ export default function TableauDeBordSE() {
         </div>
       </div>
 
-      <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />
-
-      <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
+      <div className="grid gap-6 xl:grid-cols-2">
+        <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />
+        <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
+      </div>
 
       <BlocCartePerimetres />
 

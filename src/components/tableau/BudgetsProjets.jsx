@@ -102,7 +102,7 @@ export default function BudgetsProjets({ projets, chargement }) {
                 <li key={p.id}>
                   <Link
                     to={`/projets/${p.id}`}
-                    className="grid gap-x-6 gap-y-3 px-4 py-4 transition-colors hover:bg-fond/60 md:grid-cols-[minmax(0,16rem)_1fr_6.5rem] md:items-center"
+                    className="grid gap-2 px-4 py-4 transition-colors hover:bg-fond/60"
                   >
                     <div className="min-w-0">
                       <p className="line-clamp-2 font-medium text-encre">{p.titre}</p>

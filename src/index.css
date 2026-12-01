@@ -69,3 +69,15 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Cartes de chiffres clés : bande colorée en alternance, vert FODDE, vert clair, or.
+   Les cartes d'alerte gardent la bande laterite. */
+.grille-cartes > :nth-child(4n+2) > .bande:not(.bande-alerte) {
+  background-color: var(--color-primary-light);
+}
+.grille-cartes > :nth-child(4n+3) > .bande:not(.bande-alerte) {
+  background-color: var(--color-mil);
+}
+.grille-cartes > :nth-child(4n) > .bande:not(.bande-alerte) {
+  background-color: var(--color-primary-dark);
+}
