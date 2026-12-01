@@ -6,7 +6,6 @@ import { enRetard, joursAvant, usePortefeuille } from "./portefeuille";
 import TableauProjets from "./TableauProjets";
 import { useAcquisitions } from "@/api/acquisitions";
 import BudgetsProjets from "@/components/tableau/BudgetsProjets";
-import ActivitesParMois from "@/components/tableau/ActivitesParMois";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Accueil du responsable des programmes : ce qu'il doit valider, les chiffres
@@ -81,8 +80,8 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="min-w-0">
           <Bloc
             className="h-full"
             titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}
@@ -123,12 +122,10 @@ export default function TableauDeBordRP() {
             )}
           </Bloc>
         </div>
-        <div className="min-w-0 lg:col-span-2">
-          <ActivitesParMois
-            activites={toutesActivites}
-            chargement={chargeActivites}
-          />
-        </div>
+        <BudgetsProjets
+          projets={lignesProjets.map((l) => l.projet)}
+          chargement={chargeProjets}
+        />
       </div>
 
       <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -150,16 +147,6 @@ export default function TableauDeBordRP() {
       </section>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <BudgetsProjets
-          projets={lignesProjets.map((l) => l.projet)}
-          chargement={chargeProjets}
-        />
-        <TableauProjets
-          lignesProjets={lignesProjets}
-          chargement={chargeProjets}
-        />
-      </div>
-
       <Bloc titre="Activités à suivre">
         {chargeActivites ? (
           <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
@@ -205,6 +192,9 @@ export default function TableauDeBordRP() {
           </ul>
         )}
       </Bloc>
+      </div>
+
+      <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
     </div>
   );
 }

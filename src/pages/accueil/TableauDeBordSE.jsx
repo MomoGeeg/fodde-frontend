@@ -9,7 +9,6 @@ import { dateCourte, montant } from "@/lib/format";
 import { usePortefeuille } from "./portefeuille";
 import TableauProjets from "./TableauProjets";
 import BudgetsProjets from "@/components/tableau/BudgetsProjets";
-import ActivitesParMois from "@/components/tableau/ActivitesParMois";
 import BlocCartePerimetres from "@/components/perimetres/BlocCartePerimetres";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -78,9 +77,7 @@ export default function TableauDeBordSE() {
     projets,
     chargeProjets,
     chargeBudget,
-    chargeActivites,
     lignesProjets,
-    toutesActivites,
     actifs,
     termines,
     budgetTotal,
@@ -197,8 +194,8 @@ export default function TableauDeBordSE() {
         />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="min-w-0">
       <Bloc className="h-full" titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}>
         {se.isLoading || chargeProjets ? (
           <Vide>Chargement…</Vide>
@@ -224,15 +221,10 @@ export default function TableauDeBordSE() {
         )}
       </Bloc>
         </div>
-        <div className="min-w-0 lg:col-span-2">
-          <ActivitesParMois activites={toutesActivites} chargement={chargeActivites} />
-        </div>
+        <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />
-        <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
-      </div>
+      <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
 
       <BlocCartePerimetres />
 
