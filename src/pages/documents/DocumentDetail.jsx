@@ -11,6 +11,7 @@ import {
   Archive,
   Trash2,
   Download,
+  ExternalLink,
   Plus,
   History,
 } from "lucide-react";
@@ -182,11 +183,17 @@ export default function DocumentDetail() {
     }
   };
 
-  const handleTelecharger = async (version) => {
+  // forcer : téléchargement même pour un PDF (bouton de téléchargement).
+  const handleTelecharger = async (version, { forcer = false } = {}) => {
+    // L'onglet s'ouvre pendant le clic, sinon le navigateur le bloque.
+    const fenetre = forcer ? null : window.open("", "_blank");
     setTelechargementId(version.id);
     try {
-      await telechargerFichier(id, version);
+      await telechargerFichier(id, version, doc?.titre ?? "document", fenetre, {
+        forcerTelechargement: forcer,
+      });
     } catch (err) {
+      fenetre?.close();
       toast.error(await messageErreur(err, "Erreur lors du téléchargement"));
     } finally {
       setTelechargementId(null);
@@ -471,15 +478,27 @@ export default function DocumentDetail() {
                     </div>
                   </div>
                   {v.fichierDisponible ? (
-                    <button
-                      type="button"
-                      onClick={() => handleTelecharger(v)}
-                      disabled={telechargementId === v.id}
-                      title="Télécharger"
-                      className="text-primary hover:text-primary/70 transition-colors disabled:opacity-50"
-                    >
-                      <Download size={14} />
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleTelecharger(v)}
+                        disabled={telechargementId === v.id}
+                        title="Ouvrir (PDF et images) ou télécharger"
+                        className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/70 transition-colors disabled:opacity-50"
+                      >
+                        <ExternalLink size={13} />
+                        Ouvrir
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleTelecharger(v, { forcer: true })}
+                        disabled={telechargementId === v.id}
+                        title="Télécharger"
+                        className="text-primary hover:text-primary/70 transition-colors disabled:opacity-50"
+                      >
+                        <Download size={14} />
+                      </button>
+                    </div>
                   ) : (
                     <span
                       className="text-[11px] text-gray-400"

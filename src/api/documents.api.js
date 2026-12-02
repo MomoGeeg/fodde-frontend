@@ -254,25 +254,36 @@ export async function messageErreur(err, defaut) {
   return data?.erreur ?? defaut;
 }
 
-/** Télécharge le fichier d'une version (requête authentifiée, le backend vérifie les droits). */
-export async function telechargerFichier(documentId, version) {
+// Formats que le navigateur affiche tel quel : ils s'ouvrent dans un onglet.
+const TYPES_AFFICHABLES = ["application/pdf", "image/jpeg", "image/png"];
+
+/**
+ * Ouvre ou télécharge le fichier d'une version (requête authentifiée, le backend vérifie les droits).
+ * Un PDF ou une image s'affiche dans `fenetre`, l'onglet ouvert pendant le clic ; les autres
+ * formats, ou `forcerTelechargement`, sont téléchargés. Renvoie "ouvert" ou "telecharge".
+ */
+export async function telechargerFichier(documentId, version, titreDocument, fenetre = null, { forcerTelechargement = false } = {}) {
   const res = await api.get(
     `/api/documents/${documentId}/versions/${version.id}/fichier`,
     { responseType: "blob" },
   );
-  const disposition = res.headers["content-disposition"] ?? "";
-  const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
-  const simple = disposition.match(/filename="?([^";]+)"?/i);
-  const nom = utf8
-    ? decodeURIComponent(utf8[1])
-    : simple?.[1] ?? `document-v${version.version}`;
-
+  const type = res.data.type || "application/octet-stream";
   const url = URL.createObjectURL(res.data);
+
+  if (!forcerTelechargement && fenetre && TYPES_AFFICHABLES.includes(type)) {
+    fenetre.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return "ouvert";
+  }
+
+  fenetre?.close();
+  const extension = (version.url ?? "").split(".").pop();
   const lien = document.createElement("a");
   lien.href = url;
-  lien.download = nom;
+  lien.download = `${titreDocument}-v${version.version}.${extension}`;
   document.body.appendChild(lien);
   lien.click();
   lien.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return "telecharge";
 }
