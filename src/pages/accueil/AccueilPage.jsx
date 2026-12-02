@@ -7,14 +7,13 @@ import { ChevronRight, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import TableauDeBordRH from "./TableauDeBordRH";
 import TableauDeBordRP from "./TableauDeBordRP";
-import BudgetsProjets from "@/components/tableau/BudgetsProjets";
-import { usePortefeuille } from "./portefeuille";
+import TableauDeBordRAF from "./TableauDeBordRAF";
 import TableauDeBordSE from "./TableauDeBordSE";
 import TableauDeBordTerrain from "./TableauDeBordTerrain";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Page d'accueil commune : ce que j'ai à faire, où en sont mes demandes,
-// les alertes, et au plus 4 chiffres clés. Remplace les tableaux de bord
+// les alertes. Remplace les tableaux de bord
 // par rôle. Chaque bloc n'apparaît que pour les rôles concernés.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -24,9 +23,6 @@ const liste = (url) =>
     .get(url)
     .then((r) => (Array.isArray(r.data) ? r.data : []))
     .catch(() => []);
-
-const fcfa = (n) =>
-  new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(n) || 0) + " F CFA";
 
 /** Construit la liste « À traiter » selon les rôles. */
 async function chargerATraiter(roles, userId) {
@@ -137,30 +133,6 @@ async function chargerMesDemandes(roles, userId) {
   ].filter((r) => r.nombre > 0);
 }
 
-/** 4 chiffres clés pour la direction et le RAF. */
-async function chargerChiffres(roles) {
-  const [projets, stats, avances] = await Promise.all([
-    liste("/api/projets"),
-    api
-      .get("/api/depenses/stats/mois-courant")
-      .then((r) => r.data?.total ?? 0)
-      .catch(() => null),
-    aAcces(roles, [R.RAF, R.SE]) ? liste("/api/avances?justifiee=false") : Promise.resolve(null),
-  ]);
-  const actifs = projets.filter((p) => p.statut === "ACTIF");
-  const chiffres = [
-    { libelle: "Projets actifs", valeur: actifs.length, lien: "/projets" },
-    {
-      libelle: "Budget des projets actifs",
-      valeur: fcfa(actifs.reduce((s, p) => s + Number(p.budgetTotal ?? 0), 0)),
-      lien: "/finances/budgets",
-    },
-  ];
-  if (stats !== null) chiffres.push({ libelle: "Dépenses validées ce mois", valeur: fcfa(stats), lien: "/finances/depenses" });
-  if (avances !== null) chiffres.push({ libelle: "Avances non justifiées", valeur: avances.length });
-  return chiffres;
-}
-
 /**
  * Titre de l'accueil selon le métier. Plusieurs rôles : celui du tableau de bord affiché
  * (SE, RP, RH, terrain), puis les autres dans l'ordre de la liste.
@@ -192,12 +164,6 @@ function dateDuJour() {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
-/** Règle de budget des projets en cours (accueil du RAF). */
-function BudgetsDuPortefeuille() {
-  const { lignesProjets, chargeProjets } = usePortefeuille();
-  return <BudgetsProjets projets={lignesProjets.map((l) => l.projet)} chargement={chargeProjets} />;
-}
-
 export default function AccueilPage() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
@@ -205,21 +171,23 @@ export default function AccueilPage() {
   // Le Secrétaire exécutif a son tableau de bord (vue d'ensemble de l'ONG).
   const estSE = aAcces(roles, [R.SE]);
   const voitAlertes = !estSE && aAcces(roles, [R.RAF, R.ADMIN]);
-  const voitChiffres = !estSE && aAcces(roles, [R.RAF]);
   // Le responsable des programmes a son propre tableau de bord (s'il n'a pas aussi un rôle de direction).
   const estRP = aAcces(roles, [R.RP]) && !aAcces(roles, [R.SE, R.RAF]);
+  // Le RAF a son tableau de bord, disposé comme celui du RP.
+  const estRAF = aAcces(roles, [R.RAF]) && !estSE && !estRP;
   // Les RH ont aussi leur tableau de bord (sauf s'ils ont un rôle de direction ou de programme).
   const estRH = aAcces(roles, [R.RH]) && !aAcces(roles, [R.SE, R.RAF, R.RP]);
   // Techniciens terrain et superviseurs : leurs périmètres, formations et activités.
   const terrain = estTerrain(roles);
-  const tableauDeBord = estSE || estRP || estRH || terrain;
+  const tableauDeBord = estSE || estRP || estRAF || estRH || terrain;
   // Le SE ne fait pas de demandes ; les RH n'en suivent pas depuis l'accueil.
   const sansMesDemandes = estSE || estRH;
 
   const aTraiter = useQuery({
     queryKey: ["accueil", "a-traiter", roles],
     queryFn: () => chargerATraiter(roles, user?.id),
-    enabled: !tableauDeBord,
+    // Le RAF a sa liste « À valider » dans son tableau de bord.
+    enabled: !tableauDeBord || estRAF,
     staleTime: 60_000,
   });
   const mesDemandes = useQuery({
@@ -233,12 +201,6 @@ export default function AccueilPage() {
     queryFn: () => liste("/api/alertes").then((a) => a.filter((x) => !x.lue).slice(0, 5)),
     enabled: voitAlertes,
     staleTime: 60_000,
-  });
-  const chiffres = useQuery({
-    queryKey: ["accueil", "chiffres", roles],
-    queryFn: () => chargerChiffres(roles),
-    enabled: voitChiffres,
-    staleTime: 5 * 60_000,
   });
 
   // « Mes demandes » : sur l'accueil RP, elle est placée à côté des activités à suivre.
@@ -291,33 +253,11 @@ export default function AccueilPage() {
         <p className="mt-1 text-sm text-gray-500">{dateDuJour()}</p>
       </header>
 
-      {voitChiffres && (
-        <section className="grille-cartes grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(chiffres.data ?? [{}, {}, {}, {}]).map((c, i) => {
-            const contenu = (
-              <>
-                  <p className="text-[13px] text-gray-600">{c.libelle ?? " "}</p>
-                  <p className="mt-1.5 text-2xl font-semibold tracking-tight text-encre tabular-nums">
-                    {chiffres.isLoading ? "…" : c.valeur}
-                  </p>
-              </>
-            );
-            const classe = "block rounded-xl border border-filet bg-white p-4";
-            return c.lien ? (
-              <Link key={c.libelle} to={c.lien} className={`${classe} hover:bg-gray-50`}>
-                {contenu}
-              </Link>
-            ) : (
-              <div key={c.libelle ?? i} className={classe}>
-                {contenu}
-              </div>
-            );
-          })}
-        </section>
-      )}
-
       {estSE && <TableauDeBordSE />}
       {estRP && <TableauDeBordRP blocDemandes={mesDemandesBloc} />}
+      {estRAF && (
+        <TableauDeBordRAF aTraiter={aTraiter.data ?? []} chargeATraiter={aTraiter.isLoading} blocDemandes={mesDemandesBloc} />
+      )}
       {estRH && <TableauDeBordRH />}
       {terrain && <TableauDeBordTerrain />}
 
@@ -346,10 +286,8 @@ export default function AccueilPage() {
         </section>
       )}
 
-      {voitChiffres && <BudgetsDuPortefeuille />}
-
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        {!estRP && mesDemandesBloc}
+        {!estRP && !estRAF && mesDemandesBloc}
 
         {voitAlertes && (
           <section className="rounded-xl border border-filet bg-white">
