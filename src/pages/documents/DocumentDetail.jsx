@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Send,
   Archive,
+  Trash2,
   Download,
   Plus,
   History,
@@ -21,6 +22,7 @@ import {
   useValiderDocument,
   useRejeterDocument,
   useArchiverDocument,
+  useSupprimerDocument,
   useDeposerFichier,
   FORMATS_ACCEPTES,
   verifierFichier,
@@ -96,6 +98,7 @@ export default function DocumentDetail() {
   const valider = useValiderDocument();
   const rejeter = useRejeterDocument();
   const archiver = useArchiverDocument();
+  const supprimer = useSupprimerDocument();
   const ajouterVersion = useDeposerFichier(id);
 
   const userRoles = user?.roles ?? [];
@@ -138,6 +141,23 @@ export default function DocumentDetail() {
       setRejectMotif("");
     } catch (err) {
       toast.error(err?.response?.data?.erreur ?? "Erreur lors du rejet");
+    }
+  };
+
+  // Suppression : l'auteur seulement ; impossible après une validation (le document reste à archiver).
+  const canSupprimer =
+    isCreator &&
+    doc?.statut !== "ARCHIVE" &&
+    !(doc?.requiresValidation && (doc?.statut === "EN_VALIDATION" || doc?.statut === "VALIDE"));
+
+  const handleSupprimer = async () => {
+    if (!confirm("Supprimer ce document ? Le fichier et toutes ses versions seront effacés définitivement.")) return;
+    try {
+      await supprimer.mutateAsync(id);
+      toast.success("Document supprimé");
+      navigate("/documents", { replace: true });
+    } catch (err) {
+      toast.error(err?.response?.data?.erreur ?? "Suppression impossible");
     }
   };
 
@@ -304,6 +324,17 @@ export default function DocumentDetail() {
                   Rejeter
                 </button>
               </>
+            )}
+
+            {canSupprimer && (
+              <button
+                onClick={handleSupprimer}
+                disabled={supprimer.isPending}
+                className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
+              >
+                <Trash2 size={13} />
+                Supprimer
+              </button>
             )}
 
             {canArchiver && (

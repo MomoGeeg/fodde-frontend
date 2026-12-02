@@ -185,6 +185,14 @@ export function useArchiverDocument() {
   });
 }
 
+export function useSupprimerDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.delete(`/api/documents/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all() }),
+  });
+}
+
 // ── Fichiers ───────────────────────────────────────────────────────────────────
 
 export const FORMATS_ACCEPTES = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip";
