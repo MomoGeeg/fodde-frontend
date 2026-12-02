@@ -24,6 +24,7 @@ import {
 } from "@/api/documents.api";
 import useAuthStore from "@/stores/auth.store";
 import DocumentUploadModal from "./DocumentUploadModal";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -65,15 +66,17 @@ export default function DocumentsPage() {
   const { data: documents = [], isLoading, error, refetch } = useDocuments();
   const supprimer = useSupprimerDocument();
 
-  // Suppression depuis la liste : sans ouvrir le document. Le clic ne doit pas ouvrir la fiche.
-  const handleSupprimer = async (e, doc) => {
-    e.stopPropagation();
-    if (!confirm(`Supprimer « ${doc.titre} » ? Le fichier et toutes ses versions seront effacés définitivement.`)) return;
+  // Suppression depuis la liste : sans ouvrir le document, après confirmation dans une boîte de dialogue.
+  const [aSupprimer, setASupprimer] = useState(null);
+
+  const confirmerSuppression = async () => {
     try {
-      await supprimer.mutateAsync(doc.id);
+      await supprimer.mutateAsync(aSupprimer.id);
       toast.success("Document supprimé");
     } catch (err) {
       toast.error(err?.response?.data?.erreur ?? "Suppression impossible");
+    } finally {
+      setASupprimer(null);
     }
   };
 
@@ -332,7 +335,10 @@ export default function DocumentsPage() {
                     <div className="flex items-center justify-end gap-2">
                       {peutSupprimerDocument(doc, user?.id) && (
                         <button
-                          onClick={(e) => handleSupprimer(e, doc)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setASupprimer(doc);
+                          }}
                           disabled={supprimer.isPending}
                           aria-label={`Supprimer ${doc.titre}`}
                           title="Supprimer"
@@ -349,6 +355,18 @@ export default function DocumentsPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* ── Confirmation de suppression ── */}
+      {aSupprimer && (
+        <ConfirmDialog
+          titre={`Supprimer « ${aSupprimer.titre} » ?`}
+          message="Le fichier et toutes ses versions seront effacés définitivement."
+          libelleConfirmer="Supprimer"
+          enCours={supprimer.isPending}
+          onConfirmer={confirmerSuppression}
+          onAnnuler={() => setASupprimer(null)}
+        />
       )}
 
       {/* ── Modal upload ── */}
