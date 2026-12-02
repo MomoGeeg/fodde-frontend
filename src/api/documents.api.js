@@ -193,6 +193,13 @@ export function useSupprimerDocument() {
   });
 }
 
+// Suppression : l'auteur seulement ; impossible après une validation (le document reste à archiver).
+export function peutSupprimerDocument(doc, userId) {
+  if (!doc || !userId || doc.createdBy !== userId) return false;
+  if (doc.statut === "ARCHIVE") return false;
+  return !(doc.requiresValidation && (doc.statut === "EN_VALIDATION" || doc.statut === "VALIDE"));
+}
+
 // ── Fichiers ───────────────────────────────────────────────────────────────────
 
 export const FORMATS_ACCEPTES = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip";

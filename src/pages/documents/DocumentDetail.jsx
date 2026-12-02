@@ -23,6 +23,7 @@ import {
   useRejeterDocument,
   useArchiverDocument,
   useSupprimerDocument,
+  peutSupprimerDocument,
   useDeposerFichier,
   FORMATS_ACCEPTES,
   verifierFichier,
@@ -144,11 +145,7 @@ export default function DocumentDetail() {
     }
   };
 
-  // Suppression : l'auteur seulement ; impossible après une validation (le document reste à archiver).
-  const canSupprimer =
-    isCreator &&
-    doc?.statut !== "ARCHIVE" &&
-    !(doc?.requiresValidation && (doc?.statut === "EN_VALIDATION" || doc?.statut === "VALIDE"));
+  const canSupprimer = peutSupprimerDocument(doc, user?.id);
 
   const handleSupprimer = async () => {
     if (!confirm("Supprimer ce document ? Le fichier et toutes ses versions seront effacés définitivement.")) return;

@@ -11,8 +11,18 @@ import {
   CheckCircle,
   XCircle,
   FolderOpen,
+  Trash2,
 } from "lucide-react";
-import { useDocuments, TYPE_OPTIONS, STATUT_CONFIG, typeLabel, typesPourRoles } from "@/api/documents.api";
+import { toast } from "sonner";
+import {
+  useDocuments,
+  useSupprimerDocument,
+  peutSupprimerDocument,
+  TYPE_OPTIONS,
+  STATUT_CONFIG,
+  typeLabel,
+  typesPourRoles,
+} from "@/api/documents.api";
 import useAuthStore from "@/stores/auth.store";
 import DocumentUploadModal from "./DocumentUploadModal";
 
@@ -54,6 +64,19 @@ export default function DocumentsPage() {
   const peutDeposer = typesPourRoles(user?.roles ?? []).length > 0;
 
   const { data: documents = [], isLoading, error, refetch } = useDocuments();
+  const supprimer = useSupprimerDocument();
+
+  // Suppression depuis la liste : sans ouvrir le document. Le clic ne doit pas ouvrir la fiche.
+  const handleSupprimer = async (e, doc) => {
+    e.stopPropagation();
+    if (!confirm(`Supprimer « ${doc.titre} » ? Le fichier et toutes ses versions seront effacés définitivement.`)) return;
+    try {
+      await supprimer.mutateAsync(doc.id);
+      toast.success("Document supprimé");
+    } catch (err) {
+      toast.error(err?.response?.data?.erreur ?? "Suppression impossible");
+    }
+  };
 
   // Filtrage client-side
   const filtered = useMemo(() => {
@@ -305,9 +328,22 @@ export default function DocumentsPage() {
                     {formatDate(doc.createdAt)}
                   </td>
 
-                  {/* Arrow */}
-                  <td className="px-4 py-3 text-gray-400">
-                    <ChevronRight size={16} />
+                  {/* Suppression (auteur seul) et flèche */}
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-end gap-2">
+                      {peutSupprimerDocument(doc, user?.id) && (
+                        <button
+                          onClick={(e) => handleSupprimer(e, doc)}
+                          disabled={supprimer.isPending}
+                          aria-label={`Supprimer ${doc.titre}`}
+                          title="Supprimer"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                      <ChevronRight size={16} className="text-gray-400" />
+                    </div>
                   </td>
                 </tr>
               ))}
