@@ -37,7 +37,7 @@ export const TYPE_OPTIONS = [
 // mensuels, fiche de suivi ou de visite, données Kobo et Excel, photos, comptes
 // rendus) ; ils ne déposent ni pièces financières ni documents RH.
 const TERRAIN = ["RAPPORT_ACTIVITE", "PLAN_TRAVAIL", "PHOTO_TERRAIN", "AUTRE"];
-const FINANCIER = ["JUSTIFICATIF", "FACTURE", "RAPPORT_FINANCIER", "CONTRAT_PRESTATAIRE", "ACQUISITION"];
+const FINANCIER = ["FACTURE", "RAPPORT_FINANCIER", "CONTRAT_PRESTATAIRE", "ACQUISITION"];
 const TYPES_RH = ["CONTRAT_EMPLOI", "BULLETIN_SALAIRE", "EVALUATION_RH"];
 const PROGRAMMES = ["RAPPORT_ACTIVITE", "RAPPORT_MISSION", "PLAN_TRAVAIL"];
 const SUIVI_EVALUATION = ["RAPPORT_SUIVI", "RAPPORT_EVALUATION", "PLAN_SE", "DONNEES_COLLECTE", "PHOTO_TERRAIN"];
@@ -48,10 +48,10 @@ export const TYPES_PAR_ROLE = {
   // Le SE consulte tous les documents mais ne dépose que les siens (direction).
   ROLE_SE: ["CONVENTION_BAILLEUR", "INSTITUTIONNEL", "PV_REUNION", "RAPPORT_MISSION", "AUTRE"],
   ROLE_RAF: [...FINANCIER, "CONVENTION_BAILLEUR", "RAPPORT_MISSION", "PV_REUNION", "AUTRE"],
-  ROLE_COMPTABLE: ["JUSTIFICATIF", "FACTURE", "RAPPORT_FINANCIER", "ACQUISITION", "AUTRE"],
+  ROLE_COMPTABLE: ["FACTURE", "RAPPORT_FINANCIER", "ACQUISITION", "AUTRE"],
   ROLE_RH: [...TYPES_RH, "RAPPORT_MISSION", "PV_REUNION", "AUTRE"],
-  ROLE_RESPONSABLE_PROGRAMMES: [...PROGRAMMES, ...SUIVI_EVALUATION, "CONVENTION_BAILLEUR", "PV_REUNION", "AUTRE"],
-  ROLE_CHARGE_PROGRAMME: [...PROGRAMMES, "RAPPORT_SUIVI", "DONNEES_COLLECTE", "PHOTO_TERRAIN", "PV_REUNION", "AUTRE"],
+  ROLE_RESPONSABLE_PROGRAMMES: [...PROGRAMMES, "CONVENTION_BAILLEUR", "PV_REUNION", "AUTRE"],
+  ROLE_CHARGE_PROGRAMME: [...PROGRAMMES, "PV_REUNION", "AUTRE"],
   ROLE_RESPONSABLE_SE: [...SUIVI_EVALUATION, "RAPPORT_ACTIVITE", "RAPPORT_MISSION", "PV_REUNION", "AUTRE"],
   ROLE_RESPONSABLE_LOGISTIQUE: ["ACQUISITION", "RAPPORT_MISSION", "PV_REUNION", "AUTRE"],
   ROLE_CHARGE_COMMUNICATION: ["PHOTO_TERRAIN", "INSTITUTIONNEL", "RAPPORT_ACTIVITE", "PV_REUNION", "AUTRE"],
@@ -65,11 +65,16 @@ export const TYPES_PAR_ROLE = {
   ROLE_SUPERVISEUR: [...TERRAIN, "RAPPORT_SUIVI", "DONNEES_COLLECTE", "PV_REUNION"],
 };
 
-/** Types que l'utilisateur peut choisir en déposant un document (réunion de ses rôles). */
+// Justificatif : commun à tous (sauf l'administrateur, qui ne dépose rien).
+const TYPE_COMMUN = "JUSTIFICATIF";
+
+/** Types que l'utilisateur peut choisir (filtre et dépôt), selon ses rôles. */
 export function typesPourRoles(roles = []) {
-  const permis = new Set(roles.flatMap((r) => TYPES_PAR_ROLE[r] ?? []));
-  // Rôle inconnu de la liste (hors administrateur) : seulement « Autre ».
-  if (!permis.size && roles.some((r) => r !== "ROLE_ADMIN")) permis.add("AUTRE");
+  // L'administrateur seul ne dépose ni ne filtre de documents.
+  if (roles.every((r) => r === "ROLE_ADMIN")) return [];
+  const permis = new Set([TYPE_COMMUN, ...roles.flatMap((r) => TYPES_PAR_ROLE[r] ?? [])]);
+  // Rôle inconnu de la liste (hors administrateur) : seulement « Justificatif » et « Autre ».
+  if (permis.size === 1) permis.add("AUTRE");
   return TYPE_OPTIONS.filter((t) => permis.has(t.value));
 }
 

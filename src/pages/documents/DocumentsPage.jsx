@@ -18,7 +18,6 @@ import {
   useDocuments,
   useSupprimerDocument,
   peutSupprimerDocument,
-  TYPE_OPTIONS,
   STATUT_CONFIG,
   typeLabel,
   typesPourRoles,
@@ -174,7 +173,7 @@ export default function DocumentsPage() {
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         >
           <option value="">Tous les types</option>
-          {TYPE_OPTIONS.map((t) => (
+          {typesPourRoles(user?.roles ?? []).map((t) => (
             <option key={t.value} value={t.value}>
               {t.label}
             </option>
