@@ -34,6 +34,7 @@ import {
   typeLabel,
 } from "@/api/documents.api";
 import useAuthStore from "@/stores/auth.store";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -148,14 +149,17 @@ export default function DocumentDetail() {
 
   const canSupprimer = peutSupprimerDocument(doc, user?.id);
 
+  const [confirmerSuppression, setConfirmerSuppression] = useState(false);
+
   const handleSupprimer = async () => {
-    if (!confirm("Supprimer ce document ? Le fichier et toutes ses versions seront effacés définitivement.")) return;
     try {
       await supprimer.mutateAsync(id);
       toast.success("Document supprimé");
       navigate("/documents", { replace: true });
     } catch (err) {
       toast.error(err?.response?.data?.erreur ?? "Suppression impossible");
+    } finally {
+      setConfirmerSuppression(false);
     }
   };
 
@@ -332,13 +336,24 @@ export default function DocumentDetail() {
 
             {canSupprimer && (
               <button
-                onClick={handleSupprimer}
+                onClick={() => setConfirmerSuppression(true)}
                 disabled={supprimer.isPending}
                 className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60"
               >
                 <Trash2 size={13} />
                 Supprimer
               </button>
+            )}
+
+            {confirmerSuppression && (
+              <ConfirmDialog
+                titre="Supprimer ce document ?"
+                message="Le fichier et toutes ses versions seront effacés définitivement."
+                libelleConfirmer="Supprimer"
+                enCours={supprimer.isPending}
+                onConfirmer={handleSupprimer}
+                onAnnuler={() => setConfirmerSuppression(false)}
+              />
             )}
 
             {canArchiver && (
