@@ -257,6 +257,18 @@ export async function messageErreur(err, defaut) {
 // Formats que le navigateur affiche tel quel : ils s'ouvrent dans un onglet.
 const TYPES_AFFICHABLES = ["application/pdf", "image/jpeg", "image/png"];
 
+// Extension de repli, quand l'URL de la version n'est pas connue (liste des documents).
+const EXTENSIONS = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/zip": "zip",
+};
+
 /**
  * Ouvre ou télécharge le fichier d'une version (requête authentifiée, le backend vérifie les droits).
  * Un PDF ou une image s'affiche dans `fenetre`, l'onglet ouvert pendant le clic ; les autres
@@ -277,7 +289,7 @@ export async function telechargerFichier(documentId, version, titreDocument, fen
   }
 
   fenetre?.close();
-  const extension = (version.url ?? "").split(".").pop();
+  const extension = (version.url ?? "").split(".").pop() || EXTENSIONS[type] || "";
   const lien = document.createElement("a");
   lien.href = url;
   lien.download = `${titreDocument}-v${version.version}.${extension}`;

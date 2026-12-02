@@ -12,12 +12,15 @@ import {
   XCircle,
   FolderOpen,
   Trash2,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   useDocuments,
   useSupprimerDocument,
   peutSupprimerDocument,
+  telechargerFichier,
+  messageErreur,
   STATUT_CONFIG,
   typeLabel,
   typesPourRoles,
@@ -65,6 +68,29 @@ export default function DocumentsPage() {
 
   const { data: documents = [], isLoading, error, refetch } = useDocuments();
   const supprimer = useSupprimerDocument();
+
+  // Ouverture depuis la liste : PDF et images dans un onglet, autres formats téléchargés.
+  const [ouverture, setOuverture] = useState(null);
+
+  const handleOuvrir = async (e, doc) => {
+    e.stopPropagation();
+    // L'onglet s'ouvre pendant le clic, sinon le navigateur le bloque.
+    const fenetre = window.open("", "_blank");
+    setOuverture(doc.id);
+    try {
+      await telechargerFichier(
+        doc.id,
+        { id: doc.versionActuelleId, version: doc.versionActuelle },
+        doc.titre,
+        fenetre,
+      );
+    } catch (err) {
+      fenetre?.close();
+      toast.error(await messageErreur(err, "Erreur lors du téléchargement"));
+    } finally {
+      setOuverture(null);
+    }
+  };
 
   // Suppression depuis la liste : sans ouvrir le document, après confirmation dans une boîte de dialogue.
   const [aSupprimer, setASupprimer] = useState(null);
@@ -332,7 +358,18 @@ export default function DocumentsPage() {
 
                   {/* Suppression (auteur seul) et flèche */}
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-3">
+                      {doc.fichierDisponible && doc.versionActuelleId && (
+                        <button
+                          onClick={(e) => handleOuvrir(e, doc)}
+                          disabled={ouverture === doc.id}
+                          title="Ouvrir (PDF et images) ou télécharger"
+                          className="flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/70 transition-colors disabled:opacity-50"
+                        >
+                          <ExternalLink size={13} />
+                          Ouvrir
+                        </button>
+                      )}
                       {peutSupprimerDocument(doc, user?.id) && (
                         <button
                           onClick={(e) => {
