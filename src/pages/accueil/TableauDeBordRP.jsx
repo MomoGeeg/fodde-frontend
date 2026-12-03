@@ -18,7 +18,7 @@ const Panneau = ({ titre, children }) => (
   </section>
 );
 
-const pct = (n) => (n == null ? "—" : `${Math.round(n)} %`);
+const pct = (n) => (n == null ? "Sans donnée" : `${Math.round(n)} %`);
 const nombre = (n) => new Intl.NumberFormat("fr-FR").format(n ?? 0);
 
 export default function TableauDeBordRP() {
