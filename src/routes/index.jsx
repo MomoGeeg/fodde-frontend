@@ -27,6 +27,7 @@ import ProjetDetail from "@/pages/projets/ProjetDetail";
 import ProjetForm from "@/pages/projets/ProjetForm";
 import ProjetsList from "@/pages/projets/ProjetsList";
 import ProgrammeForm from "@/pages/projets/ProgrammeForm";
+import ProgrammeDetail from "@/pages/projets/ProgrammeDetail";
 import RAFBudgets from "@/pages/raf/RAFBudgets";
 import RHAlertes from "@/pages/rh/RHAlertes";
 import RHEquipeProjet from "@/pages/rh/RHEquipeProjet";
@@ -88,7 +89,8 @@ export default function AppRoutes() {
             <Route path="projets" element={<ProjetsList />} />
             <Route path="projets/nouveau" element={<ProjetForm />} />
             <Route path="projets/programmes/nouveau" element={<ProgrammeForm />} />
-            <Route path="projets/programmes/:id" element={<ProgrammeForm />} />
+            <Route path="projets/programmes/:id" element={<ProgrammeDetail />} />
+            <Route path="projets/programmes/:id/modifier" element={<ProgrammeForm />} />
             <Route path="projets/:id" element={<ProjetDetail />} />
             <Route path="projets/:id/edit" element={<ProjetForm />} />
             <Route path="activites" element={<ActivitesList />} />
