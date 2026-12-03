@@ -2,8 +2,11 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { useBailleurs } from "@/api/bailleurs";
+import { useProjets } from "@/api/budgets";
 import { DOMAINES_PROGRAMME, STATUTS_PROGRAMME, usePersonnesCoordination, useProgrammes } from "@/api/programmes";
 import { montant } from "@/lib/format";
+import BarreProgres from "@/components/shared/BarreProgres";
+import { avancementReel, consommation, useIndicateursDesProjets } from "@/lib/avancement";
 
 // Maquette RP_Programmes : recherche, filtres, cartes par programme.
 
@@ -25,7 +28,7 @@ const annees = (p) => {
   return d === f ? d : `${d}–${f}`;
 };
 
-function Carte({ programme, nomCoordinateur, nomsBailleurs }) {
+function Carte({ programme, nomCoordinateur, nomsBailleurs, avancement, consomme }) {
   const navigate = useNavigate();
   const statut = STATUTS_PROGRAMME[programme.statut];
   return (
@@ -62,6 +65,23 @@ function Carte({ programme, nomCoordinateur, nomsBailleurs }) {
         </div>
       </dl>
 
+      <div className="mt-5 space-y-3 text-sm">
+        <div>
+          <div className="flex justify-between">
+            <span className="text-[#5b6678]">Avancement</span>
+            <span className="font-semibold tabular-nums text-[#1a1a1a]">{avancement == null ? "Non renseigné" : `${Math.round(avancement)} %`}</span>
+          </div>
+          <div className="mt-1.5"><BarreProgres valeur={avancement} largeur="min-w-0" /></div>
+        </div>
+        <div>
+          <div className="flex justify-between">
+            <span className="text-[#5b6678]">Budget consommé</span>
+            <span className="font-semibold tabular-nums text-[#1a1a1a]">{consomme == null ? "Non renseigné" : `${Math.round(consomme)} %`}</span>
+          </div>
+          <div className="mt-1.5"><BarreProgres valeur={consomme} couleur="#c9932a" largeur="min-w-0" /></div>
+        </div>
+      </div>
+
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#f0f2f6] pt-4 text-sm">
         <span className="text-[#5b6678]">Coordination : {nomCoordinateur ?? "Non désignée"}</span>
         <button onClick={() => navigate(`/projets/programmes/${programme.id}`)} className="shrink-0 font-semibold text-[#3d6726] hover:underline">
@@ -78,6 +98,8 @@ export default function ProgrammesList({ peutCreer }) {
   const { data: programmes = [], isLoading, error } = useProgrammes();
   const { data: bailleurs = [] } = useBailleurs();
   const { data: coordinateurs = [] } = usePersonnesCoordination();
+  const { data: projets = [] } = useProjets();
+  const indicateursProjets = useIndicateursDesProjets(projets);
   const [recherche, setRecherche] = useState("");
   const [domaine, setDomaine] = useState("");
   const [statut, setStatut] = useState("");
@@ -90,6 +112,18 @@ export default function ProgrammesList({ peutCreer }) {
   const nomCoordinateur = (id) => {
     const p = coordinateurs.find((c) => c.id === id);
     return p ? `${p.prenom ?? ""} ${p.nom ?? ""}`.trim() : null;
+  };
+
+  // Avancement du programme : moyenne des avancements de ses projets ; consommation : dépenses sur budget.
+  const metriques = (programme) => {
+    const rattaches = projets.map((pr, i) => ({ pr, indicateurs: indicateursProjets[i]?.data ?? [] })).filter((x) => x.pr.programmeId === programme.id);
+    const avancements = rattaches.map((x) => avancementReel(x.indicateurs)).filter((v) => v != null);
+    const budget = rattaches.reduce((s, x) => s + (Number(x.pr.budgetTotal) || 0), 0);
+    const depense = rattaches.reduce((s, x) => s + (Number(x.pr.montantDepense) || 0), 0);
+    return {
+      avancement: avancements.length ? avancements.reduce((s, v) => s + v, 0) / avancements.length : null,
+      consomme: consommation(depense, budget),
+    };
   };
 
   const visibles = programmes.filter((p) => {
@@ -141,7 +175,7 @@ export default function ProgrammesList({ peutCreer }) {
       ) : (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibles.map((p) => (
-            <Carte key={p.id} programme={p} nomCoordinateur={nomCoordinateur(p.coordinateurId)} nomsBailleurs={nomsBailleurs(p)} />
+            <Carte key={p.id} programme={p} nomCoordinateur={nomCoordinateur(p.coordinateurId)} nomsBailleurs={nomsBailleurs(p)} {...metriques(p)} />
           ))}
         </div>
       )}
