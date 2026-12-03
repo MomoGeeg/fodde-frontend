@@ -5,8 +5,11 @@ import { toast } from "sonner";
 import { useBailleurs } from "@/api/bailleurs";
 import { useProjets } from "@/api/budgets";
 import {
+  DOMAINES_PROGRAMME,
   STATUTS_PROGRAMME,
   useEnregistrerProgramme,
+  useRattacherProjet,
+  useRetirerProjet,
   usePersonnesCoordination,
   useProgramme,
 } from "@/api/programmes";
@@ -14,15 +17,7 @@ import { messageErreur } from "@/lib/erreurs";
 import { montant } from "@/lib/format";
 
 // Maquette RP_ProgrammeFiche : mêmes sections, même ordre, même disposition.
-const DOMAINES = [
-  "Sécurité alimentaire",
-  "Agriculture",
-  "Santé",
-  "Éducation",
-  "Protection de l'enfance",
-  "Gouvernance",
-  "Genre et droits humains",
-];
+const DOMAINES = DOMAINES_PROGRAMME;
 const ZONES = ["Kolda", "Sédhiou", "Ziguinchor"];
 const FONDS_PROPRES = "fonds";
 
@@ -92,6 +87,9 @@ function Formulaire({ id, initial }) {
   const [f, setF] = useState(initial);
   const [erreurs, setErreurs] = useState({});
   const enregistrer = useEnregistrerProgramme(id);
+  const rattacher = useRattacherProjet();
+  const retirer = useRetirerProjet();
+  const [choixProjet, setChoixProjet] = useState("");
   const { data: bailleurs = [] } = useBailleurs();
   const { data: coordinateurs = [] } = usePersonnesCoordination();
   const { data: projets = [] } = useProjets();
@@ -158,6 +156,7 @@ function Formulaire({ id, initial }) {
   };
 
   const projetsRattaches = projets.filter((p) => id && p.programmeId === id);
+  const projetsDisponibles = projets.filter((p) => id && p.programmeId !== id);
 
   return (
     <form id="fiche-programme" onSubmit={soumettre} className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
@@ -420,14 +419,55 @@ function Formulaire({ id, initial }) {
             ) : (
               <ul className="mt-3 divide-y divide-[#f0f2f6] text-sm">
                 {projetsRattaches.map((p) => (
-                  <li key={p.id} className="py-2">
-                    <Link to={`/projets/${p.id}`} className="text-[#1a1a1a] hover:text-[#4a7c2f]">
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                    <Link to={`/projets/${p.id}`} className="min-w-0 truncate text-[#1a1a1a] hover:text-[#4a7c2f]">
                       {p.titre}
                     </Link>
-                    <p className="text-xs text-[#5b6678]">{p.code}</p>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await retirer.mutateAsync({ programmeId: id, projetId: p.id });
+                          toast.success("Projet retiré du programme");
+                        } catch (err) {
+                          toast.error(messageErreur(err, "Retrait impossible"));
+                        }
+                      }}
+                      className="shrink-0 text-xs font-medium text-[#c0392b] hover:underline"
+                    >
+                      Retirer
+                    </button>
                   </li>
                 ))}
               </ul>
+            )}
+            {projetsDisponibles.length > 0 && (
+              <div className="mt-4 flex flex-col gap-2">
+                <select value={choixProjet} onChange={(e) => setChoixProjet(e.target.value)} className={CHAMP}>
+                  <option value="">Ajouter un projet</option>
+                  {projetsDisponibles.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.titre}{p.programmeId ? " (dans un autre programme)" : ""}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!choixProjet || rattacher.isPending}
+                  onClick={async () => {
+                    try {
+                      await rattacher.mutateAsync({ programmeId: id, projetId: choixProjet });
+                      toast.success("Projet ajouté au programme");
+                      setChoixProjet("");
+                    } catch (err) {
+                      toast.error(messageErreur(err, "Ajout impossible"));
+                    }
+                  }}
+                  className={BOUTON_AJOUT}
+                >
+                  <Plus size={14} /> Ajouter
+                </button>
+              </div>
             )}
           </section>
         )}

@@ -1,165 +1,150 @@
-import { Fragment, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Pencil, Plus, X } from "lucide-react";
-import { toast } from "sonner";
-import { useProgrammes, useRattacherProjet, useRetirerProjet, STATUTS_PROGRAMME } from "@/api/programmes";
-import { useProjets } from "@/api/budgets";
-import { messageErreur } from "@/lib/erreurs";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { useBailleurs } from "@/api/bailleurs";
+import { DOMAINES_PROGRAMME, STATUTS_PROGRAMME, usePersonnesCoordination, useProgrammes } from "@/api/programmes";
 import { montant } from "@/lib/format";
 
-/** Projets d'un programme : liste, retrait, et ajout d'un projet (depuis le programme). */
-function ProjetsDuProgramme({ programme, programmes, projets, peutGerer }) {
-  const rattacher = useRattacherProjet();
-  const retirer = useRetirerProjet();
-  const [choix, setChoix] = useState("");
+// Maquette RP_Programmes : recherche, filtres, cartes par programme.
+
+const CARTE = "flex flex-col rounded-xl border border-[#e5e7eb] bg-white p-5";
+const CHAMP = "mt-1.5 w-full rounded-lg border border-[#d6dce5] bg-white px-3 py-2 text-sm text-[#1a1a1a] focus:border-[#4a7c2f] focus:outline-none focus:ring-1 focus:ring-[#4a7c2f]";
+const ETIQUETTE = "block text-[13px] font-medium text-[#5b6678]";
+
+const PASTILLE = {
+  BROUILLON: "bg-[#eef0f4] text-[#4d5649]",
+  EN_VALIDATION: "bg-[#fdf0e1] text-[#8a4b0f]",
+  EN_COURS: "bg-[#e8f2e1] text-[#3d6726]",
+  CLOTURE: "bg-[#eef0f4] text-[#4d5649]",
+};
+
+const annees = (p) => {
+  if (!p.dateDebut || !p.dateFin) return "Non renseignée";
+  const d = p.dateDebut.slice(0, 4);
+  const f = p.dateFin.slice(0, 4);
+  return d === f ? d : `${d}–${f}`;
+};
+
+function Carte({ programme, nomCoordinateur, nomsBailleurs }) {
   const navigate = useNavigate();
-
-  const dedans = projets.filter((p) => p.programmeId === programme.id);
-  const disponibles = projets.filter((p) => p.programmeId !== programme.id);
-  const nomProgramme = (id) => programmes.find((g) => g.id === id)?.titre;
-
-  const ajouter = async () => {
-    if (!choix) return;
-    try {
-      await rattacher.mutateAsync({ programmeId: programme.id, projetId: choix });
-      toast.success("Projet ajouté au programme");
-      setChoix("");
-    } catch (err) {
-      toast.error(messageErreur(err, "Ajout impossible"));
-    }
-  };
-
-  const enlever = async (projetId) => {
-    try {
-      await retirer.mutateAsync({ programmeId: programme.id, projetId });
-      toast.success("Projet retiré du programme");
-    } catch (err) {
-      toast.error(messageErreur(err, "Retrait impossible"));
-    }
-  };
-
+  const statut = STATUTS_PROGRAMME[programme.statut];
   return (
-    <div className="space-y-3 bg-[#f5f6f8] px-4 py-4">
-      <div className="flex justify-end">
-        {peutGerer && (
-          <button
-            onClick={() => navigate(`/projets/programmes/${programme.id}`)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#d6dce5] bg-white px-3 py-1.5 text-sm font-medium text-[#1a1a1a] hover:bg-gray-50"
-          >
-            <Pencil size={13} /> Modifier le programme
-          </button>
+    <article className={CARTE}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xs text-[#5b6678]">
+          {programme.code}
+          {programme.domaines?.length > 0 && ` · ${programme.domaines.join(" · ")}`}
+        </p>
+        {statut && (
+          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${PASTILLE[programme.statut]}`}>
+            {statut.libelle}
+          </span>
         )}
       </div>
-      {dedans.length === 0 ? (
-        <p className="text-sm text-gray-500">Aucun projet rattaché à ce programme.</p>
-      ) : (
-        <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
-          {dedans.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <span className="min-w-0 truncate text-gray-900">
-                {p.titre} <span className="text-xs text-gray-500">{p.code}</span>
-              </span>
-              {peutGerer && (
-                <button onClick={() => enlever(p.id)} className="text-gray-400 hover:text-red-600" title="Retirer du programme" aria-label="Retirer du programme">
-                  <X size={15} />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {peutGerer && disponibles.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={choix} onChange={(e) => setChoix(e.target.value)} className="min-w-[260px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-            <option value="">Ajouter un projet</option>
-            {disponibles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.titre}{p.programmeId ? ` (actuellement dans ${nomProgramme(p.programmeId) ?? "un autre programme"})` : ""}
-              </option>
-            ))}
-          </select>
-          <button onClick={ajouter} disabled={!choix || rattacher.isPending} className="flex items-center gap-1.5 rounded-lg bg-[#4a7c2f] px-3 py-2 text-sm font-medium text-white disabled:opacity-60">
-            <Plus size={14} /> Ajouter
-          </button>
+      <h2 className="mt-2 text-lg font-semibold leading-snug text-[#1a1a1a]">{programme.titre}</h2>
+
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+        <div>
+          <dt className="text-[13px] text-[#5b6678]">Période</dt>
+          <dd className="text-[#1a1a1a] tabular-nums">{annees(programme)}</dd>
         </div>
-      )}
-    </div>
+        <div>
+          <dt className="text-[13px] text-[#5b6678]">Budget total</dt>
+          <dd className="text-[#1a1a1a] tabular-nums">{programme.montantFinance > 0 ? montant(programme.montantFinance) : "À définir"}</dd>
+        </div>
+        <div>
+          <dt className="text-[13px] text-[#5b6678]">Projets</dt>
+          <dd className="text-[#1a1a1a]">{programme.nombreDeProjets} {programme.nombreDeProjets > 1 ? "projets" : "projet"}</dd>
+        </div>
+        <div>
+          <dt className="text-[13px] text-[#5b6678]">Bailleurs</dt>
+          <dd className="text-[#1a1a1a]">{nomsBailleurs.length ? nomsBailleurs.join(", ") : "À identifier"}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#f0f2f6] pt-4 text-sm">
+        <span className="text-[#5b6678]">Coordination : {nomCoordinateur ?? "Non désignée"}</span>
+        <button onClick={() => navigate(`/projets/programmes/${programme.id}`)} className="shrink-0 font-semibold text-[#3d6726] hover:underline">
+          Ouvrir la fiche
+        </button>
+      </div>
+    </article>
   );
 }
 
-/** Onglet Programmes : liste des programmes, budget et projets, création et rattachement des projets. */
-export default function ProgrammesList({ peutCreer, peutGerer }) {
+/** Onglet Programmes : recherche, filtres par domaine et statut, cartes par programme. */
+export default function ProgrammesList({ peutCreer }) {
   const navigate = useNavigate();
-  const { data: liste = [], isLoading, error } = useProgrammes();
-  const { data: projets = [] } = useProjets();
-  const [ouvert, setOuvert] = useState(null);
+  const { data: programmes = [], isLoading, error } = useProgrammes();
+  const { data: bailleurs = [] } = useBailleurs();
+  const { data: coordinateurs = [] } = usePersonnesCoordination();
+  const [recherche, setRecherche] = useState("");
+  const [domaine, setDomaine] = useState("");
+  const [statut, setStatut] = useState("");
+
+  const nomsBailleurs = useMemo(() => {
+    const parId = new Map(bailleurs.map((b) => [b.id, b.sigle ?? b.nom]));
+    return (p) => [...new Set((p.financements ?? []).map((f) => parId.get(f.bailleurId)).filter(Boolean))];
+  }, [bailleurs]);
+
+  const nomCoordinateur = (id) => {
+    const p = coordinateurs.find((c) => c.id === id);
+    return p ? `${p.prenom ?? ""} ${p.nom ?? ""}`.trim() : null;
+  };
+
+  const visibles = programmes.filter((p) => {
+    const texte = recherche.trim().toLowerCase();
+    const correspond = !texte || p.titre.toLowerCase().includes(texte) || (p.domaines ?? []).some((d) => d.toLowerCase().includes(texte));
+    return correspond && (!domaine || (p.domaines ?? []).includes(domaine)) && (!statut || p.statut === statut);
+  });
 
   return (
-    <div className="space-y-4">
-      {peutCreer && (
-        <div className="flex justify-end">
-          <button onClick={() => navigate("/projets/programmes/nouveau")} className="flex items-center gap-1.5 rounded-lg bg-[#4a7c2f] px-3.5 py-2 text-sm font-medium text-white">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid w-full gap-3 rounded-xl border border-[#e5e7eb] bg-white p-4 sm:grid-cols-[2fr_1fr_1fr]">
+          <div>
+            <label className={ETIQUETTE} htmlFor="recherche">Rechercher</label>
+            <input id="recherche" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Nom du programme, domaine…" className={CHAMP} />
+          </div>
+          <div>
+            <label className={ETIQUETTE} htmlFor="domaine">Domaine</label>
+            <select id="domaine" value={domaine} onChange={(e) => setDomaine(e.target.value)} className={CHAMP}>
+              <option value="">Tous</option>
+              {DOMAINES_PROGRAMME.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={ETIQUETTE} htmlFor="statut">Statut</label>
+            <select id="statut" value={statut} onChange={(e) => setStatut(e.target.value)} className={CHAMP}>
+              <option value="">Tous</option>
+              {Object.entries(STATUTS_PROGRAMME).map(([cle, s]) => (
+                <option key={cle} value={cle}>{s.libelle}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {peutCreer && (
+          <button onClick={() => navigate("/projets/programmes/nouveau")} className="flex items-center gap-1.5 rounded-lg bg-[#4a7c2f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3d6726]">
             <Plus size={15} /> Nouveau programme
           </button>
-        </div>
-      )}
-
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        {isLoading ? (
-          <p className="p-4 text-sm text-gray-500">Chargement…</p>
-        ) : error ? (
-          <p className="p-4 text-sm text-red-600">Impossible de charger les programmes.</p>
-        ) : liste.length === 0 ? (
-          <p className="p-4 text-sm text-gray-500">Aucun programme.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-500">
-                  <th className="w-8 px-2 py-2.5" />
-                  <th className="px-4 py-2.5">Programme</th>
-                  <th className="px-4 py-2.5">Domaines</th>
-                  <th className="px-4 py-2.5">Durée</th>
-                  <th className="px-4 py-2.5 text-center">Projets</th>
-                  <th className="px-4 py-2.5 text-right">Budget</th>
-                  <th className="px-4 py-2.5">Statut</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {liste.map((p) => {
-                  const statut = STATUTS_PROGRAMME[p.statut];
-                  const estOuvert = ouvert === p.id;
-                  return (
-                    <Fragment key={p.id}>
-                      <tr onClick={() => setOuvert(estOuvert ? null : p.id)} className="cursor-pointer hover:bg-gray-50">
-                        <td className="px-2 py-3 text-gray-400">{estOuvert ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-gray-900">{p.titre}</p>
-                          <p className="text-xs text-gray-500">{p.code}</p>
-                        </td>
-                        <td className="px-4 py-3 text-gray-700">{p.domaines?.length ? p.domaines.join(", ") : "Non renseigné"}</td>
-                        <td className="px-4 py-3 tabular-nums text-gray-700">{p.dureeMois != null ? `${p.dureeMois} mois` : "Non renseignée"}</td>
-                        <td className="px-4 py-3 text-center tabular-nums">{p.nombreDeProjets}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">{montant(p.budgetTotal)}</td>
-                        <td className="px-4 py-3">
-                          {statut && <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statut.classe}`}>{statut.libelle}</span>}
-                        </td>
-                      </tr>
-                      {estOuvert && (
-                        <tr>
-                          <td colSpan={7} className="p-0">
-                            <ProjetsDuProgramme programme={p} programmes={liste} projets={projets} peutGerer={peutGerer} />
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
         )}
       </div>
+
+      {isLoading ? (
+        <p className="text-sm text-[#5b6678]">Chargement…</p>
+      ) : error ? (
+        <p className="text-sm text-[#c0392b]">Impossible de charger les programmes.</p>
+      ) : visibles.length === 0 ? (
+        <p className="text-sm text-[#5b6678]">Aucun programme.</p>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {visibles.map((p) => (
+            <Carte key={p.id} programme={p} nomCoordinateur={nomCoordinateur(p.coordinateurId)} nomsBailleurs={nomsBailleurs(p)} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
