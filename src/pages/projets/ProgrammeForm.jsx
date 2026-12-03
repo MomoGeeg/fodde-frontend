@@ -86,6 +86,8 @@ function Formulaire({ id, initial }) {
   const navigate = useNavigate();
   const [f, setF] = useState(initial);
   const [erreurs, setErreurs] = useState({});
+  // Un programme clôturé se consulte seulement.
+  const cloture = initial.statut === "CLOTURE";
   const enregistrer = useEnregistrerProgramme(id);
   const rattacher = useRattacherProjet();
   const retirer = useRetirerProjet();
@@ -126,6 +128,7 @@ function Formulaire({ id, initial }) {
 
   const soumettre = async (e) => {
     e.preventDefault();
+    if (cloture) return;
     if (!valider()) return;
     const payload = {
       code: f.code.trim(),
@@ -160,6 +163,7 @@ function Formulaire({ id, initial }) {
 
   return (
     <form id="fiche-programme" onSubmit={soumettre} className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+      <fieldset disabled={cloture} className="contents">
       <div className="space-y-6">
         <section className={CARTE}>
           <h2 className={TITRE_SECTION}>1. Identification</h2>
@@ -472,6 +476,7 @@ function Formulaire({ id, initial }) {
           </section>
         )}
       </div>
+      </fieldset>
     </form>
   );
 }
@@ -502,9 +507,11 @@ export default function ProgrammeForm() {
           <button type="button" onClick={() => navigate("/projets")} className="rounded-lg border border-[#d6dce5] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1a1a] hover:bg-gray-50">
             Annuler
           </button>
-          <button type="submit" form="fiche-programme" className="rounded-lg bg-[#4a7c2f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3d6726]">
-            Enregistrer le programme
-          </button>
+          {programme?.statut !== "CLOTURE" && (
+            <button type="submit" form="fiche-programme" className="rounded-lg bg-[#4a7c2f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3d6726]">
+              {id && programme?.statut === "EN_COURS" ? "Soumettre la modification" : "Enregistrer le programme"}
+            </button>
+          )}
         </div>
       </header>
 
