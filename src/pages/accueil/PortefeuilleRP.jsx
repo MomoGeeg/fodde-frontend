@@ -37,12 +37,12 @@ export default function PortefeuilleRP({ lignesProjets, chargement }) {
         <p className="px-4 pb-5 text-sm text-[#5b6678]">Aucun projet en cours.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-y border-[#e8ecf2] text-left text-xs font-medium text-[#5b6678]">
                 <th className="px-4 py-2">Projet</th>
-                <th className="px-4 py-2">Chef de projet</th>
-                <th className="w-64 px-4 py-2">Avancement</th>
+                <th className="w-36 px-4 py-2">Chef de projet</th>
+                <th className="w-52 px-4 py-2">Avancement</th>
                 <th className="px-4 py-2">Budget consommé</th>
                 <th className="px-4 py-2">Fin prévue</th>
                 <th className="px-4 py-2">Statut</th>
