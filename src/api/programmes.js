@@ -28,3 +28,29 @@ export function useCreerProgramme() {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.liste() }),
   });
 }
+
+/** Rattache un projet au programme (le projet est déplacé s'il appartenait à un autre). */
+export function useRattacherProjet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ programmeId, projetId }) =>
+      api.put(`/api/programmes/${programmeId}/projets/${projetId}`).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: KEYS.liste() });
+      qc.invalidateQueries({ queryKey: ["projets"] });
+    },
+  });
+}
+
+/** Retire un projet du programme ; le projet reste, sans programme. */
+export function useRetirerProjet() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ programmeId, projetId }) =>
+      api.delete(`/api/programmes/${programmeId}/projets/${projetId}`).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: KEYS.liste() });
+      qc.invalidateQueries({ queryKey: ["projets"] });
+    },
+  });
+}
