@@ -409,7 +409,7 @@ export default function ProjetsList() {
         ))}
       </div>
 
-      {onglet === "programmes" && <ProgrammesList peutCreer={peutCreerProgramme} />}
+      {onglet === "programmes" && <ProgrammesList peutCreer={peutCreerProgramme} peutGerer={peutCreerProgramme} />}
       {onglet === "projets" && <ListeProjets />}
       {onglet === "localites" && <ModuleEnPreparation titre="Localités et bénéficiaires" />}
     </div>
