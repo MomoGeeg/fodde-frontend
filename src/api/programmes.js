@@ -15,7 +15,8 @@ export const DOMAINES_PROGRAMME = [
 ];
 
 export const STATUTS_PROGRAMME = {
-  EN_PREPARATION: { libelle: "En préparation", classe: "bg-gray-100 text-gray-600" },
+  BROUILLON: { libelle: "Brouillon", classe: "bg-gray-100 text-gray-600" },
+  EN_VALIDATION: { libelle: "En validation", classe: "bg-orange-100 text-orange-700" },
   EN_COURS: { libelle: "En cours", classe: "bg-green-100 text-green-700" },
   CLOTURE: { libelle: "Clôturé", classe: "bg-purple-100 text-purple-700" },
 };
