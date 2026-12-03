@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ProgrammesList from "@/pages/projets/ProgrammesList";
+import ModuleEnPreparation from "@/pages/shared/ModuleEnPreparation";
 
 const STATUT_COLORS = {
   BROUILLON: "bg-gray-100 text-gray-600",
@@ -166,7 +168,7 @@ function AdminKpiView({ projets, isLoading }) {
   );
 }
 
-export default function ProjetsList() {
+function ListeProjets() {
   const { user } = useAuthStore();
   const navigate = useNavigate();
 
@@ -374,6 +376,42 @@ export default function ProjetsList() {
           </table>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Page « Programmes et projets » : onglets Programmes, Projets et Localités. */
+const ONGLETS = [
+  { cle: "programmes", libelle: "Programmes" },
+  { cle: "projets", libelle: "Projets" },
+  { cle: "localites", libelle: "Localités" },
+];
+
+export default function ProjetsList() {
+  const { user } = useAuthStore();
+  const roles = user?.roles ?? [];
+  const peutCreerProgramme = roles.includes("ROLE_RESPONSABLE_PROGRAMMES");
+  const [onglet, setOnglet] = useState("programmes");
+
+  return (
+    <div className="space-y-5">
+      <div role="tablist" className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+        {ONGLETS.map((o) => (
+          <button
+            key={o.cle}
+            role="tab"
+            aria-selected={onglet === o.cle}
+            onClick={() => setOnglet(o.cle)}
+            className={`rounded-md px-3.5 py-1.5 text-sm font-medium ${onglet === o.cle ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"}`}
+          >
+            {o.libelle}
+          </button>
+        ))}
+      </div>
+
+      {onglet === "programmes" && <ProgrammesList peutCreer={peutCreerProgramme} />}
+      {onglet === "projets" && <ListeProjets />}
+      {onglet === "localites" && <ModuleEnPreparation titre="Localités et bénéficiaires" />}
     </div>
   );
 }
