@@ -167,7 +167,7 @@ function Formulaire({ id, initial }) {
           <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_2fr]">
             <div>
               <label className={ETIQUETTE} htmlFor="code">Code</label>
-              <input id="code" value={f.code} onChange={maj("code")} maxLength={30} className={CHAMP} />
+              <input id="code" value={f.code} onChange={maj("code")} maxLength={30} className={`${CHAMP} bg-[#f3f4f6]`} />
               <Erreur msg={erreurs.code} />
             </div>
             <div>
@@ -292,7 +292,7 @@ function Formulaire({ id, initial }) {
               multiple
               value={f.zones}
               onChange={(e) => setF((v) => ({ ...v, zones: [...e.target.selectedOptions].map((o) => o.value) }))}
-              className={`${CHAMP} h-28`}
+              className={`${CHAMP} h-28 [&>option:checked]:bg-[#d9dde3]`}
             >
               {ZONES.map((z) => (
                 <option key={z} value={z} className="py-0.5">
