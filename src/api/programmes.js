@@ -1,8 +1,8 @@
 import api from "@/api/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-// Programmes : regroupent des projets. Le budget est la somme des budgets des projets.
-const KEYS = { liste: () => ["programmes"] };
+// Programmes : regroupent des projets. Fiche selon la maquette RP_ProgrammeFiche.
+const KEYS = { liste: () => ["programmes"], fiche: (id) => ["programmes", id] };
 
 export const STATUTS_PROGRAMME = {
   EN_PREPARATION: { libelle: "En préparation", classe: "bg-gray-100 text-gray-600" },
@@ -21,11 +21,38 @@ export function useProgrammes() {
   });
 }
 
-export function useCreerProgramme() {
+export function useProgramme(id) {
+  return useQuery({
+    queryKey: KEYS.fiche(id),
+    queryFn: () => api.get(`/api/programmes/${id}`).then((r) => r.data),
+    enabled: !!id,
+  });
+}
+
+/** Comptes pouvant coordonner un programme : responsable des programmes, chargé de programme, SE. */
+export function usePersonnesCoordination() {
+  return useQuery({
+    queryKey: ["projets", "personnes"],
+    queryFn: () => api.get("/api/projets/personnes").then((r) => (Array.isArray(r.data) ? r.data : [])),
+    select: (liste) =>
+      liste.filter((p) =>
+        p.roles?.some((r) =>
+          ["ROLE_RESPONSABLE_PROGRAMMES", "ROLE_CHARGE_PROGRAMME", "ROLE_SE"].includes(r),
+        ),
+      ),
+  });
+}
+
+/** Création (id absent) ou modification (id présent) d'une fiche programme. */
+export function useEnregistrerProgramme(id) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload) => api.post("/api/programmes", payload).then((r) => r.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.liste() }),
+    mutationFn: (payload) =>
+      id ? api.put(`/api/programmes/${id}`, payload).then((r) => r.data) : api.post("/api/programmes", payload).then((r) => r.data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: KEYS.liste() });
+      if (id) qc.invalidateQueries({ queryKey: KEYS.fiche(id) });
+    },
   });
 }
 
