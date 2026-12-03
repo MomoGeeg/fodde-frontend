@@ -102,7 +102,6 @@ export default function ProgrammeDetail() {
   const estRP = roles.includes("ROLE_RESPONSABLE_PROGRAMMES");
   const estRAF = roles.includes("ROLE_RAF");
   const estSE = roles.includes("ROLE_SE");
-  const cloture = programme.statut === "CLOTURE";
   const enValidation = programme.statut === "EN_VALIDATION";
   const statut = STATUTS_PROGRAMME[programme.statut];
   const restants = moisRestants(programme.dateFin);
