@@ -47,14 +47,6 @@ function statutProjet(reel, attendu) {
   return "retard";
 }
 
-/** Mois restants jusqu'à la fin du programme. */
-function moisRestants(dateFin) {
-  if (!dateFin) return null;
-  const aujourdhui = new Date();
-  const fin = new Date(dateFin);
-  const mois = (fin.getFullYear() - aujourdhui.getFullYear()) * 12 + (fin.getMonth() - aujourdhui.getMonth());
-  return mois;
-}
 
 const pct = (n) => (n == null ? "Non renseigné" : `${Math.round(n)} %`);
 
@@ -104,7 +96,6 @@ export default function ProgrammeDetail() {
   const estSE = roles.includes("ROLE_SE");
   const enValidation = programme.statut === "EN_VALIDATION";
   const statut = STATUTS_PROGRAMME[programme.statut];
-  const restants = moisRestants(programme.dateFin);
   const coordinateur = personnes.find((p) => p.id === programme.coordinateurId);
   const nomBailleur = (id) => {
     const b = bailleurs.find((x) => x.id === id);
@@ -174,15 +165,6 @@ export default function ProgrammeDetail() {
             <h1 className="text-2xl font-semibold tracking-tight text-[#1a1a1a]">{programme.titre}</h1>
             {statut && <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${PASTILLE[programme.statut]}`}>{statut.libelle}</span>}
           </div>
-          <p className="mt-1 text-sm text-[#5b6678]">
-            {programme.code} · {programme.dateDebut} → {programme.dateFin}
-            {restants != null && restants > 0 && ` · ${restants} mois restants`}
-          </p>
-          {enValidation && (
-            <p className="mt-2 text-sm text-[#5b6678]">
-              Validation RAF : {programme.valideRaf ? "validée" : "en attente"} · Directeur exécutif : {programme.valideSe ? "validé" : "en attente"}
-            </p>
-          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => navigate("/projets")} className={`${BOUTON} border border-[#d6dce5] bg-white text-[#1a1a1a] hover:bg-gray-50`}>

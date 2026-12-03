@@ -1086,9 +1086,6 @@ function TabAvancement({
               ))}
             </div>
           </div>
-          <p className="mt-3 text-xs text-gray-400">
-            Calculé automatiquement (moyenne pondérée par budget)
-          </p>
         </div>
 
         {/* Actions selon rôle et statut */}
@@ -1293,9 +1290,6 @@ function TabInteractions({ projet }) {
             <h3 className="text-sm font-semibold text-gray-700">
               Interactions actives
             </h3>
-            <p className="text-xs text-gray-400">
-              Événements déclenchés depuis ce projet
-            </p>
           </div>
           <table className="min-w-full divide-y divide-gray-100">
             <thead>
@@ -1343,9 +1337,6 @@ function TabInteractions({ projet }) {
             <h3 className="text-sm font-semibold text-gray-400">
               Interactions futures
             </h3>
-            <p className="text-xs text-gray-300">
-              Se déclencheront aux prochaines étapes
-            </p>
           </div>
           <table className="min-w-full divide-y divide-gray-100">
             <tbody className="divide-y divide-gray-100">
@@ -1539,9 +1530,6 @@ export default function ProjetDetail() {
           <h1 className="text-xl font-bold text-gray-900 leading-snug">
             {projet.titre}
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {projet.zoneGeographique ?? ""}
-          </p>
         </div>
         {projet.statut === "BROUILLON" && (isRP || isRAF) && !isReadOnly && (
           <button
