@@ -4,6 +4,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 // Programmes : regroupent des projets. Fiche selon la maquette RP_ProgrammeFiche.
 const KEYS = { liste: () => ["programmes"], fiche: (id) => ["programmes", id] };
 
+export const DOMAINES_PROGRAMME = [
+  "Sécurité alimentaire",
+  "Agriculture",
+  "Santé",
+  "Éducation",
+  "Protection de l'enfance",
+  "Gouvernance",
+  "Genre et droits humains",
+];
+
 export const STATUTS_PROGRAMME = {
   EN_PREPARATION: { libelle: "En préparation", classe: "bg-gray-100 text-gray-600" },
   EN_COURS: { libelle: "En cours", classe: "bg-green-100 text-green-700" },
