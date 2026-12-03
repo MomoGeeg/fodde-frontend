@@ -1,200 +1,164 @@
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
-import { Bloc, Carte } from "@/components/tableau/Blocs";
-import { dateCourte, montant } from "@/lib/format";
-import { enRetard, joursAvant, usePortefeuille } from "./portefeuille";
-import TableauProjets from "./TableauProjets";
-import { useAcquisitions } from "@/api/acquisitions";
-import BudgetsProjets from "@/components/tableau/BudgetsProjets";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/api/axios";
+import { usePortefeuille } from "./portefeuille";
+import PortefeuilleRP from "./PortefeuilleRP";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Accueil du responsable des programmes : ce qu'il doit valider, les chiffres
-// clés du portefeuille, l'état de chaque projet en cours et les activités à suivre.
+// Tableau de bord du responsable des programmes, selon la maquette RP : avancement
+// et bénéficiaires des projets en cours, portefeuille, localités et indicateurs clés.
+// Pas encore affichés, faute de données : sous-activités à valider (statut de
+// validation à créer), rapports aux bailleurs (table à créer).
 // ─────────────────────────────────────────────────────────────────────────────
 
-export default function TableauDeBordRP({ blocDemandes = null }) {
-  const {
-    projets,
-    chargeProjets,
-    chargeActivites,
-    lignesProjets,
-    toutesActivites,
-    retards,
-    actifs,
-    termines,
-  } = usePortefeuille();
-  const { data: acquisitions = [] } = useAcquisitions();
+const Panneau = ({ titre, children }) => (
+  <section className="flex flex-col gap-3 rounded-xl border border-[#e5e7eb] bg-white p-4">
+    <h2 className="text-base font-semibold text-[#1a1a1a]">{titre}</h2>
+    {children}
+  </section>
+);
 
-  // ── À valider ─────────────────────────────────────────────────────────────
-  const renvoyes = projets.filter(
-    (p) => p.statut === "BROUILLON" && p.motifRenvoi,
-  );
-  const brouillons = projets.filter(
-    (p) => p.statut === "BROUILLON" && !p.motifRenvoi,
-  );
-  const aValider = [
-    ...acquisitions
-      .filter((a) => a.statut === "EN_ATTENTE" && !a.valideRp)
-      .map((a) => ({
-        id: `ac-${a.id}`,
-        lien: `/acquisitions/${a.id}`,
-        type: "Achat",
-        titre: a.designation,
-        detail: [a.projetCode, a.soumisPar, montant(a.valeur)]
-          .filter(Boolean)
-          .join(" · "),
-      })),
-    ...renvoyes.map((p) => ({
-      id: `r-${p.id}`,
-      lien: `/projets/${p.id}`,
-      type: "Projet renvoyé",
-      titre: p.titre,
-      detail: p.motifRenvoi,
-    })),
-    ...brouillons.map((p) => ({
-      id: `b-${p.id}`,
-      lien: `/projets/${p.id}`,
-      type: "À soumettre",
-      titre: p.titre,
-      detail: p.code,
-    })),
-  ];
+const pct = (n) => (n == null ? "—" : `${Math.round(n)} %`);
+const nombre = (n) => new Intl.NumberFormat("fr-FR").format(n ?? 0);
 
-  // ── Activités à suivre : en retard, puis celles qui démarrent dans 15 jours ─
-  const prochaines = toutesActivites
-    .filter((a) => !enRetard(a) && a.statut === "PLANIFIEE" && a.datePrevuDebut)
-    .filter((a) => {
-      const j = joursAvant(a.datePrevuDebut);
-      return j >= 0 && j <= 15;
-    });
-  const aSuivre = [
-    ...retards
-      .sort((a, b) =>
-        String(a.datePrevuFin).localeCompare(String(b.datePrevuFin)),
-      )
-      .map((a) => ({ ...a, retard: true })),
-    ...prochaines.sort((a, b) =>
-      String(a.datePrevuDebut).localeCompare(String(b.datePrevuDebut)),
-    ),
-  ].slice(0, 10);
+export default function TableauDeBordRP() {
+  const { lignesProjets, chargeProjets, indicateursProjets, chargeActivites } = usePortefeuille();
+
+  const perimetres = useQuery({
+    queryKey: ["perimetres", "carte"],
+    queryFn: () => api.get("/api/perimetres/carte").then((r) => (Array.isArray(r.data) ? r.data : [])),
+    staleTime: 60_000,
+  });
+
+  const enCours = new Set(lignesProjets.map((l) => l.projet.id));
+  const localites = (perimetres.data ?? []).filter((p) => enCours.has(p.projetId));
+  const localitesParProjet = (id) => localites.filter((p) => p.projetId === id).length;
+
+  const beneficiaires = lignesProjets.reduce((s, l) => s + l.beneficiaires, 0);
+  const femmes = lignesProjets.reduce((s, l) => s + l.femmes, 0);
+  const hommes = Math.max(0, beneficiaires - femmes);
+  const maxBeneficiaires = Math.max(1, ...lignesProjets.map((l) => l.beneficiaires));
 
   return (
-    <div className="space-y-6">
-      <section className="grille-cartes grid grid-cols-2 gap-3 md:grid-cols-3">
-        <Carte
-          libelle="Projets en cours"
-          valeur={actifs.length}
-          chargement={chargeProjets}
-        />
-        <Carte
-          libelle="Projets terminés"
-          valeur={termines.length}
-          chargement={chargeProjets}
-        />
-        <Carte
-          libelle="Activités en retard"
-          valeur={retards.length}
-          chargement={chargeActivites}
-        />
-      </section>
-
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-      <Bloc titre="Activités à suivre">
-        {chargeActivites ? (
-          <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
-        ) : aSuivre.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-gray-500">
-            Aucune activité en retard ni prévue dans les 15 jours.
-          </p>
-        ) : (
-          <ul className="divide-y divide-gray-100">
-            {aSuivre.map((a) => (
-              <li key={a.id}>
-                <Link
-                  to={`/projets/${a.projetId}`}
-                  className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50"
-                >
-                  <span
-                    className={`w-24 shrink-0 text-xs font-medium ${a.retard ? "text-red-600" : "text-gray-500"}`}
-                  >
-                    {a.retard
-                      ? "En retard"
-                      : `Début ${dateCourte(a.datePrevuDebut)}`}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-gray-900">
-                      {a.titre}
-                    </span>
-                    <span className="block truncate text-xs text-gray-500">
-                      {a.projet?.code}
-                      {a.responsableNom && ` · ${a.responsableNom}`}
-                      {a.retard &&
-                        a.datePrevuFin &&
-                        ` · fin prévue ${dateCourte(a.datePrevuFin)}`}
-                    </span>
-                  </span>
-                  {a.tauxAvancement != null && (
-                    <span className="shrink-0 text-xs tabular-nums text-gray-500">
-                      {a.tauxAvancement} %
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Bloc>
-        {blocDemandes}
+    <div className="flex flex-col gap-3.5">
+      <div className="flex justify-end">
+        <Link to="/projets/nouveau" className="rounded-lg bg-[#4a7c2f] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#3d6726]">
+          + Nouveau projet
+        </Link>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <div className="min-w-0">
-          <Bloc
-            titre={`À valider${aValider.length ? ` (${aValider.length})` : ""}`}
-          >
-            {chargeProjets ? (
-              <p className="px-4 py-6 text-sm text-gray-500">Chargement…</p>
-            ) : aValider.length ? (
-              <ul className="divide-y divide-filet/70">
-                {aValider.map((v) => (
-                  <li key={v.id}>
-                    <Link
-                      to={v.lien}
-                      className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50"
-                    >
-                      <span className="w-28 shrink-0 text-xs font-medium text-primary">
-                        {v.type}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-gray-900">
-                          {v.titre}
-                        </span>
-                        {v.detail && (
-                          <span className="block truncate text-xs text-gray-500">
-                            {v.detail}
-                          </span>
-                        )}
-                      </span>
-                      <ChevronRight
-                        size={16}
-                        className="shrink-0 text-gray-400"
-                      />
-                    </Link>
+      <div className="grid gap-3.5 lg:grid-cols-2">
+        <Panneau titre="Avancement réel et attendu">
+          {chargeProjets || chargeActivites ? (
+            <p className="text-sm text-[#5b6678]">Chargement…</p>
+          ) : lignesProjets.length === 0 ? (
+            <p className="text-sm text-[#5b6678]">Aucun projet en cours.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {lignesProjets.map((l) => (
+                <li key={l.projet.id}>
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span className="truncate text-[#1a1a1a]">{l.projet.titre}</span>
+                    <span className="shrink-0 tabular-nums text-xs text-[#5b6678]">
+                      {pct(l.reel)} réel · {pct(l.attendu)} attendu
+                    </span>
+                  </div>
+                  <div className="relative mt-1.5 h-2 rounded-full bg-[#eef0f4]">
+                    <span className="absolute inset-y-0 left-0 rounded-full bg-[#4a7c2f]" style={{ width: `${l.reel ?? 0}%` }} />
+                    {l.attendu != null && (
+                      <span className="absolute -top-1 h-4 w-0.5 bg-[#c9932a]" style={{ left: `${l.attendu}%` }} />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panneau>
+
+        <Panneau titre="Bénéficiaires par projet">
+          {chargeActivites ? (
+            <p className="text-sm text-[#5b6678]">Chargement…</p>
+          ) : beneficiaires === 0 ? (
+            <p className="text-sm text-[#5b6678]">Aucun bénéficiaire enregistré.</p>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-3">
+                {lignesProjets.map((l) => (
+                  <li key={l.projet.id}>
+                    <div className="flex justify-between gap-3 text-sm">
+                      <span className="truncate text-[#1a1a1a]">{l.projet.titre}</span>
+                      <span className="shrink-0 tabular-nums text-xs text-[#5b6678]">{nombre(l.beneficiaires)}</span>
+                    </div>
+                    <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-[#eef0f4]" style={{ width: `${(l.beneficiaires / maxBeneficiaires) * 100}%` }}>
+                      <span className="h-full bg-[#4a7c2f]" style={{ width: `${l.beneficiaires ? (l.femmes / l.beneficiaires) * 100 : 0}%` }} />
+                      <span className="h-full flex-1 bg-[#c9932a]" />
+                    </div>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="px-4 py-6 text-sm text-gray-500">Rien à valider.</p>
-            )}
-          </Bloc>
-        </div>
-        <BudgetsProjets
-          projets={lignesProjets.map((l) => l.projet)}
-          chargement={chargeProjets}
-        />
+              <p className="flex flex-wrap gap-3.5 text-xs text-[#5b6678]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#4a7c2f]" />
+                  Femmes : {nombre(femmes)}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#c9932a]" />
+                  Hommes : {nombre(hommes)}
+                </span>
+                <span>Total : {nombre(beneficiaires)}</span>
+              </p>
+            </>
+          )}
+        </Panneau>
       </div>
 
-      <TableauProjets lignesProjets={lignesProjets} chargement={chargeProjets} />
+      <PortefeuilleRP lignesProjets={lignesProjets} chargement={chargeProjets || chargeActivites} />
+
+      <div className="grid gap-3.5 lg:grid-cols-2">
+        <Panneau titre={`Localités bénéficiaires${localites.length ? ` (${localites.length})` : ""}`}>
+          {perimetres.isLoading ? (
+            <p className="text-sm text-[#5b6678]">Chargement…</p>
+          ) : localites.length === 0 ? (
+            <p className="text-sm text-[#5b6678]">Aucune localité enregistrée.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-[#f0f2f6]">
+              {lignesProjets.map((l) => (
+                <li key={l.projet.id} className="flex justify-between py-2 text-sm">
+                  <span className="truncate text-[#1a1a1a]">{l.projet.titre}</span>
+                  <span className="tabular-nums text-[#5b6678]">{localitesParProjet(l.projet.id)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panneau>
+
+        <Panneau titre="Indicateurs clés (cible et atteint)">
+          {chargeActivites ? (
+            <p className="text-sm text-[#5b6678]">Chargement…</p>
+          ) : indicateursProjets.length === 0 ? (
+            <p className="text-sm text-[#5b6678]">Aucun indicateur.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {indicateursProjets.slice(0, 8).map((i) => {
+                const taux = Number(i.valeurCible) > 0 ? Math.min(100, (Number(i.valeurAtteinte) / Number(i.valeurCible)) * 100) : 0;
+                return (
+                  <li key={i.id}>
+                    <div className="flex justify-between gap-3 text-sm">
+                      <span className="truncate text-[#1a1a1a]">{i.libelle}</span>
+                      <span className="shrink-0 tabular-nums text-xs text-[#5b6678]">
+                        {nombre(Number(i.valeurAtteinte))} / {nombre(Number(i.valeurCible))}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 rounded-full bg-[#eef0f4]">
+                      <span className="block h-full rounded-full bg-[#4a7c2f]" style={{ width: `${taux}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panneau>
+      </div>
     </div>
   );
 }
