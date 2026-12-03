@@ -34,6 +34,42 @@ function useActivitesDesProjets(projets) {
   });
 }
 
+function useIndicateursDesProjets(projets) {
+  return useQueries({
+    queries: projets.map((p) => ({
+      queryKey: ["indicateurs", "projet", p.id],
+      queryFn: async () => liste(await api.get(`/api/indicateurs/projet/${p.id}`)),
+      staleTime: 60_000,
+    })),
+  });
+}
+
+/** Avancement réel : moyenne des indicateurs du projet (atteint / cible, plafonné à 100 %). Null sans indicateur. */
+export function avancementReel(indicateurs) {
+  const taux = indicateurs
+    .filter((i) => Number(i.valeurCible) > 0)
+    .map((i) => Math.min(100, (Number(i.valeurAtteinte) / Number(i.valeurCible)) * 100));
+  return taux.length ? taux.reduce((s, t) => s + t, 0) / taux.length : null;
+}
+
+/** Avancement attendu : temps écoulé sur la durée du projet, en %. Null sans dates. */
+export function avancementAttendu(projet) {
+  if (!projet.dateDebut || !projet.dateFin) return null;
+  const debut = new Date(projet.dateDebut);
+  const fin = new Date(projet.dateFin);
+  const pct = ((aujourdhui() - debut) / (fin - debut)) * 100;
+  return Math.max(0, Math.min(100, pct));
+}
+
+/** Statut calculé : écart attendu moins réel, en points. Moins de 10 : en bonne voie ; 10 à 25 : à surveiller ; plus de 25 : en retard. */
+export function statutCalcule(reel, attendu) {
+  if (reel == null || attendu == null) return null;
+  const ecart = attendu - reel;
+  if (ecart < 10) return "bonne";
+  if (ecart <= 25) return "surveiller";
+  return "retard";
+}
+
 /** Tous les projets, et pour ceux en cours : budget, activités, bailleurs, alertes. */
 export function usePortefeuille() {
   const { data: projets = [], isLoading: chargeProjets } = useProjets();
@@ -42,6 +78,7 @@ export function usePortefeuille() {
   const suivis = useMemo(() => projets.filter((p) => EN_COURS.includes(p.statut)), [projets]);
   const lignes = useLignesDesProjets(suivis);
   const activites = useActivitesDesProjets(suivis);
+  const indicateurs = useIndicateursDesProjets(suivis);
   const chargeBudget = chargeProjets || lignes.some((q) => q.isLoading);
   const chargeActivites = chargeProjets || activites.some((q) => q.isLoading);
 
@@ -56,6 +93,15 @@ export function usePortefeuille() {
       if (j < 0) alertes.push("Date de fin dépassée");
       else if (j <= 30) alertes.push(`Se termine dans ${j} jour${j > 1 ? "s" : ""}`);
     }
+    const reel = avancementReel(indicateurs[i]?.data ?? []);
+    const attendu = avancementAttendu(p);
+    // Consommé : dépenses validées sur budget total, comme la fiche projet (repli : budget prévu).
+    const consomme =
+      p.montantDepense != null && Number(p.budgetTotal) > 0
+        ? (Number(p.montantDepense) / Number(p.budgetTotal)) * 100
+        : (t.taux ?? 0) * 100;
+    // Alerte budgétaire : budget consommé (%) moins avancement réel (%) au-delà de 20 points.
+    const alerteBudgetaire = reel != null && consomme - reel > 20;
     return {
       projet: p,
       bailleurs,
@@ -70,10 +116,17 @@ export function usePortefeuille() {
       totalActivites: acts.length,
       retards: acts.filter(enRetard).length,
       alertes,
+      reel,
+      attendu,
+      statut: statutCalcule(reel, attendu),
+      alerteBudgetaire,
+      beneficiaires: acts.reduce((s, a) => s + (Number(a.participants) || 0), 0),
+      femmes: acts.reduce((s, a) => s + (Number(a.participantsFemmes) || 0), 0),
     };
   });
 
   const toutesActivites = activites.flatMap((q, i) => (q.data ?? []).map((a) => ({ ...a, projet: suivis[i] })));
+  const indicateursProjets = indicateurs.flatMap((q, i) => (q.data ?? []).map((x) => ({ ...x, projet: suivis[i] })));
 
   return {
     projets,
@@ -82,6 +135,7 @@ export function usePortefeuille() {
     chargeActivites,
     lignesProjets,
     toutesActivites,
+    indicateursProjets,
     retards: toutesActivites.filter(enRetard),
     actifs: projets.filter((p) => p.statut === "ACTIF"),
     termines: projets.filter((p) => TERMINES.includes(p.statut)),
