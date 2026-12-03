@@ -1,4 +1,6 @@
 import { projetsApi } from "@/api/projets.api";
+import BarreProgres from "@/components/shared/BarreProgres";
+import { avancementAttendu, avancementReel, consommation, useIndicateursDesProjets } from "@/lib/avancement";
 import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -186,6 +188,8 @@ function ListeProjets() {
     queryFn: projetsApi.getAll,
   });
   const projets = data ?? [];
+  const indicateursProjets = useIndicateursDesProjets(projets);
+  const indicateursParId = new Map(projets.map((p, i) => [p.id, indicateursProjets[i]?.data ?? []]));
 
   if (isAdmin) {
     return <AdminKpiView projets={projets} isLoading={isLoading} />;
@@ -320,7 +324,13 @@ function ListeProjets() {
                   Période
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Avancement
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Budget
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Consommé
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Statut
@@ -364,8 +374,34 @@ function ListeProjets() {
                   <td className="px-6 py-4 text-xs text-gray-500">
                     {projet.dateDebut} → {projet.dateFin}
                   </td>
+                  <td className="w-56 px-6 py-4">
+                    {(() => {
+                      const reel = avancementReel(indicateursParId.get(projet.id) ?? []);
+                      const attendu = avancementAttendu(projet);
+                      return (
+                        <>
+                          <p className="text-xs tabular-nums text-gray-600">
+                            {reel == null ? "Aucun indicateur" : `${Math.round(reel)} %`}
+                            {attendu != null && ` / ${Math.round(attendu)} %`}
+                          </p>
+                          <div className="mt-1.5"><BarreProgres valeur={reel} attendu={attendu} largeur="min-w-0" /></div>
+                        </>
+                      );
+                    })()}
+                  </td>
                   <td className="px-6 py-4 text-sm font-medium text-gray-700">
                     {formatBudget(projet.budgetTotal, projet.devise)}
+                  </td>
+                  <td className="w-44 px-6 py-4">
+                    {(() => {
+                      const conso = consommation(projet.montantDepense, projet.budgetTotal);
+                      return (
+                        <>
+                          <p className="text-xs tabular-nums text-gray-600">{conso == null ? "Non renseigné" : `${Math.round(conso)} %`}</p>
+                          <div className="mt-1.5"><BarreProgres valeur={conso} couleur="#c9932a" largeur="min-w-0" /></div>
+                        </>
+                      );
+                    })()}
                   </td>
                   <td className="px-6 py-4">
                     <StatusBadge statut={projet.statut} />
