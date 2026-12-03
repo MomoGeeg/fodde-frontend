@@ -116,7 +116,7 @@ export default function TableauDeBordRP() {
               <div className="flex gap-4 px-2">
                 {lignesProjets.map((l) => (
                   <p key={l.projet.id} className="flex-1 truncate text-center text-xs text-[#5b6678]" title={l.projet.titre}>
-                    {l.projet.code}
+                    {l.projet.titre.split(" ")[0]}
                   </p>
                 ))}
               </div>
