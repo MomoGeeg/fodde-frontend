@@ -1648,13 +1648,7 @@ export default function ProjetDetail() {
       )}
 
       {activeTab === "equipe" && (
-        <TabEquipe
-          projet={projet}
-          peutGerer={
-            (canManage || user?.id === projet.chefProjetId) &&
-            !["CLOTURE", "ARCHIVE"].includes(projet.statut)
-          }
-        />
+        <TabEquipe projet={projet} />
       )}
 
       {activeTab === "activites" &&
