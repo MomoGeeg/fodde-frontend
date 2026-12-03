@@ -67,6 +67,31 @@ export function useEnregistrerProgramme(id) {
   });
 }
 
+/** Soumission par le responsable des programmes (brouillon vers en validation). */
+export function useSoumettreProgramme() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.patch(`/api/programmes/${id}/soumettre`).then((r) => r.data),
+    onSuccess: (_, id) => {
+      qc.invalidateQueries({ queryKey: KEYS.liste() });
+      qc.invalidateQueries({ queryKey: KEYS.fiche(id) });
+    },
+  });
+}
+
+/** Validation par le RAF ou par le Directeur exécutif. */
+export function useValiderProgramme(role) {
+  const qc = useQueryClient();
+  const chemin = role === "RAF" ? "valider-raf" : "valider-se";
+  return useMutation({
+    mutationFn: (id) => api.patch(`/api/programmes/${id}/${chemin}`).then((r) => r.data),
+    onSuccess: (_, id) => {
+      qc.invalidateQueries({ queryKey: KEYS.liste() });
+      qc.invalidateQueries({ queryKey: KEYS.fiche(id) });
+    },
+  });
+}
+
 /** Rattache un projet au programme (le projet est déplacé s'il appartenait à un autre). */
 export function useRattacherProjet() {
   const qc = useQueryClient();
