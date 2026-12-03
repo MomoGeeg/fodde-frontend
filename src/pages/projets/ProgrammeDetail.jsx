@@ -10,6 +10,7 @@ import {
   STATUTS_PROGRAMME,
   useProgramme,
   usePersonnesCoordination,
+  usePilotageProgramme,
   useSoumettreProgramme,
   useValiderProgramme,
 } from "@/api/programmes";
@@ -63,6 +64,95 @@ function Chiffre({ titre, valeur, detail, bande }) {
   );
 }
 
+const MOIS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
+const STATUT_RAPPORT = {
+  A_PRODUIRE: { libelle: "À produire", classe: "bg-[#fdf0e1] text-[#8a4b0f]" },
+  DEPOSE: { libelle: "Déposé", classe: "bg-[#eef0f4] text-[#4d5649]" },
+  TRANSMIS: { libelle: "Transmis", classe: "bg-[#e8f2e1] text-[#3d6726]" },
+};
+
+/** Date ISO (aaaa-mm-jj) en jj/mm/aaaa. */
+const dateFr = (s) => (s ? s.split("-").reverse().join("/") : "-");
+
+/** Courbe mensuelle : avancement réel en plein, attendu en pointillés. */
+function CourbeAvancement({ points = [] }) {
+  if (points.length === 0) return <p className="mt-3 text-sm text-[#5b6678]">Aucun suivi mensuel.</p>;
+  const L = 40;
+  const W = 640;
+  const H = 220;
+  const B = 28;
+  const x = (i) => L + (i * (W - L - 12)) / Math.max(points.length - 1, 1);
+  const y = (v) => H - B - ((Number(v) || 0) / 100) * (H - B - 12);
+  const ligne = (cle) => points.map((p, i) => `${x(i)},${y(p[cle])}`).join(" ");
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[480px]" role="img" aria-label="Avancement mensuel réel et attendu">
+        {[0, 25, 50, 75, 100].map((v) => (
+          <g key={v}>
+            <line x1={L} x2={W - 12} y1={y(v)} y2={y(v)} stroke="#eef0f4" />
+            <text x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#5b6678">{v} %</text>
+          </g>
+        ))}
+        {points.map((p, i) => (
+          <text key={p.mois} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="#5b6678">
+            {MOIS[Number(p.mois.slice(5, 7)) - 1]}
+          </text>
+        ))}
+        <polyline points={ligne("attendu")} fill="none" stroke="#9aa3b2" strokeWidth="2" strokeDasharray="5 4" />
+        <polyline points={ligne("reel")} fill="none" stroke="#4a7c2f" strokeWidth="2.5" />
+      </svg>
+      <div className="mt-2 flex gap-4 text-xs text-[#5b6678]">
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-[#4a7c2f]" />Réel</span>
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 border-t-2 border-dashed border-[#9aa3b2]" />Attendu</span>
+      </div>
+    </div>
+  );
+}
+
+/** Résultats mesurés, regroupés par objectif spécifique. */
+function ResultatsObjectifs({ resultats = [] }) {
+  if (resultats.length === 0) return <p className="mt-3 text-sm text-[#5b6678]">Aucun résultat saisi.</p>;
+  const groupes = Object.values(
+    resultats.reduce((acc, r) => {
+      if (!acc[r.objectifOrdre]) acc[r.objectifOrdre] = { ordre: r.objectifOrdre, libelle: r.objectifLibelle, items: [] };
+      acc[r.objectifOrdre].items.push(r);
+      return acc;
+    }, {}),
+  );
+  return (
+    <div className="mt-3 space-y-5">
+      {groupes.map((g) => (
+        <div key={g.ordre}>
+          <p className="text-sm font-semibold text-[#1a1a1a]">
+            <span className="text-[#5b6678]">OS{g.ordre}</span> {g.libelle}
+          </p>
+          <ul className="mt-2 divide-y divide-[#f0f2f6]">
+            {g.items.map((r) => {
+              const pct = r.cible > 0 ? Math.round((r.atteint / r.cible) * 100) : 0;
+              return (
+                <li key={r.libelle} className="py-2.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                    <span className="text-[#1a1a1a]">
+                      {r.libelle}
+                      {r.verifieSe && (
+                        <span className="ml-2 rounded-full bg-[#e8f2e1] px-2 py-0.5 text-xs font-medium text-[#3d6726]">Vérifié S&E</span>
+                      )}
+                    </span>
+                    <span className="tabular-nums text-[#1a1a1a]">
+                      {r.atteint.toLocaleString("fr-FR")} / {r.cible.toLocaleString("fr-FR")} {r.unite ?? ""} · {pct} %
+                    </span>
+                  </div>
+                  <div className="mt-1.5"><BarreProgres valeur={pct} largeur="min-w-0" /></div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ProgrammeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -72,6 +162,7 @@ export default function ProgrammeDetail() {
   const { data: projets = [] } = useProjets();
   const { data: bailleurs = [] } = useBailleurs();
   const { data: personnes = [] } = usePersonnesCoordination();
+  const { data: pilotage } = usePilotageProgramme(id);
   const indicateursProjets = useIndicateursDesProjets(projets);
   const activitesProjets = useQueries({
     queries: projets.map((p) => ({
@@ -140,6 +231,7 @@ export default function ProgrammeDetail() {
     ...rattaches.filter((x) => x.alerteBudget).map((x) => `Alerte budgétaire : ${x.pr.titre}`),
     ...(enValidation && estRAF && !programme.valideRaf ? ["Validation du RAF attendue"] : []),
     ...(enValidation && estSE && !programme.valideSe ? ["Validation du Directeur exécutif attendue"] : []),
+    ...(pilotage?.aTraiter ?? []),
   ];
 
   const action = async (fn, succes) => {
@@ -299,6 +391,7 @@ export default function ProgrammeDetail() {
                   <th className="pb-2">Bailleur</th>
                   <th className="pb-2">Convention</th>
                   <th className="pb-2 text-right">Montant</th>
+                  <th className="pb-2 text-right">Dépensé</th>
                   <th className="pb-2">Format</th>
                 </tr>
               </thead>
@@ -308,7 +401,88 @@ export default function ProgrammeDetail() {
                     <td className="py-2 text-[#1a1a1a]">{nomBailleur(f.bailleurId)}</td>
                     <td className="py-2 text-[#5b6678]">{f.numeroConvention ?? "-"}</td>
                     <td className="py-2 text-right tabular-nums">{montant(f.montant)}</td>
+                    <td className="py-2 text-right tabular-nums text-[#1a1a1a]">
+                      {montant(pilotage?.financements?.find((x) => x.bailleurId === f.bailleurId)?.depense ?? 0)}
+                    </td>
                     <td className="py-2 text-[#5b6678]">{f.formatRapport ?? "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+
+      <section className={CARTE}>
+        <h2 className={TITRE}>Avancement mensuel</h2>
+        <CourbeAvancement points={pilotage?.avancementMensuel ?? []} />
+      </section>
+
+      <section className={CARTE}>
+        <h2 className={TITRE}>Résultats par objectif</h2>
+        <ResultatsObjectifs resultats={pilotage?.resultats ?? []} />
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className={CARTE}>
+          <h2 className={TITRE}>Tranches de financement</h2>
+          {(pilotage?.tranches ?? []).length === 0 ? (
+            <p className="mt-3 text-sm text-[#5b6678]">Aucune tranche.</p>
+          ) : (
+            <table className="mt-3 w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs font-medium text-[#5b6678]">
+                  <th className="pb-2">Bailleur</th>
+                  <th className="pb-2">Tranche</th>
+                  <th className="pb-2 text-right">Montant</th>
+                  <th className="pb-2">Date prévue</th>
+                  <th className="pb-2">Statut</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f0f2f6]">
+                {pilotage.tranches.map((t) => (
+                  <tr key={`${t.bailleurId}-${t.numero}`}>
+                    <td className="py-2 text-[#1a1a1a]">{t.bailleur ?? "-"}</td>
+                    <td className="py-2 tabular-nums text-[#5b6678]">{t.numero}</td>
+                    <td className="py-2 text-right tabular-nums">{montant(t.montant)}</td>
+                    <td className="py-2 tabular-nums text-[#5b6678]">{dateFr(t.datePrevue)}</td>
+                    <td className="py-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${t.recue ? "bg-[#e8f2e1] text-[#3d6726]" : "bg-[#fdf0e1] text-[#8a4b0f]"}`}>
+                        {t.recue ? "Reçue" : "Attendue"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section className={CARTE}>
+          <h2 className={TITRE}>Rapports aux bailleurs</h2>
+          {(pilotage?.rapports ?? []).length === 0 ? (
+            <p className="mt-3 text-sm text-[#5b6678]">Aucun rapport prévu.</p>
+          ) : (
+            <table className="mt-3 w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs font-medium text-[#5b6678]">
+                  <th className="pb-2">Bailleur</th>
+                  <th className="pb-2">Rapport</th>
+                  <th className="pb-2">Échéance</th>
+                  <th className="pb-2">Statut</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#f0f2f6]">
+                {pilotage.rapports.map((r) => (
+                  <tr key={r.id}>
+                    <td className="py-2 text-[#1a1a1a]">{r.bailleur ?? "-"}</td>
+                    <td className="py-2 text-[#1a1a1a]">{r.libelle}</td>
+                    <td className="py-2 tabular-nums text-[#5b6678]">{dateFr(r.echeance)}</td>
+                    <td className="py-2">
+                      <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUT_RAPPORT[r.statut]?.classe ?? ""}`}>
+                        {STATUT_RAPPORT[r.statut]?.libelle ?? r.statut}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

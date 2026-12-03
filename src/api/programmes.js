@@ -40,6 +40,15 @@ export function useProgramme(id) {
   });
 }
 
+/** Fiche de pilotage : avancement mensuel, résultats, financements, tranches, rapports bailleurs. */
+export function usePilotageProgramme(id) {
+  return useQuery({
+    queryKey: [...KEYS.fiche(id), "pilotage"],
+    queryFn: () => api.get(`/api/programmes/${id}/pilotage`).then((r) => r.data),
+    enabled: !!id,
+  });
+}
+
 /** Comptes pouvant coordonner un programme : responsable des programmes, chargé de programme, SE. */
 export function usePersonnesCoordination() {
   return useQuery({
