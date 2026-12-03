@@ -192,6 +192,43 @@ const NAVIGATION_SE = [
 ];
 
 /**
+ * Menu du responsable des programmes : ce qu'il pilote (programmes, projets, budget,
+ * résultats). Ni RH, ni logistique, ni outils du suivi-évaluation.
+ */
+const NAVIGATION_RP = [
+  { items: [entree("/")] },
+  {
+    titre: "Projets",
+    items: [
+      { label: "Programmes et projets", path: "/projets", icon: FolderKanban },
+      { label: "Activités", path: "/activites", icon: CheckSquare },
+    ],
+  },
+  {
+    titre: "Demandes",
+    items: [
+      // Temporaire : la page « À valider » propre au RP arrive à l'étape 3.
+      { label: "À valider", path: "/activites", icon: FileCheck },
+      { label: "Mes demandes", path: "/missions", icon: ClipboardList },
+    ],
+  },
+  {
+    titre: "Budget",
+    items: [
+      { label: "Suivi budgétaire", path: "/finances/budgets", icon: PieChart },
+      { label: "Bailleurs et conventions", path: "/bailleurs", icon: Handshake },
+    ],
+  },
+  {
+    titre: "Résultats",
+    items: [
+      { label: "Indicateurs et évaluations", path: "/se/indicateurs", icon: Target },
+      { label: "Documents", path: "/documents", icon: FileArchive, exact: true },
+    ],
+  },
+];
+
+/**
  * Vrai pour un compte qui n'a que le rôle administrateur. Son métier est la
  * gestion des comptes utilisateurs, rien d'autre : un seul espace, /admin.
  * (Un compte qui cumule admin et un rôle métier garde son menu métier.)
@@ -230,6 +267,10 @@ export function menuPour(userRoles = []) {
     return NAVIGATION.filter((section) => section.titre === "Administration");
   }
   if (neCreeRien(userRoles)) return NAVIGATION_SE;
+  // Le RP seul (sans rôle de direction, RH, RAF, comptabilité, logistique ni admin) a son menu fixe.
+  if (aAcces(userRoles, [R.RP]) && !aAcces(userRoles, [R.SE, R.RAF, R.RH, R.COMPTABLE, R.LOG, R.ADMIN])) {
+    return NAVIGATION_RP;
+  }
   const menu = NAVIGATION.map((section) => ({
     ...section,
     items: section.items.filter((item) => dansMenu(userRoles, item)),
