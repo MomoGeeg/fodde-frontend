@@ -505,7 +505,7 @@ export default function ProgrammeForm() {
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => navigate("/projets")} className="rounded-lg border border-[#d6dce5] bg-white px-4 py-2.5 text-sm font-medium text-[#1a1a1a] hover:bg-gray-50">
-            Annuler
+            {programme?.statut === "CLOTURE" ? "Retour" : "Annuler"}
           </button>
           {programme?.statut !== "CLOTURE" && (
             <button type="submit" form="fiche-programme" className="rounded-lg bg-[#4a7c2f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3d6726]">
