@@ -1,81 +1,18 @@
 import { Fragment, useState } from "react";
-import { ChevronDown, ChevronRight, Plus, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ChevronDown, ChevronRight, Pencil, Plus, X } from "lucide-react";
 import { toast } from "sonner";
-import { useProgrammes, useCreerProgramme, useRattacherProjet, useRetirerProjet, STATUTS_PROGRAMME } from "@/api/programmes";
+import { useProgrammes, useRattacherProjet, useRetirerProjet, STATUTS_PROGRAMME } from "@/api/programmes";
 import { useProjets } from "@/api/budgets";
 import { messageErreur } from "@/lib/erreurs";
 import { montant } from "@/lib/format";
-
-const VIDE = { code: "", titre: "", domaine: "", statut: "EN_PREPARATION", dateDebut: "", dateFin: "" };
-
-function FormulaireProgramme({ onFermer }) {
-  const [valeurs, setValeurs] = useState(VIDE);
-  const creer = useCreerProgramme();
-  const maj = (champ) => (e) => setValeurs({ ...valeurs, [champ]: e.target.value });
-
-  const soumettre = async (e) => {
-    e.preventDefault();
-    try {
-      await creer.mutateAsync({
-        code: valeurs.code.trim(),
-        titre: valeurs.titre.trim(),
-        domaine: valeurs.domaine.trim() || null,
-        statut: valeurs.statut,
-        dateDebut: valeurs.dateDebut || null,
-        dateFin: valeurs.dateFin || null,
-      });
-      toast.success("Programme enregistré");
-      onFermer();
-    } catch (err) {
-      toast.error(messageErreur(err, "Enregistrement impossible"));
-    }
-  };
-
-  return (
-    <form onSubmit={soumettre} className="grid gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2">
-      <label className="text-sm">
-        Code
-        <input required maxLength={30} value={valeurs.code} onChange={maj("code")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-      </label>
-      <label className="text-sm">
-        Titre
-        <input required maxLength={300} value={valeurs.titre} onChange={maj("titre")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-      </label>
-      <label className="text-sm">
-        Domaine
-        <input maxLength={120} value={valeurs.domaine} onChange={maj("domaine")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-      </label>
-      <label className="text-sm">
-        Statut
-        <select value={valeurs.statut} onChange={maj("statut")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
-          {Object.entries(STATUTS_PROGRAMME).map(([cle, s]) => (
-            <option key={cle} value={cle}>{s.libelle}</option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">
-        Début
-        <input type="date" value={valeurs.dateDebut} onChange={maj("dateDebut")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-      </label>
-      <label className="text-sm">
-        Fin
-        <input type="date" value={valeurs.dateFin} onChange={maj("dateFin")} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
-      </label>
-      <div className="flex justify-end gap-2 sm:col-span-2">
-        <button type="button" onClick={onFermer} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">Annuler</button>
-        <button type="submit" disabled={creer.isPending} className="rounded-lg bg-[#4a7c2f] px-3 py-2 text-sm font-medium text-white disabled:opacity-60">
-          Enregistrer
-        </button>
-      </div>
-    </form>
-  );
-}
 
 /** Projets d'un programme : liste, retrait, et ajout d'un projet (depuis le programme). */
 function ProjetsDuProgramme({ programme, programmes, projets, peutGerer }) {
   const rattacher = useRattacherProjet();
   const retirer = useRetirerProjet();
   const [choix, setChoix] = useState("");
+  const navigate = useNavigate();
 
   const dedans = projets.filter((p) => p.programmeId === programme.id);
   const disponibles = projets.filter((p) => p.programmeId !== programme.id);
@@ -102,7 +39,17 @@ function ProjetsDuProgramme({ programme, programmes, projets, peutGerer }) {
   };
 
   return (
-    <div className="space-y-3 bg-gray-50 px-4 py-4">
+    <div className="space-y-3 bg-[#f5f6f8] px-4 py-4">
+      <div className="flex justify-end">
+        {peutGerer && (
+          <button
+            onClick={() => navigate(`/projets/programmes/${programme.id}`)}
+            className="flex items-center gap-1.5 rounded-lg border border-[#d6dce5] bg-white px-3 py-1.5 text-sm font-medium text-[#1a1a1a] hover:bg-gray-50"
+          >
+            <Pencil size={13} /> Modifier le programme
+          </button>
+        )}
+      </div>
       {dedans.length === 0 ? (
         <p className="text-sm text-gray-500">Aucun projet rattaché à ce programme.</p>
       ) : (
@@ -123,7 +70,7 @@ function ProjetsDuProgramme({ programme, programmes, projets, peutGerer }) {
       )}
       {peutGerer && disponibles.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <select value={choix} onChange={(e) => setChoix(e.target.value)} className="min-w-[260px] rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          <select value={choix} onChange={(e) => setChoix(e.target.value)} className="min-w-[260px] rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
             <option value="">Ajouter un projet</option>
             {disponibles.map((p) => (
               <option key={p.id} value={p.id}>
@@ -142,21 +89,20 @@ function ProjetsDuProgramme({ programme, programmes, projets, peutGerer }) {
 
 /** Onglet Programmes : liste des programmes, budget et projets, création et rattachement des projets. */
 export default function ProgrammesList({ peutCreer, peutGerer }) {
+  const navigate = useNavigate();
   const { data: liste = [], isLoading, error } = useProgrammes();
   const { data: projets = [] } = useProjets();
-  const [creation, setCreation] = useState(false);
   const [ouvert, setOuvert] = useState(null);
 
   return (
     <div className="space-y-4">
-      {peutCreer && !creation && (
+      {peutCreer && (
         <div className="flex justify-end">
-          <button onClick={() => setCreation(true)} className="flex items-center gap-1.5 rounded-lg bg-[#4a7c2f] px-3.5 py-2 text-sm font-medium text-white">
+          <button onClick={() => navigate("/projets/programmes/nouveau")} className="flex items-center gap-1.5 rounded-lg bg-[#4a7c2f] px-3.5 py-2 text-sm font-medium text-white">
             <Plus size={15} /> Nouveau programme
           </button>
         </div>
       )}
-      {creation && <FormulaireProgramme onFermer={() => setCreation(false)} />}
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
         {isLoading ? (
@@ -172,7 +118,7 @@ export default function ProgrammesList({ peutCreer, peutGerer }) {
                 <tr className="border-b border-gray-200 text-left text-xs font-medium text-gray-500">
                   <th className="w-8 px-2 py-2.5" />
                   <th className="px-4 py-2.5">Programme</th>
-                  <th className="px-4 py-2.5">Domaine</th>
+                  <th className="px-4 py-2.5">Domaines</th>
                   <th className="px-4 py-2.5">Durée</th>
                   <th className="px-4 py-2.5 text-center">Projets</th>
                   <th className="px-4 py-2.5 text-right">Budget</th>
@@ -191,7 +137,7 @@ export default function ProgrammesList({ peutCreer, peutGerer }) {
                           <p className="font-medium text-gray-900">{p.titre}</p>
                           <p className="text-xs text-gray-500">{p.code}</p>
                         </td>
-                        <td className="px-4 py-3 text-gray-700">{p.domaine ?? "Non renseigné"}</td>
+                        <td className="px-4 py-3 text-gray-700">{p.domaines?.length ? p.domaines.join(", ") : "Non renseigné"}</td>
                         <td className="px-4 py-3 tabular-nums text-gray-700">{p.dureeMois != null ? `${p.dureeMois} mois` : "Non renseignée"}</td>
                         <td className="px-4 py-3 text-center tabular-nums">{p.nombreDeProjets}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{montant(p.budgetTotal)}</td>
