@@ -12,7 +12,7 @@ const STATUT = {
   retard: { libelle: "En retard", classe: "bg-[#fbe9e7] text-[#c0392b]" },
 };
 
-const pct = (n) => (n == null ? "—" : `${Math.round(n)} %`);
+const pct = (n) => (n == null ? "Sans donnée" : `${Math.round(n)} %`);
 
 export default function PortefeuilleRP({ lignesProjets, chargement }) {
   return (
