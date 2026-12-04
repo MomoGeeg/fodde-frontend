@@ -101,6 +101,7 @@ export const MENU = {
   suiviTerrain: [R.TT, R.SUP, R.ANIM, R.CP],
   superviseur: [R.SUP, R.CP],
   rapportsTerrain: [R.RAF, R.RP, R.SE, R.RSE],
+  aValiderRP: [R.RP],
 };
 
 export const NAVIGATION = [
@@ -207,7 +208,7 @@ const NAVIGATION_RP = [
   {
     titre: "Demandes",
     items: [
-      { label: "À valider", path: "/acquisitions", icon: FileCheck },
+      { label: "À valider", path: "/a-valider", icon: FileCheck },
       { label: "Mes demandes", path: "/missions", icon: ClipboardList },
     ],
   },

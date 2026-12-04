@@ -10,6 +10,7 @@ import { EquipePage, RapportsTerrainPage, SuiviMensuelPage } from "@/pages/terra
 import { CongeFichePage, CongeFormPage, CongesPage } from "@/pages/conges/CongesPages";
 import { MissionFichePage, MissionFormPage, MissionsPage, OrdreMissionPage } from "@/pages/missions/MissionsPages";
 import ActivitesList from "@/pages/activites/ActivitesList";
+import AValiderRP from "@/pages/validations/AValiderRP";
 import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
 import AdminEmployesSansCompte from "@/pages/admin/AdminEmployesSansCompte";
@@ -128,6 +129,9 @@ export default function AppRoutes() {
           <Route path="missions/nouvelle" element={<MissionFormPage />} />
           <Route path="missions/:id" element={<MissionFichePage />} />
           <Route path="missions/:id/ordre" element={<OrdreMissionPage />} />
+          <Route element={<Acces roles={ACCES.aValiderRP} />}>
+            <Route path="a-valider" element={<AValiderRP />} />
+          </Route>
           <Route path="acquisitions" element={<AcquisitionsPage />} />
           <Route path="acquisitions/nouvelle" element={<AcquisitionFormPage />} />
           <Route path="acquisitions/:id" element={<AcquisitionFichePage />} />
