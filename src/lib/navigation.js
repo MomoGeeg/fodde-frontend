@@ -207,8 +207,7 @@ const NAVIGATION_RP = [
   {
     titre: "Demandes",
     items: [
-      // Temporaire : la page « À valider » propre au RP arrive à l'étape 3.
-      { label: "À valider", path: "/activites", icon: FileCheck },
+      { label: "À valider", path: "/acquisitions", icon: FileCheck },
       { label: "Mes demandes", path: "/missions", icon: ClipboardList },
     ],
   },

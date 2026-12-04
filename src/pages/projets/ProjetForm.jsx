@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useProgrammes, useRattacherProjet, useRetirerProjet } from "@/api/programmes";
 import { toast } from "sonner";
 import { ChampsRubriques } from "./RepartitionBudget";
 import { RUBRIQUES_VIDES, plafondRubriques, totalRubriques, versApi } from "@/lib/rubriques";
@@ -48,6 +49,7 @@ const emptyForm = {
   budgetTotal: "",
   devise: "XOF",
   chefProjetId: "",
+  programmeId: "",
 };
 
 const CHAMP =
@@ -144,6 +146,18 @@ export default function ProjetForm() {
     p.roles?.includes("ROLE_CHARGE_PROGRAMME"),
   );
   const { data: bailleurs = [] } = useBailleurs();
+  const { data: programmes = [] } = useProgrammes();
+  const rattacher = useRattacherProjet();
+  const retirer = useRetirerProjet();
+
+  // Relie le projet à son programme : rattache le nouveau, détache l'ancien s'il n'y en a plus.
+  async function synchroniserProgramme(projetId, ancien, nouveau) {
+    if (nouveau && nouveau !== ancien) {
+      await rattacher.mutateAsync({ programmeId: nouveau, projetId });
+    } else if (!nouveau && ancien) {
+      await retirer.mutateAsync({ programmeId: ancien, projetId });
+    }
+  }
 
   const { data: projetData, isLoading: loadingProjet } = useQuery({
     queryKey: ["projet", id],
@@ -171,13 +185,19 @@ export default function ProjetForm() {
         budgetTotal: p.budgetTotal?.toString() ?? "",
         devise: p.devise ?? "XOF",
         chefProjetId: p.chefProjetId ?? "",
+        programmeId: p.programmeId ?? "",
       });
     }
   }, [projetData]);
 
   const { mutate: creer, isPending: creating } = useMutation({
-    mutationFn: projetsApi.create,
-    onSuccess: (res) => {
+    mutationFn: ({ data }) => projetsApi.create(data),
+    onSuccess: async (res, variables) => {
+      try {
+        await synchroniserProgramme(res.id, null, variables.programmeId);
+      } catch (err) {
+        toast.error(err.message ?? "Le programme n'a pas pu être mis à jour");
+      }
       queryClient.invalidateQueries({ queryKey: ["projets"] });
       const msg =
         res.statut === "EN_VALIDATION"
@@ -190,8 +210,13 @@ export default function ProjetForm() {
   });
 
   const { mutate: modifier, isPending: updating } = useMutation({
-    mutationFn: (data) => projetsApi.update(id, data),
-    onSuccess: () => {
+    mutationFn: ({ data }) => projetsApi.update(id, data),
+    onSuccess: async (_res, variables) => {
+      try {
+        await synchroniserProgramme(id, variables.ancienProgrammeId, variables.programmeId);
+      } catch (err) {
+        toast.error(err.message ?? "Le programme n'a pas pu être mis à jour");
+      }
       queryClient.invalidateQueries({ queryKey: ["projet", id] });
       queryClient.invalidateQueries({ queryKey: ["projets"] });
       toast.success("Projet mis à jour");
@@ -296,10 +321,15 @@ export default function ProjetForm() {
         : resultats.map((r) => r.trim()).filter(Boolean),
     };
 
+    const programmeId = form.programmeId || null;
     if (isEditMode) {
-      modifier(payload);
+      modifier({
+        data: payload,
+        programmeId,
+        ancienProgrammeId: projetData?.programmeId ?? null,
+      });
     } else {
-      creer({ ...payload, statut: submitMode });
+      creer({ data: { ...payload, statut: submitMode }, programmeId });
     }
   };
 
@@ -402,6 +432,18 @@ export default function ProjetForm() {
                 placeholder="Ex : Kolda, Sédhiou, Ziguinchor"
               />
               <FieldError msg={errors.zoneGeographique} />
+            </div>
+
+            <div>
+              <FormLabel>Programme</FormLabel>
+              <select value={form.programmeId} onChange={set("programmeId")} className={CHAMP}>
+                <option value="">Aucun programme</option>
+                {programmes.map((pr) => (
+                  <option key={pr.id} value={pr.id}>
+                    {pr.titre}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
