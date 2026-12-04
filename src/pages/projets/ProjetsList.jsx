@@ -1,6 +1,4 @@
 import { projetsApi } from "@/api/projets.api";
-import BarreProgres from "@/components/shared/BarreProgres";
-import { avancementAttendu, avancementReel, consommation, useIndicateursDesProjets } from "@/lib/avancement";
 import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -63,11 +61,6 @@ function isProjetJ30(projet) {
   const today = new Date();
   const diffDays = Math.ceil((fin - today) / (1000 * 60 * 60 * 24));
   return diffDays >= 0 && diffDays <= 30;
-}
-
-function formatBudget(montant, devise) {
-  if (montant == null) return "—";
-  return new Intl.NumberFormat("fr-SN").format(montant) + " " + (devise ?? "");
 }
 
 function AdminKpiView({ projets, isLoading }) {
@@ -188,8 +181,6 @@ function ListeProjets() {
     queryFn: projetsApi.getAll,
   });
   const projets = data ?? [];
-  const indicateursProjets = useIndicateursDesProjets(projets);
-  const indicateursParId = new Map(projets.map((p, i) => [p.id, indicateursProjets[i]?.data ?? []]));
 
   if (isAdmin) {
     return <AdminKpiView projets={projets} isLoading={isLoading} />;
@@ -312,25 +303,7 @@ function ListeProjets() {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Code
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Titre
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Zone
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Période
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Avancement
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Budget
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  Consommé
+                  Projet
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Statut
@@ -346,62 +319,11 @@ function ListeProjets() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm text-gray-700">
-                        {projet.code}
-                      </span>
+                      <p className="text-sm font-medium text-gray-900">{projet.titre}</p>
                       {isProjetJ30(projet) && (
-                        <AlertTriangle
-                          size={13}
-                          className="text-orange-500"
-                          title="Échéance dans moins de 30 jours"
-                        />
+                        <AlertTriangle size={13} className="text-orange-500" title="Échéance dans moins de 30 jours" />
                       )}
                     </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-sm font-medium text-gray-900">
-                      {projet.titre}
-                    </p>
-                    {projet.objectifGeneral && (
-                      <p className="max-w-xs truncate text-xs text-gray-400">
-                        {projet.objectifGeneral}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
-                    {projet.zoneGeographique ?? "—"}
-                  </td>
-                  <td className="px-6 py-4 text-xs text-gray-500">
-                    {projet.dateDebut} → {projet.dateFin}
-                  </td>
-                  <td className="w-56 px-6 py-4">
-                    {(() => {
-                      const reel = avancementReel(indicateursParId.get(projet.id) ?? []);
-                      const attendu = avancementAttendu(projet);
-                      return (
-                        <>
-                          <p className="text-xs tabular-nums text-gray-600">
-                            {reel == null ? "Aucun indicateur" : `${Math.round(reel)} %`}
-                            {attendu != null && ` / ${Math.round(attendu)} %`}
-                          </p>
-                          <div className="mt-1.5"><BarreProgres valeur={reel} attendu={attendu} largeur="min-w-0" /></div>
-                        </>
-                      );
-                    })()}
-                  </td>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-700">
-                    {formatBudget(projet.budgetTotal, projet.devise)}
-                  </td>
-                  <td className="w-44 px-6 py-4">
-                    {(() => {
-                      const conso = consommation(projet.montantDepense, projet.budgetTotal);
-                      return (
-                        <>
-                          <p className="text-xs tabular-nums text-gray-600">{conso == null ? "Non renseigné" : `${Math.round(conso)} %`}</p>
-                          <div className="mt-1.5"><BarreProgres valeur={conso} couleur="#c9932a" largeur="min-w-0" /></div>
-                        </>
-                      );
-                    })()}
                   </td>
                   <td className="px-6 py-4">
                     <StatusBadge statut={projet.statut} />
