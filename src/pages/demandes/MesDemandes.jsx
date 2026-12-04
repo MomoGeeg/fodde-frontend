@@ -5,7 +5,7 @@ import { dateCourte, montant } from "@/lib/format";
 import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 // Chips de la maquette. « Rapport attendu » n'a pas encore de source dans le système : compteur à 0.
 const CHIPS = [
@@ -46,7 +46,10 @@ const jourMois = (iso) => (iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "·"
 export default function MesDemandes() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const [onglet, setOnglet] = useState("MISSIONS");
+  // Chaque onglet a son adresse (?onglet=acquisitions), comme sur la page Programmes et projets.
+  const [params, setParams] = useSearchParams();
+  const onglet = params.get("onglet") === "acquisitions" ? "ACQUISITIONS" : "MISSIONS";
+  const setOnglet = (o) => setParams(o === "ACQUISITIONS" ? { onglet: "acquisitions" } : {});
   const [chip, setChip] = useState("TOUS");
   const [recherche, setRecherche] = useState("");
   const [projet, setProjet] = useState("");
@@ -86,12 +89,21 @@ export default function MesDemandes() {
           <p className="text-sm text-gray-500">Espace RP › Mes demandes</p>
           <h1 className="text-2xl font-bold text-gray-900">Mes demandes</h1>
         </div>
-        <Link
-          to="/missions/nouvelle"
+        {onglet === "MISSIONS" ? (
+          <Link
+            to="/missions/nouvelle"
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
         >
           + Nouvel ordre de mission
         </Link>
+        ) : (
+          <Link
+            to="/acquisitions/nouvelle"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Demander un achat
+          </Link>
+        )}
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
