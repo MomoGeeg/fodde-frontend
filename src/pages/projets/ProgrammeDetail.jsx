@@ -259,7 +259,7 @@ export default function ProgrammeDetail() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => navigate("/projets")} className={`${BOUTON} border border-[#d6dce5] bg-white text-[#1a1a1a] hover:bg-gray-50`}>
+          <button onClick={() => navigate("/projets?onglet=programmes")} className={`${BOUTON} border border-[#d6dce5] bg-white text-[#1a1a1a] hover:bg-gray-50`}>
             Retour
           </button>
           {estRP && (programme.statut === "EN_COURS" || programme.statut === "BROUILLON") && (
