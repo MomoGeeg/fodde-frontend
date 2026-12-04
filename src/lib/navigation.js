@@ -209,7 +209,7 @@ const NAVIGATION_RP = [
     titre: "Demandes",
     items: [
       { label: "À valider", path: "/a-valider", icon: FileCheck },
-      { label: "Mes demandes", path: "/missions", icon: ClipboardList },
+      { label: "Mes demandes", path: "/mes-demandes", icon: ClipboardList },
     ],
   },
   {

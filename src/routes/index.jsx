@@ -11,6 +11,7 @@ import { CongeFichePage, CongeFormPage, CongesPage } from "@/pages/conges/Conges
 import { MissionFichePage, MissionFormPage, MissionsPage, OrdreMissionPage } from "@/pages/missions/MissionsPages";
 import ActivitesList from "@/pages/activites/ActivitesList";
 import AValiderRP from "@/pages/validations/AValiderRP";
+import MesDemandes from "@/pages/demandes/MesDemandes";
 import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
 import AdminEmployesSansCompte from "@/pages/admin/AdminEmployesSansCompte";
@@ -125,6 +126,7 @@ export default function AppRoutes() {
           </Route>
 
           {/* ── Demandes ouvertes à tous : missions, achats, congés (chacun voit les siens) ── */}
+          <Route path="mes-demandes" element={<MesDemandes />} />
           <Route path="missions" element={<MissionsPage />} />
           <Route path="missions/nouvelle" element={<MissionFormPage />} />
           <Route path="missions/:id" element={<MissionFichePage />} />
