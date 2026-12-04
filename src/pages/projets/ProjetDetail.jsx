@@ -157,7 +157,18 @@ export default function ProjetDetail() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
+          <button onClick={() => navigate("/projets?onglet=projets")} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <ArrowLeft size={15} /> Retour
+          </button>
+        <div className="flex flex-wrap gap-2">
+          {canManage && !readOnly && (
+            <button onClick={() => navigate("edit")} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              <Edit size={15} /> Modifier
+            </button>
+          )}
+        </div>
+      </div>
         <div className="min-w-0">
           <p className="text-sm text-gray-500">
             Projets › {projet.code}
@@ -171,10 +182,7 @@ export default function ProjetDetail() {
             {restants !== null && ` · ${restants} mois restants`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => navigate("/projets?onglet=projets")} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-            <ArrowLeft size={15} /> Retour
-          </button>
+      <div className="flex flex-wrap gap-2">
           {projet.statut === "BROUILLON" && (isRP || isRAF) && !readOnly && (
             <button disabled={soumissionEnCours} onClick={() => soumettre()} className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50">
               <Send size={15} /> Soumettre
@@ -200,15 +208,7 @@ export default function ProjetDetail() {
               <Play size={15} /> Réactiver le projet
             </button>
           )}
-          {canManage && !readOnly && (
-            <button onClick={() => navigate("edit")} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-              <Edit size={15} /> Modifier
-            </button>
-          )}
-        </div>
       </div>
-
-
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-gray-500">Avancement</p>
