@@ -1,206 +1,224 @@
-import { activitesApi } from "@/api/activites.api";
 import { projetsApi } from "@/api/projets.api";
-import useAuthStore from "@/stores/auth.store";
+import { sousActivitesApi } from "@/api/sousActivites";
+import { messageErreur } from "@/lib/erreurs";
+import {
+  ONGLETS_SA,
+  STATUTS_SA,
+  ilYA,
+  jourMois,
+  libelleMois,
+  montantSA,
+  moisCourant,
+  moisDisponibles,
+  joursDepuis,
+} from "@/lib/sousActivite";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckSquare, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-const STATUT_COLORS = {
-  PLANIFIEE: "bg-gray-100 text-gray-600",
-  EN_COURS: "bg-blue-100 text-blue-700",
-  REALISEE: "bg-green-100 text-green-700",
-  ANNULEE: "bg-red-100 text-red-600",
-  EN_RETARD: "bg-orange-100 text-orange-700",
-};
-
-const STATUT_LABELS = {
-  PLANIFIEE: "Planifiée",
-  EN_COURS: "En cours",
-  REALISEE: "Réalisée",
-  ANNULEE: "Annulée",
-  EN_RETARD: "En retard",
-};
-
-function StatusBadge({ statut }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUT_COLORS[statut] ?? "bg-gray-100 text-gray-600"}`}
-    >
-      {STATUT_LABELS[statut] ?? statut}
-    </span>
-  );
-}
-
-function ProgressBar({ value }) {
-  const pct = Math.min(100, Math.max(0, value ?? 0));
-  return (
-    <div className="flex items-center gap-2">
-      <div className="h-1.5 w-24 rounded-full bg-gray-200">
-        <div
-          className="h-1.5 rounded-full bg-green-500 transition-all"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <span className="text-xs text-gray-500">{pct}%</span>
-    </div>
-  );
-}
-
 export default function ActivitesList() {
-  const { user } = useAuthStore();
-  const isAdmin = user?.roles?.includes("ROLE_ADMIN");
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [selectedProjetId, setSelectedProjetId] = useState("");
+  const [onglet, setOnglet] = useState("A_VALIDER");
+  const [recherche, setRecherche] = useState("");
+  const [projetId, setProjetId] = useState("");
+  const [mois, setMois] = useState(moisCourant());
 
-  const { data: projetsData } = useQuery({
+  const { data: projets = [] } = useQuery({
     queryKey: ["projets"],
     queryFn: projetsApi.getAll,
   });
-  const projets = projetsData ?? [];
 
-  const {
-    data: activitesData,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ["activites", selectedProjetId],
-    queryFn: () => activitesApi.getByProjet(selectedProjetId),
-    enabled: !!selectedProjetId,
+  const params = {
+    onglet,
+    q: recherche.trim() || undefined,
+    projetId: projetId || undefined,
+    mois: mois || undefined,
+  };
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["sous-activites", params],
+    queryFn: () => sousActivitesApi.liste(params),
   });
-  const activites = activitesData ?? [];
+  const compteurs = data?.compteurs ?? {};
+  const lignes = data?.lignes ?? [];
 
-  const { mutate: demarrer, isPending } = useMutation({
-    mutationFn: (id) => activitesApi.demarrer(id),
+  const { mutate: valider, isPending } = useMutation({
+    mutationFn: (id) => sousActivitesApi.validerRp(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["activites", selectedProjetId],
-      });
-      toast.success("Activité démarrée");
+      toast.success("Sous-activité transmise à la RAF");
+      queryClient.invalidateQueries({ queryKey: ["sous-activites"] });
     },
-    onError: (err) => toast.error(err.message ?? "Erreur"),
+    onError: (err) => toast.error(messageErreur(err)),
   });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Activités</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Sélectionnez un projet pour voir ses activités
-        </p>
+        <p className="text-sm text-gray-500">Espace RP › Activités</p>
+        <h1 className="text-2xl font-bold text-gray-900">Sous-activités</h1>
       </div>
 
-      {/* Sélecteur de projet */}
-      <div className="relative w-full max-w-sm">
-        <select
-          value={selectedProjetId}
-          onChange={(e) => setSelectedProjetId(e.target.value)}
-          className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-10 text-sm text-gray-700 shadow-sm focus:border-green-500 focus:outline-none"
-        >
-          <option value="">— Choisir un projet —</option>
-          {projets.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.code} — {p.titre}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          size={16}
-          className="pointer-events-none absolute right-3 top-3 text-gray-400"
-        />
-      </div>
+      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+        {/* Onglets */}
+        <div className="flex gap-6 overflow-x-auto border-b border-gray-200 px-6">
+          {ONGLETS_SA.map((o) => {
+            const actif = onglet === o.cle;
+            return (
+              <button
+                key={o.cle}
+                type="button"
+                onClick={() => setOnglet(o.cle)}
+                className={`-mb-px flex items-center gap-2 border-b-2 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
+                  actif ? "border-primary text-primary" : "border-transparent text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                {o.label}
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                  {compteurs[o.compteur] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Table des activités */}
-      {selectedProjetId && (
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-          {isLoading ? (
-            <div className="divide-y divide-gray-100">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="flex items-center gap-4 px-6 py-4">
-                  <div className="h-4 w-48 animate-pulse rounded bg-gray-200" />
-                  <div className="ml-auto h-4 w-24 animate-pulse rounded bg-gray-200" />
-                </div>
+        {/* Filtres */}
+        <div className="grid gap-4 px-6 py-4 md:grid-cols-3">
+          <label className="block text-sm text-gray-600">
+            Recherche
+            <input
+              type="search"
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              placeholder="Réf., sous-activité, agent…"
+              className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-primary focus:outline-none"
+            />
+          </label>
+          <label className="block text-sm text-gray-600">
+            Projet
+            <select
+              value={projetId}
+              onChange={(e) => setProjetId(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary focus:outline-none"
+            >
+              <option value="">Tous les projets</option>
+              {projets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.titre}
+                </option>
               ))}
-            </div>
+            </select>
+          </label>
+          <label className="block text-sm text-gray-600">
+            Mois
+            <select
+              value={mois}
+              onChange={(e) => setMois(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary focus:outline-none"
+            >
+              <option value="">Tous les mois</option>
+              {moisDisponibles().map((m) => (
+                <option key={m} value={m}>
+                  {libelleMois(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {/* Tableau */}
+        <div className="overflow-x-auto">
+          {isLoading ? (
+            <p className="px-6 py-10 text-center text-sm text-gray-500">Chargement…</p>
           ) : isError ? (
-            <div className="px-6 py-12 text-center text-sm text-red-500">
-              Erreur lors du chargement.
-            </div>
-          ) : activites.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <CheckSquare className="mx-auto mb-3 text-gray-300" size={40} />
-              <p className="text-sm text-gray-400">
-                Aucune activité pour ce projet.
-              </p>
-            </div>
+            <p className="px-6 py-10 text-center text-sm text-red-600">Erreur lors du chargement.</p>
+          ) : lignes.length === 0 ? (
+            <p className="px-6 py-10 text-center text-sm text-gray-500">Aucune sous-activité</p>
           ) : (
-            <table className="min-w-full divide-y divide-gray-100">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Titre
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Période prévue
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Avancement
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                    Statut
-                  </th>
-                  {isAdmin && (
-                    <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Actions
-                    </th>
-                  )}
+            <table className="min-w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-left text-gray-500">
+                  <th className="px-4 py-3 font-medium">Réf.</th>
+                  <th className="px-4 py-3 font-medium">Sous-activité</th>
+                  <th className="px-4 py-3 font-medium">Programmée par</th>
+                  <th className="px-4 py-3 font-medium">Projet · imputation</th>
+                  <th className="px-4 py-3 font-medium">Localité · dates</th>
+                  <th className="px-4 py-3 text-right font-medium">Montant</th>
+                  <th className="px-4 py-3 font-medium">Soumise</th>
+                  <th className="px-4 py-3 font-medium">Statut</th>
+                  <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {activites.map((act) => (
-                  <tr
-                    key={act.id}
-                    className="hover:bg-gray-50 transition-colors"
-                  >
-                    <td className="px-6 py-4">
-                      <p className="text-sm font-medium text-gray-900">
-                        {act.titre}
-                      </p>
-                      {act.description && (
-                        <p className="text-xs text-gray-400 truncate max-w-xs">
-                          {act.description}
+                {lignes.map((l) => {
+                  const statut = STATUTS_SA[l.statutValidation] ?? { label: l.statutValidation, classe: "bg-gray-100 text-gray-600" };
+                  const enRetard = l.statutValidation === "SOUMISE" && joursDepuis(l.soumiseLe) > 3;
+                  return (
+                    <tr key={l.id} className="align-top">
+                      <td className="px-4 py-4 text-gray-500">{l.code ?? "·"}</td>
+                      <td className="px-4 py-4">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/activites/${l.id}`)}
+                          className="text-left font-semibold text-primary hover:underline"
+                        >
+                          {l.titre}
+                        </button>
+                        <p className="mt-1 text-xs text-gray-500">Activité : {l.activiteTitre ?? "·"}</p>
+                      </td>
+                      <td className="px-4 py-4">
+                        <p className="text-gray-900">{l.responsableNom ?? "·"}</p>
+                        <p className="text-xs text-gray-500">{l.responsableRole ?? "·"}</p>
+                      </td>
+                      <td className="px-4 py-4">
+                        <p className="text-gray-900">{l.projetTitre ?? "·"}</p>
+                        <p className="text-xs text-gray-500">{l.bailleur ?? "·"}</p>
+                      </td>
+                      <td className="px-4 py-4">
+                        <p className="text-gray-900">{l.lieu ?? "·"}</p>
+                        <p className="text-xs text-gray-500">
+                          {jourMois(l.datePrevuDebut)} → {jourMois(l.datePrevuFin)}
                         </p>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-xs text-gray-500">
-                      {act.datePrevuDebut} → {act.datePrevuFin}
-                    </td>
-                    <td className="px-6 py-4">
-                      <ProgressBar value={act.tauxAvancement} />
-                    </td>
-                    <td className="px-6 py-4">
-                      <StatusBadge statut={act.statut} />
-                    </td>
-                    {isAdmin && (
-                      <td className="px-6 py-4 text-right">
-                        {act.statut === "PLANIFIEE" && (
-                          <button
-                            disabled={isPending}
-                            onClick={() => demarrer(act.id)}
-                            className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition-colors"
-                          >
-                            Démarrer
-                          </button>
+                      </td>
+                      <td className="px-4 py-4 text-right font-semibold text-gray-900">{montantSA(l.montant)}</td>
+                      <td className={`px-4 py-4 ${enRetard ? "font-semibold text-red-600" : "text-gray-500"}`}>
+                        {ilYA(l.soumiseLe)}
+                      </td>
+                      <td className="px-4 py-4">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statut.classe}`}>
+                          {statut.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4">
+                        {l.statutValidation === "SOUMISE" && (
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => valider(l.id)}
+                              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                            >
+                              Valider
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/activites/${l.id}`)}
+                              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                            >
+                              Renvoyer
+                            </button>
+                          </div>
                         )}
                       </td>
-                    )}
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
