@@ -118,12 +118,6 @@ export default function SousActiviteFiche() {
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-gray-600">
           <span className="font-semibold text-gray-900">{f.code ?? "·"}</span>
           <Pastille statut={f.statutValidation} />
-          {f.soumiseLe && (
-            <span>
-              Soumise le {dateHeure(f.soumiseLe)} par {f.responsableNom ?? "·"}
-              {f.responsableRole ? ` · ${f.responsableRole}` : ""}
-            </span>
-          )}
         </div>
       </div>
 
