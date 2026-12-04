@@ -723,23 +723,23 @@ export function MissionFormPage() {
             <tbody className="divide-y divide-gray-100">
               <tr>
                 <td className="px-3 py-2 text-gray-900">Per diem</td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.personnes} onChange={majCout("perDiem", "personnes")} aria-label="Per diem, personnes" className={` text-right`} /></td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.jours} onChange={majCout("perDiem", "jours")} aria-label="Per diem, jours" className={` text-right`} /></td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.taux} onChange={majCout("perDiem", "taux")} aria-label="Per diem, taux" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.personnes} onChange={majCout("perDiem", "personnes")} aria-label="Per diem, personnes" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.jours} onChange={majCout("perDiem", "jours")} aria-label="Per diem, jours" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.taux} onChange={majCout("perDiem", "taux")} aria-label="Per diem, taux" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[0].montant)}</td>
               </tr>
               <tr>
                 <td className="px-3 py-2 text-gray-900">Hébergement</td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.personnes} onChange={majCout("hebergement", "personnes")} aria-label="Hébergement, personnes" className={` text-right`} /></td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.jours} onChange={majCout("hebergement", "jours")} aria-label="Hébergement, nuits" className={` text-right`} /></td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.taux} onChange={majCout("hebergement", "taux")} aria-label="Hébergement, taux" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.personnes} onChange={majCout("hebergement", "personnes")} aria-label="Hébergement, personnes" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.jours} onChange={majCout("hebergement", "jours")} aria-label="Hébergement, nuits" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.taux} onChange={majCout("hebergement", "taux")} aria-label="Hébergement, taux" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[1].montant)}</td>
               </tr>
               <tr>
                 <td className="px-3 py-2 text-gray-900">Carburant (forfait)</td>
                 <td className="px-3 py-2 text-right text-gray-400">·</td>
                 <td className="px-3 py-2 text-right text-gray-400">·</td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.carburant.taux} onChange={majCout("carburant", "taux")} aria-label="Carburant, montant forfaitaire" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.carburant.taux} onChange={majCout("carburant", "taux")} aria-label="Carburant, montant forfaitaire" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[2].montant)}</td>
               </tr>
               <tr>
