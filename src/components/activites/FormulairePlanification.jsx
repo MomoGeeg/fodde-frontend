@@ -1,6 +1,7 @@
 import { TYPES_ACTIVITE, activitesTerrainApi } from "@/api/animateurs";
+import { getActivitesByProjet } from "@/api/projetService";
 import { messageErreur } from "@/lib/erreurs";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ const etiquette = "mb-1 block text-xs font-semibold uppercase tracking-wide text
 
 const VIDE = {
   rattachement: "",
+  activiteParente: "",
   type: "ACTIVITE",
   titre: "",
   description: "",
@@ -53,6 +55,13 @@ export default function FormulairePlanification({ perimetres = [], projets = [],
   const [form, setForm] = useState({ ...VIDE, rattachement: choix.length === 1 ? choix[0].valeur : "" });
   const maj = (cle) => (e) => setForm((f) => ({ ...f, [cle]: e.target.value }));
   const rattache = choix.find((c) => c.valeur === form.rattachement);
+  // Activités parentes du projet : une sous-activité se rattache à l'une d'elles (facultatif).
+  const { data: activitesProjet = [] } = useQuery({
+    queryKey: ["activites", "projet", rattache?.projetId],
+    queryFn: () => getActivitesByProjet(rattache.projetId),
+    enabled: !!rattache?.projetId,
+  });
+  const activitesParentes = activitesProjet.filter((a) => !a.parentId && a.statut !== "ANNULEE");
 
   const { mutate, isPending } = useMutation({
     mutationFn: () =>
@@ -69,6 +78,7 @@ export default function FormulairePlanification({ perimetres = [], projets = [],
         datePrevuFin: form.datePrevuFin || form.datePrevuDebut,
         objectifs: form.objectifs.trim() || null,
         indicateurs: form.indicateurs.trim() || null,
+        parentId: form.activiteParente || null,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["terrain", "activites"] });
@@ -99,7 +109,11 @@ export default function FormulairePlanification({ perimetres = [], projets = [],
     <form onSubmit={soumettre} className="space-y-4 border-b border-gray-100 bg-gray-50/50 p-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Champ libelle={perimetres.length ? "Périmètre" : "Projet"} requis>
-          <select value={form.rattachement} onChange={maj("rattachement")} className={champ}>
+          <select
+            value={form.rattachement}
+            onChange={(e) => setForm((f) => ({ ...f, rattachement: e.target.value, activiteParente: "" }))}
+            className={champ}
+          >
             <option value="">Choisir</option>
             {choix.map((c) => (
               <option key={c.valeur} value={c.valeur}>
@@ -108,6 +122,18 @@ export default function FormulairePlanification({ perimetres = [], projets = [],
             ))}
           </select>
         </Champ>
+        {activitesParentes.length > 0 && (
+          <Champ libelle="Activité du projet">
+            <select value={form.activiteParente} onChange={maj("activiteParente")} className={champ}>
+              <option value="">Aucune, activité directe</option>
+              {activitesParentes.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.titre}
+                </option>
+              ))}
+            </select>
+          </Champ>
+        )}
         <Champ libelle="Type">
           <select value={form.type} onChange={maj("type")} className={champ}>
             {Object.entries(TYPES_ACTIVITE).map(([code, libelle]) => (
