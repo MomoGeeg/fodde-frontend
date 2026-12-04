@@ -13,7 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import ProgrammesList from "@/pages/projets/ProgrammesList";
 import ModuleEnPreparation from "@/pages/shared/ModuleEnPreparation";
 
@@ -112,7 +112,7 @@ function AdminKpiView({ projets, isLoading }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
-          Projets & Programmes
+          Projets
         </h1>
         <p className="mt-1 text-sm text-gray-500">
           Vue d'ensemble — {total} projet{total !== 1 ? "s" : ""} au total
@@ -213,7 +213,7 @@ function ListeProjets() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Projets & Programmes
+            Projets
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             {projets.length} projet{projets.length !== 1 ? "s" : ""} au total
@@ -427,7 +427,11 @@ export default function ProjetsList() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
   const peutCreerProgramme = roles.includes("ROLE_RESPONSABLE_PROGRAMMES");
-  const [onglet, setOnglet] = useState("programmes");
+  const [params] = useSearchParams();
+  const ongletDemande = params.get("onglet");
+  const [onglet, setOnglet] = useState(
+    ONGLETS.some((o) => o.cle === ongletDemande) ? ongletDemande : "programmes",
+  );
 
   return (
     <div className="space-y-5">
