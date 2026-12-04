@@ -37,6 +37,7 @@ function moisRestants(fin) {
   if (!fin) return null;
   const now = new Date();
   const f = new Date(fin);
+  if (f < now) return null;
   return Math.max(0, (f.getFullYear() - now.getFullYear()) * 12 + f.getMonth() - now.getMonth());
 }
 
@@ -178,8 +179,12 @@ export default function ProjetDetail() {
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statut.ton}`}>{statut.label}</span>
           </div>
           <p className="mt-1 text-sm text-gray-600">
-            {projet.code} · {projet.bailleur} · {dateFr(projet.dateDebut)} → {dateFr(projet.dateFin)}
-            {restants !== null && ` · ${restants} mois restants`}
+            {[
+              projet.code,
+              projet.bailleur,
+              `${dateFr(projet.dateDebut)} → ${dateFr(projet.dateFin)}`,
+              restants === null ? null : restants > 0 ? `${restants} mois restants` : "moins d'un mois restant",
+            ].filter(Boolean).join(" · ")}
           </p>
         </div>
       <div className="flex flex-wrap gap-2">
@@ -212,27 +217,26 @@ export default function ProjetDetail() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-gray-500">Avancement</p>
-          <p className="mt-1 text-3xl font-semibold text-[#1a1a1a]">{dernier ? `${dernier.reel} %` : "Aucune donnée"}</p>
-          <p className="mt-1 text-xs text-gray-500">{dernier ? `Attendu : ${dernier.attendu} % · ${ecart.libelle}` : "Aucune donnée"}</p>
-          <div className={`mt-4 h-1.5 rounded-full ${ecart?.couleur ?? "bg-gray-200"}`} />
+          <p className={dernier ? "mt-1 text-3xl font-semibold text-[#1a1a1a]" : "mt-1 text-lg font-medium text-gray-500"}>{dernier ? `${dernier.reel} %` : "Non renseigné"}</p>
+          <p className="mt-1 text-xs text-gray-500">{dernier ? `Attendu : ${dernier.attendu} % · ${ecart.libelle}` : "Aucun suivi enregistré"}</p>
+          <div className="mt-4"><Barre valeur={dernier ? dernier.reel : 0} max={100} couleur={ecart?.couleur ?? "bg-gray-200"} /></div>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-gray-500">Budget consommé</p>
           <p className="mt-1 text-3xl font-semibold text-[#1a1a1a]">{pct(depense, projet.budgetTotal)} %</p>
-          <p className="mt-1 text-xs text-gray-500">{`${millions(depense)} sur ${millions(projet.budgetTotal)} ${projet.devise ?? "FCFA"}`}</p>
-          <div className="mt-4 h-1.5 rounded-full bg-primary" />
+          <p className="mt-1 text-xs text-gray-500">{`${millions(depense)} sur ${millions(projet.budgetTotal)} F CFA`}</p>
+          <div className="mt-4"><Barre valeur={depense} max={projet.budgetTotal} /></div>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-gray-500">Sous-activités</p>
           <p className="mt-1 text-3xl font-semibold text-[#1a1a1a]">{`${p?.sousActivites?.realisees ?? 0} / ${p?.sousActivites?.total ?? 0}`}</p>
           <p className="mt-1 text-xs text-gray-500">{`${aValider} à valider`}</p>
-          <div className="mt-4 h-1.5 rounded-full bg-amber-500" />
+          <div className="mt-4"><Barre valeur={p?.sousActivites?.realisees ?? 0} max={p?.sousActivites?.total ?? 0} /></div>
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-sm text-gray-500">Bénéficiaires</p>
           <p className="mt-1 text-3xl font-semibold text-[#1a1a1a]">{nombre(participants)}</p>
           <p className="mt-1 text-xs text-gray-500">{`${nombre(femmes)} femmes · ${nombre(participants - femmes)} hommes`}</p>
-          <div className="mt-4 h-1.5 rounded-full bg-teal-700" />
         </div>
       </div>
 
@@ -392,7 +396,7 @@ export default function ProjetDetail() {
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-gray-500">Description</dt><dd className="mt-1 text-[#1a1a1a]">{projet.description || "Aucune description."}</dd></div>
               <div><dt className="text-gray-500">Zone géographique</dt><dd className="mt-1 text-[#1a1a1a]">{projet.zoneGeographique || "Non renseignée"}</dd></div>
-              <div><dt className="text-gray-500">Budget total</dt><dd className="mt-1 tabular-nums text-[#1a1a1a]">{`${nombre(projet.budgetTotal)} ${projet.devise ?? "FCFA"}`}</dd></div>
+              <div><dt className="text-gray-500">Budget total</dt><dd className="mt-1 tabular-nums text-[#1a1a1a]">{`${nombre(projet.budgetTotal)} F CFA`}</dd></div>
             </dl>
           )}
         </div>
