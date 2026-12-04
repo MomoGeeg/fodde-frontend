@@ -22,7 +22,7 @@ const annees = (p) => {
   if (!p.dateDebut || !p.dateFin) return "Non renseignée";
   const d = p.dateDebut.slice(0, 4);
   const f = p.dateFin.slice(0, 4);
-  return d === f ? d : `${d}–${f}`;
+  return d === f ? d : `${d} à ${f}`;
 };
 
 function Carte({ programme, nomCoordinateur, nomsBailleurs }) {

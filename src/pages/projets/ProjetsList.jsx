@@ -57,6 +57,13 @@ function StatusBadge({ statut }) {
   );
 }
 
+/** Date ISO (AAAA-MM-JJ) affichée en JJ/MM/AAAA. */
+function dateFr(iso) {
+  if (!iso) return "";
+  const [a, m, j] = String(iso).slice(0, 10).split("-");
+  return `${j}/${m}/${a}`;
+}
+
 function isProjetJ30(projet) {
   if (projet.statut !== "ACTIF") return false;
   const fin = new Date(projet.dateFin);
@@ -66,7 +73,7 @@ function isProjetJ30(projet) {
 }
 
 function formatBudget(montant, devise) {
-  if (montant == null) return "—";
+  if (montant == null) return "";
   return new Intl.NumberFormat("fr-SN").format(montant) + " " + (devise ?? "");
 }
 
@@ -115,7 +122,7 @@ function AdminKpiView({ projets, isLoading }) {
           Projets
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          Vue d'ensemble — {total} projet{total !== 1 ? "s" : ""} au total
+          Vue d'ensemble : {total} projet{total !== 1 ? "s" : ""} au total
         </p>
       </div>
 
@@ -346,7 +353,7 @@ function ListeProjets() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm text-gray-700">
+                      <span className="whitespace-nowrap font-mono text-sm text-gray-700">
                         {projet.code}
                       </span>
                       {isProjetJ30(projet) && (
@@ -368,11 +375,11 @@ function ListeProjets() {
                       </p>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
-                    {projet.zoneGeographique ?? "—"}
+                  <td className="min-w-[10rem] px-6 py-4 text-sm text-gray-600">
+                    {projet.zoneGeographique ?? ""}
                   </td>
-                  <td className="px-6 py-4 text-xs text-gray-500">
-                    {projet.dateDebut} → {projet.dateFin}
+                  <td className="whitespace-nowrap px-6 py-4 text-xs text-gray-500">
+                    {dateFr(projet.dateDebut)} → {dateFr(projet.dateFin)}
                   </td>
                   <td className="w-56 px-6 py-4">
                     {(() => {
@@ -381,8 +388,7 @@ function ListeProjets() {
                       return (
                         <>
                           <p className="text-xs tabular-nums text-gray-600">
-                            {reel == null ? "Aucun indicateur" : `${Math.round(reel)} %`}
-                            {attendu != null && ` / ${Math.round(attendu)} %`}
+                            {reel == null ? "Aucun indicateur" : `${Math.round(reel)} % sur ${attendu != null ? Math.round(attendu) : 0} % attendus`}
                           </p>
                           <div className="mt-1.5"><BarreProgres valeur={reel} attendu={attendu} largeur="min-w-0" /></div>
                         </>
