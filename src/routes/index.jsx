@@ -10,6 +10,7 @@ import { EquipePage, RapportsTerrainPage, SuiviMensuelPage } from "@/pages/terra
 import { CongeFichePage, CongeFormPage, CongesPage } from "@/pages/conges/CongesPages";
 import { MissionFichePage, MissionFormPage, MissionsPage, OrdreMissionPage } from "@/pages/missions/MissionsPages";
 import ActivitesList from "@/pages/activites/ActivitesList";
+import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
 import AdminEmployesSansCompte from "@/pages/admin/AdminEmployesSansCompte";
 import AdminUserForm from "@/pages/admin/AdminUserForm";
@@ -94,6 +95,7 @@ export default function AppRoutes() {
             <Route path="projets/:id" element={<ProjetDetail />} />
             <Route path="projets/:id/edit" element={<ProjetForm />} />
             <Route path="activites" element={<ActivitesList />} />
+            <Route path="activites/:id" element={<SousActiviteFiche />} />
           </Route>
 
           {/* ── Finances ────────────────────────────────────── */}

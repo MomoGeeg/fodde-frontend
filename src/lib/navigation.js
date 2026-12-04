@@ -79,7 +79,7 @@ export const ACCES = {
 export const MENU = {
   direction: [R.SE],
   projets: [R.SE, R.RAF, R.RP, R.CP, R.RSE],
-  activites: [R.RP, R.CP],
+  activites: [R.RP, R.RAF, R.SE],
   depenses: [R.COMPTABLE, R.RAF, R.SE],
   budgetsProjets: [R.COMPTABLE, R.RAF, R.SE, R.RP],
   budgetAnnuel: [R.RAF],
