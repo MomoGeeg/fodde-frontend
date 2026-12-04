@@ -598,6 +598,20 @@ export function MissionFormPage() {
   const [envoi, setEnvoi] = useState(false);
   const { data: libres, isFetching } = useDisponibilites(f.dateDebut, f.dateFin);
   const agents = libres?.agents ?? [];
+  // Coût prévisionnel de la maquette : per diem et hébergement (personnes × jours × taux), carburant au forfait.
+  const [couts, setCouts] = useState({
+    perDiem: { personnes: "", jours: "", taux: "" },
+    hebergement: { personnes: "", jours: "", taux: "" },
+    carburant: { taux: "" },
+  });
+  const nombre = (v) => Number(v) || 0;
+  const lignesCout = [
+    { cle: "perDiem", categorie: "PER_DIEM", libelle: "Per diem", quantite: nombre(couts.perDiem.personnes) * nombre(couts.perDiem.jours), prix: nombre(couts.perDiem.taux) },
+    { cle: "hebergement", categorie: "HEBERGEMENT", libelle: "Hébergement", quantite: nombre(couts.hebergement.personnes) * nombre(couts.hebergement.jours), prix: nombre(couts.hebergement.taux) },
+    { cle: "carburant", categorie: "CARBURANT", libelle: "Carburant (forfait)", quantite: 1, prix: nombre(couts.carburant.taux) },
+  ].map((l) => ({ ...l, montant: l.quantite * l.prix }));
+  const totalCout = lignesCout.reduce((s, l) => s + l.montant, 0);
+  const majCout = (cle, champ) => (e) => setCouts((c) => ({ ...c, [cle]: { ...c[cle], [champ]: e.target.value } }));
 
   const maj = (cle) => (e) => {
     setF((p) => ({ ...p, [cle]: e.target.value }));
@@ -629,6 +643,9 @@ export function MissionFormPage() {
         chefMissionId: equipe.includes(chef) ? chef : equipe[0],
         besoinVehicule,
         besoinsMateriel: f.besoinsMateriel.trim() || null,
+        frais: lignesCout
+          .filter((l) => l.quantite > 0 && l.prix > 0)
+          .map((l) => ({ categorie: l.categorie, libelle: l.libelle, quantite: l.quantite, prixUnitaire: l.prix })),
       });
       await queryClient.invalidateQueries({ queryKey: ["missions"] });
       toast.success("Ordre de mission envoyé");
@@ -690,6 +707,49 @@ export function MissionFormPage() {
       <Ligne libelle="Matériel nécessaire (facultatif)" aide="Ex. vidéoprojecteur, tablettes de collecte, groupe électrogène.">
         <textarea value={f.besoinsMateriel} onChange={maj("besoinsMateriel")} rows={2} className={CHAMP} />
       </Ligne>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold text-gray-900">Coût prévisionnel</h2>
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-gray-500">
+                <th className="px-3 py-2 font-medium">Rubrique</th>
+                <th className="px-3 py-2 text-right font-medium">Personnes</th>
+                <th className="px-3 py-2 text-right font-medium">Jours</th>
+                <th className="px-3 py-2 text-right font-medium">Taux</th>
+                <th className="px-3 py-2 text-right font-medium">Montant</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              <tr>
+                <td className="px-3 py-2 text-gray-900">Per diem</td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.personnes} onChange={majCout("perDiem", "personnes")} aria-label="Per diem, personnes" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.jours} onChange={majCout("perDiem", "jours")} aria-label="Per diem, jours" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.taux} onChange={majCout("perDiem", "taux")} aria-label="Per diem, taux" className={` text-right`} /></td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[0].montant)}</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 text-gray-900">Hébergement</td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.personnes} onChange={majCout("hebergement", "personnes")} aria-label="Hébergement, personnes" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.jours} onChange={majCout("hebergement", "jours")} aria-label="Hébergement, nuits" className={` text-right`} /></td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.taux} onChange={majCout("hebergement", "taux")} aria-label="Hébergement, taux" className={` text-right`} /></td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[1].montant)}</td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2 text-gray-900">Carburant (forfait)</td>
+                <td className="px-3 py-2 text-right text-gray-400">·</td>
+                <td className="px-3 py-2 text-right text-gray-400">·</td>
+                <td className="px-3 py-2"><input type="number" min="0" value={couts.carburant.taux} onChange={majCout("carburant", "taux")} aria-label="Carburant, montant forfaitaire" className={` text-right`} /></td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[2].montant)}</td>
+              </tr>
+              <tr>
+                <td colSpan={4} className="px-3 py-2 text-right font-semibold text-gray-900">Total</td>
+                <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(totalCout)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </CadreFormulaire>
   );
 }
