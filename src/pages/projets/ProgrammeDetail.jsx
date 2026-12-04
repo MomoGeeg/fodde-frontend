@@ -336,7 +336,7 @@ export default function ProgrammeDetail() {
                       <td className="px-4 py-3 text-[#1a1a1a]">{x.pr.bailleur ?? "Non renseigné"}</td>
                       <td className="px-4 py-3">
                         <p className="text-xs tabular-nums text-[#5b6678]">
-                          {x.reel == null ? "Aucun indicateur" : `${Math.round(x.reel)} % / ${x.attendu == null ? "—" : `${Math.round(x.attendu)} %`}`}
+                          {x.reel == null ? "Aucun indicateur" : `${Math.round(x.reel)} % / ${x.attendu == null ? "Non renseigné" : `${Math.round(x.attendu)} %`}`}
                         </p>
                         <div className="mt-1.5"><BarreProgres valeur={x.reel} attendu={x.attendu} largeur="min-w-0" /></div>
                       </td>
