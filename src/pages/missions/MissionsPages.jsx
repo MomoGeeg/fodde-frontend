@@ -600,14 +600,16 @@ export function MissionFormPage() {
   const agents = libres?.agents ?? [];
   // Coût prévisionnel de la maquette : per diem et hébergement (personnes × jours × taux), carburant au forfait.
   const [couts, setCouts] = useState({
-    perDiem: { personnes: "", jours: "", taux: "" },
-    hebergement: { personnes: "", jours: "", taux: "" },
+    perDiem: { jours: "", taux: "" },
+    hebergement: { jours: "", taux: "" },
     carburant: { taux: "" },
   });
   const nombre = (v) => Number(v) || 0;
+  // Personnes : celles de l'équipe choisie plus haut, sans ressaisie.
+  const personnes = equipe.length;
   const lignesCout = [
-    { cle: "perDiem", categorie: "PER_DIEM", libelle: "Per diem", quantite: nombre(couts.perDiem.personnes) * nombre(couts.perDiem.jours), prix: nombre(couts.perDiem.taux) },
-    { cle: "hebergement", categorie: "HEBERGEMENT", libelle: "Hébergement", quantite: nombre(couts.hebergement.personnes) * nombre(couts.hebergement.jours), prix: nombre(couts.hebergement.taux) },
+    { cle: "perDiem", categorie: "PER_DIEM", libelle: "Per diem", quantite: personnes * nombre(couts.perDiem.jours), prix: nombre(couts.perDiem.taux) },
+    { cle: "hebergement", categorie: "HEBERGEMENT", libelle: "Hébergement", quantite: personnes * nombre(couts.hebergement.jours), prix: nombre(couts.hebergement.taux) },
     { cle: "carburant", categorie: "CARBURANT", libelle: "Carburant (forfait)", quantite: 1, prix: nombre(couts.carburant.taux) },
   ].map((l) => ({ ...l, montant: l.quantite * l.prix }));
   const totalCout = lignesCout.reduce((s, l) => s + l.montant, 0);
@@ -723,14 +725,14 @@ export function MissionFormPage() {
             <tbody className="divide-y divide-gray-100">
               <tr>
                 <td className="px-3 py-2 text-gray-900">Per diem</td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.personnes} onChange={majCout("perDiem", "personnes")} aria-label="Per diem, personnes" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2 text-right text-gray-900">{personnes || "·"}</td>
                 <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.jours} onChange={majCout("perDiem", "jours")} aria-label="Per diem, jours" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2"><input type="number" min="0" value={couts.perDiem.taux} onChange={majCout("perDiem", "taux")} aria-label="Per diem, taux" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[0].montant)}</td>
               </tr>
               <tr>
                 <td className="px-3 py-2 text-gray-900">Hébergement</td>
-                <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.personnes} onChange={majCout("hebergement", "personnes")} aria-label="Hébergement, personnes" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
+                <td className="px-3 py-2 text-right text-gray-900">{personnes || "·"}</td>
                 <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.jours} onChange={majCout("hebergement", "jours")} aria-label="Hébergement, nuits" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2"><input type="number" min="0" value={couts.hebergement.taux} onChange={majCout("hebergement", "taux")} aria-label="Hébergement, taux" className={`${CHAMP} mt-0 w-28 bg-gray-50 text-right`} /></td>
                 <td className="px-3 py-2 text-right font-semibold text-gray-900">{montant(lignesCout[1].montant)}</td>
