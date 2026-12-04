@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { activitesProjetApi, projetsApi } from "@/api/projets.api";
-import { useProgramme } from "@/api/programmes";
 import { usePilotageProjet } from "@/api/projetPilotage";
 import useAuthStore from "@/stores/auth.store";
 import TabEquipe from "./TabEquipe";
@@ -94,7 +93,6 @@ export default function ProjetDetail() {
     queryFn: () => projetsApi.getById(id),
   });
   const { data: pilotage } = usePilotageProjet(id);
-  const { data: programme } = useProgramme(projet?.programmeId);
   const { data: activitesData = [] } = useQuery({
     queryKey: ["activites", id],
     queryFn: () => activitesProjetApi.getByProjet(id),
@@ -162,7 +160,7 @@ export default function ProjetDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm text-gray-500">
-            Programmes › {programme?.code ?? "Sans programme"} › {projet.code}
+            Projets › {projet.code}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-[#1a1a1a]">{projet.titre}</h1>
@@ -394,7 +392,6 @@ export default function ProjetDetail() {
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-gray-500">Description</dt><dd className="mt-1 text-[#1a1a1a]">{projet.description || "Aucune description."}</dd></div>
               <div><dt className="text-gray-500">Zone géographique</dt><dd className="mt-1 text-[#1a1a1a]">{projet.zoneGeographique || "Non renseignée"}</dd></div>
-              <div><dt className="text-gray-500">Programme de rattachement</dt><dd className="mt-1 text-[#1a1a1a]">{programme?.titre ?? "Aucun programme"}</dd></div>
               <div><dt className="text-gray-500">Budget total</dt><dd className="mt-1 tabular-nums text-[#1a1a1a]">{`${nombre(projet.budgetTotal)} ${projet.devise ?? "FCFA"}`}</dd></div>
             </dl>
           )}
