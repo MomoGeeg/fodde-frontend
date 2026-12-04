@@ -312,6 +312,9 @@ function ListeProjets() {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Code
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Titre
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -343,17 +346,22 @@ function ListeProjets() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-gray-900">
-                        {projet.titre}
-                      </p>
+                      <span className="font-mono text-sm text-gray-700">
+                        {projet.code}
+                      </span>
                       {isProjetJ30(projet) && (
                         <AlertTriangle
                           size={13}
-                          className="shrink-0 text-orange-500"
+                          className="text-orange-500"
                           title="Échéance dans moins de 30 jours"
                         />
                       )}
                     </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="text-sm font-medium text-gray-900">
+                      {projet.titre}
+                    </p>
                     {projet.objectifGeneral && (
                       <p className="max-w-xs truncate text-xs text-gray-400">
                         {projet.objectifGeneral}
