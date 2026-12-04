@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { perimetresApi } from "@/api/perimetres";
+import { sousActivitesApi } from "@/api/sousActivites";
+import { joursDepuis } from "@/lib/sousActivite";
 import { montant } from "@/lib/format";
 import { usePortefeuille } from "./portefeuille";
 import PortefeuilleRP from "./PortefeuilleRP";
@@ -45,6 +47,16 @@ export default function TableauDeBordRP() {
   const { lignesProjets, chargeProjets, indicateursProjets, chargeActivites } = usePortefeuille();
 
   const perimetres = useQuery({ queryKey: ["perimetres", "carte"], queryFn: perimetresApi.carte, staleTime: 5 * 60_000 });
+  const sousActivites = useQuery({
+    queryKey: ["sous-activites", { onglet: "A_VALIDER" }],
+    queryFn: () => sousActivitesApi.liste({ onglet: "A_VALIDER" }),
+    staleTime: 60_000,
+  });
+  const aValiderSA = sousActivites.data?.compteurs?.aValider ?? 0;
+  const plusAncienneSA = Math.max(
+    0,
+    ...(sousActivites.data?.lignes ?? []).filter((l) => l.soumiseLe).map((l) => joursDepuis(l.soumiseLe)),
+  );
 
   const enCours = new Set(lignesProjets.map((l) => l.projet.id));
   const localites = (perimetres.data ?? []).filter((p) => enCours.has(p.projetId));
@@ -62,13 +74,19 @@ export default function TableauDeBordRP() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <KPI libelle="Projets en cours" valeur={lignesProjets.length} detail="Programmes et projets actifs" bande="#4a7c2f" />
         <KPI
           libelle="Projets en retard"
           valeur={enRetard}
           detail={`${surveiller} à surveiller`}
           bande={enRetard > 0 ? "#c0392b" : "#6aaf42"}
+        />
+        <KPI
+          libelle="Sous-activités à valider"
+          valeur={aValiderSA}
+          detail={aValiderSA > 0 ? `En attente depuis ${plusAncienneSA} j` : "Aucune en attente"}
+          bande={aValiderSA > 0 ? "#c9932a" : "#6aaf42"}
         />
         <KPI
           libelle="Budget consommé"
