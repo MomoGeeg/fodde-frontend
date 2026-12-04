@@ -153,10 +153,6 @@ export default function SousActiviteFiche() {
               </Champ>
               <Champ libelle="Supervision">{f.superviseur ?? "·"}</Champ>
             </div>
-            <div className="mt-6">
-              <p className="text-xs text-gray-500">Description</p>
-              <p className="mt-1 whitespace-pre-line text-sm text-gray-800">{f.description ?? "·"}</p>
-            </div>
           </Carte>
 
           <Carte
