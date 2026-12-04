@@ -165,7 +165,6 @@ export default function ActivitesList() {
                         >
                           {l.titre}
                         </button>
-                        <p className="mt-1 text-xs text-gray-500">Activité : {l.activiteTitre ?? "·"}</p>
                       </td>
                       <td className="px-4 py-4">
                         <p className="text-gray-900">{l.responsableNom ?? "·"}</p>
