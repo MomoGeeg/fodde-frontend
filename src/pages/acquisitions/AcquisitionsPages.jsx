@@ -197,7 +197,7 @@ export function AcquisitionFormPage() {
 
   return (
     <CadreFormulaire
-      retour={{ to: "/acquisitions", label: "Acquisitions" }}
+      retour={{ to: "/mes-demandes?onglet=acquisitions", label: "Mes demandes" }}
       titre="Demander un achat"
       onSoumettre={soumettre}
       libelleSoumettre="Envoyer la demande"

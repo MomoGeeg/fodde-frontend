@@ -101,7 +101,7 @@ export default function MesDemandes() {
             to="/acquisitions/nouvelle"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
-            Demander un achat
+            {"Demande d'achat"}
           </Link>
         )}
       </div>
