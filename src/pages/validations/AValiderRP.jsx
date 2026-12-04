@@ -5,9 +5,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+// Sources pas encore branchées : appels de fonds et rapports d'activité à valider par le RP.
+// Les onglets sont là, vides, en attendant leur circuit.
+const APPELS_DE_FONDS = [];
+const RAPPORTS_ACTIVITE = [];
+
 const ONGLETS = [
   { cle: "TOUTES", label: "Toutes" },
   { cle: "SOUS_ACTIVITES", label: "Sous-activités" },
+  { cle: "APPELS_DE_FONDS", label: "Appels de fonds" },
+  { cle: "RAPPORTS_ACTIVITE", label: "Rapports d'activité" },
 ];
 
 /**
@@ -60,7 +67,7 @@ export default function AValiderRP() {
   const projets = [...new Set(toutes.map((l) => l.projetCode).filter(Boolean))].sort();
 
   const lignes = toutes
-    .filter((l) => onglet === "TOUTES" || l.type === "Sous-activité")
+    .filter((l) => (onglet === "TOUTES" || l.type === "Sous-activité") && onglet !== "APPELS_DE_FONDS" && onglet !== "RAPPORTS_ACTIVITE")
     .filter((l) => !projet || l.projetCode === projet)
     .filter((l) => {
       const q = recherche.trim().toLowerCase();
@@ -80,7 +87,7 @@ export default function AValiderRP() {
         <div className="flex gap-6 overflow-x-auto border-b border-gray-200 px-6">
           {ONGLETS.map((o) => {
             const actif = onglet === o.cle;
-            const nombre = o.cle === "TOUTES" ? toutes.length : lignesSA.length;
+            const nombre = { TOUTES: toutes.length, SOUS_ACTIVITES: lignesSA.length, APPELS_DE_FONDS: APPELS_DE_FONDS.length, RAPPORTS_ACTIVITE: RAPPORTS_ACTIVITE.length }[o.cle];
             return (
               <button
                 key={o.cle}
