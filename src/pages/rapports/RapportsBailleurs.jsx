@@ -1,7 +1,8 @@
-import { STATUTS_RAPPORT, rapportsBailleursApi } from "@/api/rapportsBailleurs";
+import { STATUTS_RAPPORT, rapportsBailleursApi, telechargerRapport } from "@/api/rapportsBailleurs";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 const ONGLETS = [
   { cle: "A_PRODUIRE", label: "À produire" },
@@ -29,6 +30,21 @@ export default function RapportsBailleurs() {
   const [bailleur, setBailleur] = useState("");
   const [anneeChoisie, setAnneeChoisie] = useState(annee);
   const [onglet, setOnglet] = useState("A_PRODUIRE");
+  const [ouverture, setOuverture] = useState(null);
+
+  const ouvrir = async (rapport, forcer) => {
+    // L'onglet s'ouvre pendant le clic, sinon le navigateur le bloque.
+    const fenetre = forcer ? null : window.open("", "_blank");
+    setOuverture(rapport.id);
+    try {
+      await telechargerRapport(rapport, fenetre, { forcerTelechargement: forcer });
+    } catch {
+      fenetre?.close();
+      toast.error("Le rapport n'a pas pu être ouvert.");
+    } finally {
+      setOuverture(null);
+    }
+  };
 
   const { data: tous = [], isLoading } = useQuery({
     queryKey: ["rapports-bailleurs", "liste", anneeChoisie],
@@ -102,6 +118,7 @@ export default function RapportsBailleurs() {
                 <th className="px-4 py-3 font-medium">Échéance</th>
                 <th className="px-4 py-3 font-medium">Fichier</th>
                 <th className="px-4 py-3 font-medium">Statut</th>
+                <th className="px-4 py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -129,6 +146,30 @@ export default function RapportsBailleurs() {
                     <td className="px-4 py-4 text-gray-600">{r.fichierNom ?? "·"}</td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statut.classe}`}>{statut.label}</span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-right">
+                      {r.fichierDisponible ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={ouverture !== null}
+                            onClick={() => ouvrir(r, false)}
+                            className="font-semibold text-primary hover:underline disabled:opacity-40"
+                          >
+                            Ouvrir
+                          </button>
+                          <button
+                            type="button"
+                            disabled={ouverture !== null}
+                            onClick={() => ouvrir(r, true)}
+                            className="ml-4 font-semibold text-primary hover:underline disabled:opacity-40"
+                          >
+                            Télécharger
+                          </button>
+                        </>
+                      ) : (
+                        <span className="text-gray-400">·</span>
+                      )}
                     </td>
                   </tr>
                 );
