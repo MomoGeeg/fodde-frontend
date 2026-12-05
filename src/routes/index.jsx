@@ -21,6 +21,8 @@ import LoginPage from "@/pages/auth/LoginPage";
 import DocumentDetail from "@/pages/documents/DocumentDetail";
 import DocumentsPage from "@/pages/documents/DocumentsPage";
 import DocumentFormPage from "@/pages/documents/DocumentFormPage";
+import RapportsBailleurs from "@/pages/rapports/RapportsBailleurs";
+import DeposerRapport from "@/pages/rapports/DeposerRapport";
 import DocumentValidationPage from "@/pages/documents/DocumentValidationPage";
 import BudgetProjetPage from "@/pages/budgets/BudgetProjetPage";
 import BudgetsPage from "@/pages/budgets/BudgetsPage";
@@ -181,6 +183,8 @@ export default function AppRoutes() {
           {/* ── Documents (tous les utilisateurs) ───────────── */}
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="documents/nouveau" element={<DocumentFormPage />} />
+          <Route path="rapports-bailleurs" element={<RapportsBailleurs />} />
+          <Route path="rapports-bailleurs/deposer" element={<DeposerRapport />} />
           <Route path="documents/:id" element={<DocumentDetail />} />
           <Route element={<Acces roles={ACCES.validationDocuments} />}>
             <Route path="documents/validation" element={<DocumentValidationPage />} />
