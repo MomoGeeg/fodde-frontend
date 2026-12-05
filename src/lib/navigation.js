@@ -223,7 +223,7 @@ const NAVIGATION_RP = [
     titre: "Résultats",
     items: [
       { label: "Indicateurs et évaluations", path: "/se/indicateurs", icon: Target },
-      { label: "Rapports", path: "/terrain/rapports", icon: FileText },
+      { label: "Rapports", path: "/rapports-bailleurs", icon: FileText },
       { label: "Documents", path: "/documents", icon: FileArchive, exact: true },
     ],
   },
