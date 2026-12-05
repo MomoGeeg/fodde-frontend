@@ -2,7 +2,6 @@ import {
   SEUIL_ACCORD_BAILLEUR,
   consommationLigne,
   enMillions,
-  moisAnnee,
   useFicheBudget,
   useProposerReamenagement,
 } from "@/api/suiviBudgetaire";
@@ -147,8 +146,6 @@ export default function FicheBudgetRP() {
 
   const c = fiche.convention;
   const taux = c?.tauxFraisGestion ?? null;
-  const debut = c?.dateDebut ?? fiche.dateDebut;
-  const fin = c?.dateFin ?? fiche.dateFin;
   const lignes = fiche.lignes;
   const total = lignes.reduce(
     (s, l) => ({ initial: s.initial + n(l.initial), ream: s.ream + n(l.reamenagements), revise: s.revise + n(l.revise), engage: s.engage + n(l.engage), reste: s.reste + n(l.reste) }),
@@ -157,22 +154,18 @@ export default function FicheBudgetRP() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <p className="text-sm text-gray-500">
             <Link to="/finances/budgets" className="text-primary underline">Budgets</Link> › {fiche.code}
           </p>
           <h1 className="text-[28px] font-bold leading-tight text-gray-900">{fiche.titre} · budget</h1>
-          <p className="mt-0.5 text-sm text-gray-500">
-            {c?.bailleurNom ?? "-"} · convention {c?.reference ?? "-"} · {moisAnnee(debut)} → {moisAnnee(fin)} · frais de gestion autorisés :{" "}
-            {taux === null ? "-" : `${new Intl.NumberFormat("fr-FR").format(Number(taux))} %`}
-          </p>
         </div>
         {lignes.length >= 2 && (
           <button
             type="button"
             onClick={() => setOuvert((v) => !v)}
-            className="rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-white hover:opacity-90"
+            className="shrink-0 whitespace-nowrap rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-white hover:opacity-90"
           >
             Proposer un réaménagement
           </button>
