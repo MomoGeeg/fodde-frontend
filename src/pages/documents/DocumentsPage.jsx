@@ -25,6 +25,10 @@ const tailleFichier = (octets) => {
 
 const BADGE = "flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white";
 
+// Couleur du badge selon le format, comme sur la maquette.
+const couleurFormat = (f) =>
+  ({ PDF: "bg-[#b03a2e]", DOCX: "bg-[#2c5aa0]", XLSX: "bg-[#4a7c2f]", ZIP: "bg-[#5b6678]" })[f] ?? "bg-[#5b6678]";
+
 export default function DocumentsPage() {
   const { data: documents = [], isLoading, isError } = useDocuments();
   const { data: projets = [] } = useQuery({
@@ -85,7 +89,7 @@ export default function DocumentsPage() {
         </Link>
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-4">
         <label className="block text-sm text-gray-600 md:col-span-2">
           Rechercher
           <input
@@ -156,7 +160,7 @@ export default function DocumentsPage() {
                 <tr key={d.id} className="align-middle">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <span className={`${BADGE} bg-[#b03a2e]`}>{formatFichier(d.typeFichier)}</span>
+                      <span className={`${BADGE} ${couleurFormat(formatFichier(d.typeFichier))}`}>{formatFichier(d.typeFichier)}</span>
                       <div>
                         <p className="font-semibold text-gray-900">{d.titre}</p>
                         <p className="text-xs text-gray-500">{tailleFichier(d.taille)}</p>
@@ -198,6 +202,9 @@ export default function DocumentsPage() {
           </table>
         )}
       </div>
+      {!isLoading && !isError && lignes.length > 0 && (
+        <p className="text-sm text-gray-500">{lignes.length} document(s)</p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import api from "@/api/axios";
 import { FORMATS_ACCEPTES, deposerFichier, messageErreur, useCreerDocument, useDocuments, verifierFichier } from "@/api/documents.api";
 import { useQuery } from "@tanstack/react-query";
+import { Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -115,6 +116,7 @@ export default function DocumentFormPage() {
             }}
             className="flex w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-8 text-center hover:bg-gray-100"
           >
+            <Upload className="mb-2 text-gray-500" size={28} />
             <span className="text-sm font-semibold text-gray-800">
               Glisser le fichier ici ou <span className="text-primary">parcourir</span>
             </span>
@@ -123,12 +125,20 @@ export default function DocumentFormPage() {
           <input ref={entree} type="file" accept={FORMATS_ACCEPTES} className="hidden" onChange={(e) => choisirFichier(e.target.files?.[0])} />
 
           {fichier && (
-            <div className="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3 text-sm">
-              <span className="font-medium text-gray-900">
-                {fichier.name} <span className="text-gray-500">· {tailleFichier(fichier.size)}</span>
+            <div className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#b03a2e] text-[10px] font-bold text-white">
+                {fichier.name.split(".").pop().toUpperCase()}
               </span>
-              <button type="button" onClick={() => setFichier(null)} className="text-sm font-semibold text-red-600 hover:underline">
-                Retirer
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-gray-900">
+                  {fichier.name} <span className="font-normal text-gray-500">· {tailleFichier(fichier.size)}</span>
+                </p>
+                <div className="mt-2 h-1.5 w-full rounded-full bg-gray-200">
+                  <div className="h-1.5 w-full rounded-full bg-primary" />
+                </div>
+              </div>
+              <button type="button" onClick={() => setFichier(null)} aria-label="Retirer le fichier" className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-red-600 hover:bg-red-50">
+                <X size={16} />
               </button>
             </div>
           )}
