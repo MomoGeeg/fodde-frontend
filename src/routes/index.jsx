@@ -26,6 +26,8 @@ import DeposerRapport from "@/pages/rapports/DeposerRapport";
 import DocumentValidationPage from "@/pages/documents/DocumentValidationPage";
 import BudgetProjetPage from "@/pages/budgets/BudgetProjetPage";
 import BudgetsPage from "@/pages/budgets/BudgetsPage";
+import BudgetsProjetsRP from "@/pages/budgets/BudgetsProjetsRP";
+import FicheBudgetRP from "@/pages/budgets/FicheBudgetRP";
 import DepenseFichePage from "@/pages/depenses/DepenseFichePage";
 import DepenseFormPage from "@/pages/depenses/DepenseFormPage";
 import DepensesPage from "@/pages/depenses/DepensesPage";
@@ -69,6 +71,13 @@ function PrivateRoute({ children }) {
 /** Garde de rôle pour un groupe de routes. */
 const Acces = ({ roles }) => <RequireRole roles={roles} />;
 
+// Suivi budgétaire : l'espace RP suit ses maquettes ; les autres rôles gardent les pages actuelles.
+const estRPSeul = (roles = []) => roles.includes(R.RP) && ![R.RAF, R.SE, R.COMPTABLE].some((r) => roles.includes(r));
+function SuiviBudgetaire({ rp, autre }) {
+  const { user } = useAuthStore();
+  return estRPSeul(user?.roles) ? rp : autre;
+}
+
 export default function AppRoutes() {
   return (
     <BrowserRouter>
@@ -109,8 +118,8 @@ export default function AppRoutes() {
             <Route path="finances/depenses/:id" element={<DepenseFichePage />} />
           </Route>
           <Route element={<Acces roles={ACCES.budgetsProjets} />}>
-            <Route path="finances/budgets" element={<BudgetsPage />} />
-            <Route path="finances/budgets/:projet_id" element={<BudgetProjetPage />} />
+            <Route path="finances/budgets" element={<SuiviBudgetaire rp={<BudgetsProjetsRP />} autre={<BudgetsPage />} />} />
+            <Route path="finances/budgets/:projet_id" element={<SuiviBudgetaire rp={<FicheBudgetRP />} autre={<BudgetProjetPage />} />} />
           </Route>
           <Route element={<Acces roles={ACCES.saisieDepenses} />}>
             <Route path="finances/depenses/nouvelle" element={<DepenseFormPage />} />
