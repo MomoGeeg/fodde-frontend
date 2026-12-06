@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import useAuthStore from "@/stores/auth.store";
 
 const COULEURS = { vert: "#4a7c2f", moutarde: "#c9932a", rouge: "#c0392b" };
 const n = (v) => Number(v) || 0;
@@ -140,6 +141,9 @@ export default function FicheBudgetRP() {
   const { projet_id: id } = useParams();
   const { data: fiche, isLoading } = useFicheBudget(id);
   const [ouvert, setOuvert] = useState(false);
+  const { user } = useAuthStore();
+  // Le RP propose les réaménagements ; le RAF les valide.
+  const estRP = (user?.roles ?? []).includes("ROLE_RESPONSABLE_PROGRAMMES");
 
   if (isLoading) return <p className="text-sm text-gray-500">Chargement…</p>;
   if (!fiche) return <p className="text-sm text-gray-600">Projet introuvable.</p>;
@@ -161,7 +165,7 @@ export default function FicheBudgetRP() {
           </p>
           <h1 className="text-[28px] font-bold leading-tight text-gray-900">{fiche.titre} · budget</h1>
         </div>
-        {lignes.length >= 2 && (
+        {estRP && lignes.length >= 2 && (
           <button
             type="button"
             onClick={() => setOuvert((v) => !v)}

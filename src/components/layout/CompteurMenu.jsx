@@ -1,0 +1,44 @@
+import { useQuery } from "@tanstack/react-query";
+import { rapportsBailleursApi } from "@/api/rapportsBailleurs";
+import { useValidationsRAF } from "@/api/validationsRAF";
+
+/** Rapports aux bailleurs à produire dont l'échéance tombe dans les 30 jours ou est dépassée. */
+function useRapportsAProduire() {
+  return useQuery({
+    queryKey: ["rapports-bailleurs", "a-produire"],
+    queryFn: async () => {
+      const annee = new Date().getFullYear();
+      const listes = await Promise.all([annee - 1, annee].map((a) => rapportsBailleursApi.liste({ annee: a }).catch(() => [])));
+      const limite = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      const uniques = [...new Map(listes.flat().map((r) => [r.id, r])).values()];
+      return uniques.filter((r) => r.statut === "A_PRODUIRE" && r.echeance && r.echeance <= limite);
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+function Pastille({ nombre }) {
+  if (!nombre) return null;
+  return (
+    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c9932a] px-1.5 text-[11px] font-bold text-[#1a1a1a] tabular-nums">
+      {nombre}
+    </span>
+  );
+}
+
+function CompteurValidations() {
+  const { data = [] } = useValidationsRAF();
+  return <Pastille nombre={data.length} />;
+}
+
+function CompteurRapports() {
+  const { data = [] } = useRapportsAProduire();
+  return <Pastille nombre={data.length} />;
+}
+
+/** Compteur affiché à droite d'une entrée du menu (`compteur` de l'entrée). */
+export default function CompteurMenu({ cle }) {
+  if (cle === "validationsRAF") return <CompteurValidations />;
+  if (cle === "rapportsAProduire") return <CompteurRapports />;
+  return null;
+}

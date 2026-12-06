@@ -8,6 +8,7 @@ import {
   useBudgetsProjets,
 } from "@/api/suiviBudgetaire";
 import { telechargerCsv } from "@/lib/export";
+import useAuthStore from "@/stores/auth.store";
 import { Fragment, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -34,6 +35,8 @@ function BarreConsommation({ conso, avancement, alerte }) {
 }
 
 export default function BudgetsProjetsRP() {
+  const { user } = useAuthStore();
+  const estRAF = (user?.roles ?? []).includes("ROLE_RAF");
   const annee = String(new Date().getFullYear());
   const [exercice, setExercice] = useState(annee);
   const [bailleur, setBailleur] = useState("");
@@ -77,7 +80,7 @@ export default function BudgetsProjetsRP() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-gray-500">Espace RP › Budget</p>
+          <p className="text-sm text-gray-500">{estRAF ? "Espace RAF › Budgets et projets" : "Espace RP › Budget"}</p>
           <h1 className="text-[28px] font-bold leading-tight text-gray-900">Budgets des projets</h1>
         </div>
         <button
