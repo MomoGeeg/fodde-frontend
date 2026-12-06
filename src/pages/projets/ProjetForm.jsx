@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useProgrammes, useRattacherProjet, useRetirerProjet } from "@/api/programmes";
+import { useProgrammes } from "@/api/programmes";
 import { toast } from "sonner";
 import { ChampsRubriques } from "./RepartitionBudget";
 import { RUBRIQUES_VIDES, plafondRubriques, totalRubriques, versApi } from "@/lib/rubriques";
@@ -29,6 +29,7 @@ const CHAMPS_ETAPE_1 = [
   "bailleurPays",
   "axeProgrammatique",
   "chefProjetId",
+  "programmeId",
 ];
 const CHAMPS_ETAPE_2 = ["dateDebut", "dateFin", "budgetTotal", "resultats"];
 
@@ -147,17 +148,6 @@ export default function ProjetForm() {
   );
   const { data: bailleurs = [] } = useBailleurs();
   const { data: programmes = [] } = useProgrammes();
-  const rattacher = useRattacherProjet();
-  const retirer = useRetirerProjet();
-
-  // Relie le projet à son programme : rattache le nouveau, détache l'ancien s'il n'y en a plus.
-  async function synchroniserProgramme(projetId, ancien, nouveau) {
-    if (nouveau && nouveau !== ancien) {
-      await rattacher.mutateAsync({ programmeId: nouveau, projetId });
-    } else if (!nouveau && ancien) {
-      await retirer.mutateAsync({ programmeId: ancien, projetId });
-    }
-  }
 
   const { data: projetData, isLoading: loadingProjet } = useQuery({
     queryKey: ["projet", id],
@@ -192,12 +182,7 @@ export default function ProjetForm() {
 
   const { mutate: creer, isPending: creating } = useMutation({
     mutationFn: ({ data }) => projetsApi.create(data),
-    onSuccess: async (res, variables) => {
-      try {
-        await synchroniserProgramme(res.id, null, variables.programmeId);
-      } catch (err) {
-        toast.error(err.message ?? "Le programme n'a pas pu être mis à jour");
-      }
+    onSuccess: async (res) => {
       queryClient.invalidateQueries({ queryKey: ["projets"] });
       const msg =
         res.statut === "EN_VALIDATION"
@@ -211,12 +196,8 @@ export default function ProjetForm() {
 
   const { mutate: modifier, isPending: updating } = useMutation({
     mutationFn: ({ data }) => projetsApi.update(id, data),
-    onSuccess: async (_res, variables) => {
-      try {
-        await synchroniserProgramme(id, variables.ancienProgrammeId, variables.programmeId);
-      } catch (err) {
-        toast.error(err.message ?? "Le programme n'a pas pu être mis à jour");
-      }
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ["programmes"] });
       queryClient.invalidateQueries({ queryKey: ["projet", id] });
       queryClient.invalidateQueries({ queryKey: ["projets"] });
       toast.success("Projet mis à jour");
@@ -232,6 +213,7 @@ export default function ProjetForm() {
   const validate = () => {
     const errs = {};
     if (!form.titre.trim()) errs.titre = "Le titre est obligatoire";
+    if (!form.programmeId) errs.programmeId = "Le programme est obligatoire";
     if (!form.description.trim())
       errs.description = "La description est obligatoire";
     if (!form.objectifGeneral.trim())
@@ -314,6 +296,7 @@ export default function ProjetForm() {
       budgetTotal: parseFloat(form.budgetTotal),
       devise: form.devise,
       chefProjetId: form.chefProjetId || null,
+      programmeId: form.programmeId || null,
       repartition:
         isEditMode || totalRubriques(rubriques) === 0 ? undefined : versApi(rubriques),
       resultats: isEditMode
@@ -321,15 +304,10 @@ export default function ProjetForm() {
         : resultats.map((r) => r.trim()).filter(Boolean),
     };
 
-    const programmeId = form.programmeId || null;
     if (isEditMode) {
-      modifier({
-        data: payload,
-        programmeId,
-        ancienProgrammeId: projetData?.programmeId ?? null,
-      });
+      modifier({ data: payload });
     } else {
-      creer({ data: { ...payload, statut: submitMode }, programmeId });
+      creer({ data: { ...payload, statut: submitMode } });
     }
   };
 
@@ -435,15 +413,16 @@ export default function ProjetForm() {
             </div>
 
             <div>
-              <FormLabel>Programme</FormLabel>
+              <FormLabel required>Programme</FormLabel>
               <select value={form.programmeId} onChange={set("programmeId")} className={CHAMP}>
-                <option value="">Aucun programme</option>
+                <option value="" />
                 {programmes.map((pr) => (
                   <option key={pr.id} value={pr.id}>
-                    {pr.titre}
+                    {`${pr.code} ${pr.titre}`}
                   </option>
                 ))}
               </select>
+              <FieldError msg={errors.programmeId} />
             </div>
 
             <div>
