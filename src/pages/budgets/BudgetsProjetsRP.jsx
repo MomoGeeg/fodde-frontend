@@ -4,10 +4,12 @@ import {
   debloqueEnAlerte,
   enMillions,
   moisAnnee,
+  parProgramme,
   useBudgetsProjets,
 } from "@/api/suiviBudgetaire";
 import { telechargerCsv } from "@/lib/export";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const VERT = "#4a7c2f";
@@ -43,11 +45,21 @@ export default function BudgetsProjetsRP() {
     .filter((p) => !bailleur || p.bailleurs.includes(bailleur))
     .filter((p) => filtre === "TOUS" || p.alerte);
   const bailleurs = [...new Set(projets.flatMap((p) => p.bailleurs))].sort();
+  const groupes = parProgramme(lignes);
+  const [ouverts, setOuverts] = useState(() => new Set());
+  const basculer = (cle) =>
+    setOuverts((v) => {
+      const n = new Set(v);
+      if (n.has(cle)) n.delete(cle);
+      else n.add(cle);
+      return n;
+    });
 
   const exporter = () =>
     telechargerCsv(`Budgets_des_projets_${exercice || "toute_la_duree"}`, [
-      ["Projet", "Bailleur", "Fin", "Budget", "Reçu du bailleur", "Dépensé", "Débloqué non justifié", "Consommation %", "Avancement %", "Alerte"],
+      ["Programme", "Projet", "Bailleur", "Fin", "Budget", "Reçu du bailleur", "Dépensé", "Débloqué non justifié", "Consommation %", "Avancement %", "Alerte"],
       ...lignes.map((p) => [
+        p.programmeTitre ?? "",
         p.titre,
         p.bailleurs.join(", "),
         moisAnnee(p.dateFin),
@@ -113,7 +125,7 @@ export default function BudgetsProjetsRP() {
         <div className="overflow-x-auto">
           {isLoading ? (
             <p className="py-10 text-center text-sm text-gray-500">Chargement…</p>
-          ) : lignes.length === 0 ? (
+          ) : groupes.length === 0 ? (
             <p className="py-10 text-center text-sm text-gray-500">Aucun projet</p>
           ) : (
             <table className="min-w-full text-sm">
@@ -129,36 +141,72 @@ export default function BudgetsProjetsRP() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e5e7eb]">
-                {lignes.map((p) => (
-                  <tr key={p.projetId} className="align-middle">
-                    <td className="max-w-[200px] px-2 py-4">
-                      <Link to={`/finances/budgets/${p.projetId}`} className="font-semibold text-primary hover:underline">
-                        {p.titre}
-                      </Link>
-                      <p className="text-xs text-gray-500">
-                        {p.bailleurs.length ? p.bailleurs.join(", ") : "-"} · fin {moisAnnee(p.dateFin)}
-                      </p>
-                    </td>
-                    <td className="whitespace-nowrap px-2 py-4 text-right tabular-nums text-gray-900">{enMillions(p.budget)}</td>
-                    <td className="whitespace-nowrap px-2 py-4 text-right tabular-nums text-gray-900">{enMillions(p.recu)}</td>
-                    <td className="whitespace-nowrap px-2 py-4 text-right font-semibold tabular-nums text-gray-900">{enMillions(p.depense)}</td>
-                    <td
-                      className={`whitespace-nowrap px-2 py-4 text-right tabular-nums ${debloqueEnAlerte(p) ? "font-semibold text-[#c0392b]" : "text-gray-600"}`}
-                    >
-                      {enMillions(p.debloqueNonJustifie)}
-                    </td>
-                    <td className="px-2 py-4">
-                      <BarreConsommation conso={p.conso} avancement={p.avancement} alerte={!!p.alerte} />
-                    </td>
-                    <td className="px-2 py-4">
-                      {p.alerte ? (
-                        <span className="text-[13px] font-semibold text-[#c0392b]">{p.alerte}</span>
-                      ) : (
-                        <span className="text-gray-400">-</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {groupes.map((g) => {
+                  const ouvert = ouverts.has(g.cle);
+                  return (
+                    <Fragment key={g.cle}>
+                      <tr className="cursor-pointer bg-[#f6f8fb] align-middle" onClick={() => basculer(g.cle)}>
+                        <td className="max-w-[200px] px-2 py-4">
+                          <span className="flex items-start gap-1.5 font-bold text-gray-900">
+                            <ChevronRight size={16} className={`mt-0.5 shrink-0 transition-transform ${ouvert ? "rotate-90" : ""}`} />
+                            {g.titre}
+                          </span>
+                          <p className="pl-[22px] text-xs text-gray-500">
+                            {g.code ? `${g.code} · ` : ""}
+                            {g.projets.length} projet{g.projets.length > 1 ? "s" : ""}
+                          </p>
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-4 text-right font-bold tabular-nums text-gray-900">{enMillions(g.budget)}</td>
+                        <td className="whitespace-nowrap px-2 py-4 text-right font-bold tabular-nums text-gray-900">{enMillions(g.recu)}</td>
+                        <td className="whitespace-nowrap px-2 py-4 text-right font-bold tabular-nums text-gray-900">{enMillions(g.depense)}</td>
+                        <td className="whitespace-nowrap px-2 py-4 text-right font-bold tabular-nums text-gray-900">{enMillions(g.debloqueNonJustifie)}</td>
+                        <td className="px-2 py-4">
+                          <BarreConsommation conso={g.conso} avancement={g.avancement} alerte={g.enAlerte > 0} />
+                        </td>
+                        <td className="px-2 py-4">
+                          {g.enAlerte > 0 ? (
+                            <span className="text-[13px] font-semibold text-[#c0392b]">
+                              {g.enAlerte} projet{g.enAlerte > 1 ? "s" : ""} en alerte
+                            </span>
+                          ) : (
+                            <span className="text-gray-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                      {ouvert &&
+                        g.projets.map((p) => (
+                          <tr key={p.projetId} className="align-middle">
+                            <td className="max-w-[200px] py-4 pl-8 pr-2">
+                              <Link to={`/finances/budgets/${p.projetId}`} className="font-semibold text-primary hover:underline">
+                                {p.titre}
+                              </Link>
+                              <p className="text-xs text-gray-500">
+                                {p.bailleurs.length ? p.bailleurs.join(", ") : "-"} · fin {moisAnnee(p.dateFin)}
+                              </p>
+                            </td>
+                            <td className="whitespace-nowrap px-2 py-4 text-right tabular-nums text-gray-900">{enMillions(p.budget)}</td>
+                            <td className="whitespace-nowrap px-2 py-4 text-right tabular-nums text-gray-900">{enMillions(p.recu)}</td>
+                            <td className="whitespace-nowrap px-2 py-4 text-right font-semibold tabular-nums text-gray-900">{enMillions(p.depense)}</td>
+                            <td
+                              className={`whitespace-nowrap px-2 py-4 text-right tabular-nums ${debloqueEnAlerte(p) ? "font-semibold text-[#c0392b]" : "text-gray-600"}`}
+                            >
+                              {enMillions(p.debloqueNonJustifie)}
+                            </td>
+                            <td className="px-2 py-4">
+                              <BarreConsommation conso={p.conso} avancement={p.avancement} alerte={!!p.alerte} />
+                            </td>
+                            <td className="px-2 py-4">
+                              {p.alerte ? (
+                                <span className="text-[13px] font-semibold text-[#c0392b]">{p.alerte}</span>
+                              ) : (
+                                <span className="text-gray-400">-</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           )}

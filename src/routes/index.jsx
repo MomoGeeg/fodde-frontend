@@ -33,6 +33,7 @@ import DepenseFormPage from "@/pages/depenses/DepenseFormPage";
 import DepensesPage from "@/pages/depenses/DepensesPage";
 import ProjetDetail from "@/pages/projets/ProjetDetail";
 import ProjetForm from "@/pages/projets/ProjetForm";
+import NouveauProjet from "@/pages/projets/NouveauProjet";
 import ProjetsList from "@/pages/projets/ProjetsList";
 import ProgrammeForm from "@/pages/projets/ProgrammeForm";
 import ProgrammeDetail from "@/pages/projets/ProgrammeDetail";
@@ -102,7 +103,7 @@ export default function AppRoutes() {
           {/* ── Projets ─────────────────────────────────────── */}
           <Route element={<Acces roles={ACCES.projets} />}>
             <Route path="projets" element={<ProjetsList />} />
-            <Route path="projets/nouveau" element={<ProjetForm />} />
+            <Route path="projets/nouveau" element={<NouveauProjet />} />
             <Route path="projets/programmes/nouveau" element={<ProgrammeForm />} />
             <Route path="projets/programmes/:id" element={<ProgrammeDetail />} />
             <Route path="projets/programmes/:id/modifier" element={<ProgrammeForm />} />

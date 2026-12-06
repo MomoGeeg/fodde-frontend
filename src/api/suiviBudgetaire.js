@@ -53,6 +53,40 @@ export function alerteProjet(p) {
   return null;
 }
 
+/** Somme d'un champ ; null (« - ») si aucun projet n'a la donnée. */
+const somme = (projets, champ) =>
+  projets.some((p) => p[champ] !== null && p[champ] !== undefined) ? projets.reduce((s, p) => s + n(p[champ]), 0) : null;
+
+/**
+ * Regroupe les projets par programme : totaux, consommation (dépensé / budget), avancement pondéré par le
+ * budget (projets qui ont un budget et un avancement), nombre de projets en alerte.
+ * Les projets doivent déjà porter `conso` et `alerte`.
+ */
+export function parProgramme(projets) {
+  const groupes = new Map();
+  for (const p of projets) {
+    const cle = p.programmeId ?? "sans";
+    if (!groupes.has(cle)) groupes.set(cle, { cle, code: p.programmeCode, titre: p.programmeTitre ?? "Sans programme", projets: [] });
+    groupes.get(cle).projets.push(p);
+  }
+  return [...groupes.values()].map((g) => {
+    const budget = somme(g.projets, "budget");
+    const depense = somme(g.projets, "depense");
+    const ponderes = g.projets.filter((p) => n(p.budget) > 0 && p.avancement !== null && p.avancement !== undefined);
+    const poids = ponderes.reduce((s, p) => s + n(p.budget), 0);
+    return {
+      ...g,
+      budget,
+      recu: somme(g.projets, "recu"),
+      depense,
+      debloqueNonJustifie: somme(g.projets, "debloqueNonJustifie"),
+      conso: n(budget) > 0 && depense !== null ? (n(depense) / n(budget)) * 100 : null,
+      avancement: poids > 0 ? ponderes.reduce((s, p) => s + n(p.avancement) * n(p.budget), 0) / poids : null,
+      enAlerte: g.projets.filter((p) => p.alerte).length,
+    };
+  });
+}
+
 /** Consommation d'une ligne = engagé / budget révisé, en %. */
 export const consommationLigne = (l) => (n(l.revise) > 0 ? (n(l.engage) / n(l.revise)) * 100 : null);
 
