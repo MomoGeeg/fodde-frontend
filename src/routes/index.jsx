@@ -11,6 +11,7 @@ import { CongeFichePage, CongeFormPage, CongesPage } from "@/pages/conges/Conges
 import { MissionFichePage, MissionFormPage, MissionsPage, OrdreMissionPage } from "@/pages/missions/MissionsPages";
 import ActivitesList from "@/pages/activites/ActivitesList";
 import AValiderRP from "@/pages/validations/AValiderRP";
+import ValidationsRAF from "@/pages/validations/ValidationsRAF";
 import MesDemandes from "@/pages/demandes/MesDemandes";
 import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
@@ -72,11 +73,12 @@ function PrivateRoute({ children }) {
 /** Garde de rôle pour un groupe de routes. */
 const Acces = ({ roles }) => <RequireRole roles={roles} />;
 
-// Suivi budgétaire : l'espace RP suit ses maquettes ; les autres rôles gardent les pages actuelles.
+// Suivi budgétaire : les espaces RP et RAF suivent les maquettes ; les autres rôles gardent les pages actuelles.
 const estRPSeul = (roles = []) => roles.includes(R.RP) && ![R.RAF, R.SE, R.COMPTABLE].some((r) => roles.includes(r));
+const estRAFSuivi = (roles = []) => roles.includes(R.RAF) && ![R.RP, R.SE].some((r) => roles.includes(r));
 function SuiviBudgetaire({ rp, autre }) {
   const { user } = useAuthStore();
-  return estRPSeul(user?.roles) ? rp : autre;
+  return estRPSeul(user?.roles) || estRAFSuivi(user?.roles) ? rp : autre;
 }
 
 export default function AppRoutes() {
@@ -144,6 +146,9 @@ export default function AppRoutes() {
           <Route path="missions/nouvelle" element={<MissionFormPage />} />
           <Route path="missions/:id" element={<MissionFichePage />} />
           <Route path="missions/:id/ordre" element={<OrdreMissionPage />} />
+          <Route element={<Acces roles={ACCES.validations} />}>
+            <Route path="validations" element={<ValidationsRAF />} />
+          </Route>
           <Route element={<Acces roles={ACCES.aValiderRP} />}>
             <Route path="a-valider" element={<AValiderRP />} />
           </Route>

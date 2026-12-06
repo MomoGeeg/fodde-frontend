@@ -433,11 +433,11 @@ export default function ProjetsList() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
   const peutCreerProgramme = roles.includes("ROLE_RESPONSABLE_PROGRAMMES");
-  const [params] = useSearchParams();
+  // L'onglet suit l'adresse (?onglet=), pour que les entrées « Programmes » et « Projets » du menu y mènent.
+  const [params, setParams] = useSearchParams();
   const ongletDemande = params.get("onglet");
-  const [onglet, setOnglet] = useState(
-    ONGLETS.some((o) => o.cle === ongletDemande) ? ongletDemande : "programmes",
-  );
+  const onglet = ONGLETS.some((o) => o.cle === ongletDemande) ? ongletDemande : "programmes";
+  const setOnglet = (cle) => setParams({ onglet: cle }, { replace: true });
 
   return (
     <div className="space-y-5">

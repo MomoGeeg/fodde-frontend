@@ -9,6 +9,9 @@ import {
   FolderKanban,
   History,
   Home,
+  Layers,
+  Send,
+  Check,
   Landmark,
   MapPin,
   Package,
@@ -56,6 +59,8 @@ export const ACCES = {
   budgetAnnuel: [R.RAF, R.SE],
   rh: [R.RH, R.SE],
   employes: [R.RH, R.SE, R.RAF, R.RP],
+  /** Toutes les demandes à valider par le RAF, au même endroit. */
+  validations: [R.RAF],
   suiviEvaluation: [R.RSE, R.CP, R.RP, R.SE, R.RAF],
   direction: [R.SE],
   validationDocuments: [R.SE],
@@ -196,6 +201,45 @@ const NAVIGATION_SE = [
  * Menu du responsable des programmes : ce qu'il pilote (programmes, projets, budget,
  * résultats). Ni RH, ni logistique, ni outils du suivi-évaluation.
  */
+// Menu propre au RAF (maquette « Espace RAF ») : Trésorerie et Paramètres n'y figurent pas tant que
+// ces pages n'existent pas. Comptabilité ouvre la liste des dépenses (décaissements).
+const NAVIGATION_RAF = [
+  { items: [entree("/")] },
+  {
+    titre: "Projets et budgets",
+    items: [
+      { label: "Programmes", path: "/projets?onglet=programmes", icon: Layers },
+      { label: "Projets", path: "/projets?onglet=projets", icon: FolderKanban },
+      { label: "Suivi budgétaire", path: "/finances/budgets", icon: PieChart },
+      { label: "Bailleurs", path: "/bailleurs", icon: Users },
+    ],
+  },
+  {
+    titre: "Demandes",
+    items: [
+      { label: "Validations", path: "/validations", icon: Check, compteur: "validationsRAF" },
+      { label: "Missions", path: "/missions", icon: Send },
+    ],
+  },
+  {
+    titre: "Rapports",
+    items: [{ label: "Rapports bailleurs", path: "/rapports-bailleurs", icon: FileText, compteur: "rapportsAProduire" }],
+  },
+  {
+    titre: "Administration",
+    items: [
+      { label: "Comptabilité", path: "/finances/depenses", icon: Receipt },
+      { label: "Ressources humaines", path: "/rh/employes", icon: Users },
+      { label: "Logistique", path: "/logistique", icon: Truck },
+      { label: "Documents", path: "/documents", icon: FileArchive, exact: true },
+    ],
+  },
+];
+
+/** Vrai pour le RAF sans rôle de direction, de programmes ni d'administration : il a son menu fixe. */
+export const estRAFSeul = (userRoles = []) =>
+  aAcces(userRoles, [R.RAF]) && !aAcces(userRoles, [R.SE, R.RP, R.ADMIN]);
+
 const NAVIGATION_RP = [
   { items: [entree("/")] },
   {
@@ -272,6 +316,7 @@ export function menuPour(userRoles = []) {
   if (aAcces(userRoles, [R.RP]) && !aAcces(userRoles, [R.SE, R.RAF, R.RH, R.COMPTABLE, R.LOG, R.ADMIN])) {
     return NAVIGATION_RP;
   }
+  if (estRAFSeul(userRoles)) return NAVIGATION_RAF;
   const menu = NAVIGATION.map((section) => ({
     ...section,
     items: section.items.filter((item) => dansMenu(userRoles, item)),
@@ -293,11 +338,11 @@ function regrouperApresDemandes(menu) {
 /** Libellé de la page courante (entrée de menu la plus précise qui correspond). */
 export function titrePage(pathname) {
   let meilleur = null;
-  for (const section of NAVIGATION) {
+  for (const section of [...NAVIGATION, ...NAVIGATION_RAF.slice(2)]) {
     for (const item of section.items) {
-      const correspond =
-        item.path === "/" ? pathname === "/" : pathname === item.path || pathname.startsWith(item.path + "/");
-      if (correspond && (!meilleur || item.path.length > meilleur.path.length)) meilleur = item;
+      const chemin = item.path.split("?")[0];
+      const correspond = chemin === "/" ? pathname === "/" : pathname === chemin || pathname.startsWith(chemin + "/");
+      if (correspond && (!meilleur || chemin.length > meilleur.path.split("?")[0].length)) meilleur = item;
     }
   }
   return meilleur?.label ?? "";

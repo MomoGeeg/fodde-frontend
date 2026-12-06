@@ -3,6 +3,7 @@ import useAuthStore from "@/stores/auth.store";
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import CompteurMenu from "./CompteurMenu";
 
 /**
  * Mise en page unique de l'application : un menu par sujet, filtré selon les
@@ -27,6 +28,14 @@ export default function AppLayout() {
   const seDeconnecter = () => {
     logout();
     navigate("/login", { replace: true });
+  };
+
+  // Entrée qui ouvre un onglet (« /projets?onglet=projets ») : active seulement sur cet onglet.
+  const actif = (path, isActive) => {
+    if (!path.includes("?") || !isActive) return isActive;
+    const attendu = new URLSearchParams(path.split("?")[1]).get("onglet");
+    const courant = new URLSearchParams(location.search).get("onglet") ?? "programmes";
+    return attendu === courant;
   };
 
   const libelleRole = roles.map((r) => LIBELLES_ROLES[r]).filter(Boolean).join(", ");
@@ -70,19 +79,20 @@ export default function AppLayout() {
                   {section.titre}
                 </p>
               )}
-              {section.items.map(({ label, path, icon: Icon, exact }) => (
+              {section.items.map(({ label, path, icon: Icon, exact, compteur }) => (
                 <NavLink
                   key={path}
                   to={path}
                   end={exact}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
-                      isActive ? "bg-primary text-white" : "hover:bg-white/5 hover:text-white"
+                      actif(path, isActive) ? "bg-primary text-white" : "hover:bg-white/5 hover:text-white"
                     }`
                   }
                 >
                   <Icon size={16} className="shrink-0" />
                   <span className="truncate">{label}</span>
+                  {compteur && <CompteurMenu cle={compteur} />}
                 </NavLink>
               ))}
             </div>
