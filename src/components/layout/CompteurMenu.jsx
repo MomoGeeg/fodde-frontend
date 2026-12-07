@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { rapportsBailleursApi } from "@/api/rapportsBailleurs";
+import { useAValider } from "@/api/circuits";
 import { useValidationsRAF } from "@/api/validationsRAF";
 
 /** Rapports aux bailleurs à produire dont l'échéance tombe dans les 30 jours ou est dépassée. */
@@ -20,7 +21,7 @@ function useRapportsAProduire() {
 function Pastille({ nombre }) {
   if (!nombre) return null;
   return (
-    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c9932a] px-1.5 text-[11px] font-bold text-[#1a1a1a] tabular-nums">
+    <span className="ml-auto rounded-[10px] bg-[#c9932a] px-2 py-0.5 text-[11px] font-bold leading-4 text-[#1a1a1a] tabular-nums">
       {nombre}
     </span>
   );
@@ -31,6 +32,12 @@ function CompteurValidations() {
   return <Pastille nombre={data.length} />;
 }
 
+/** Ce qui attend l'utilisateur d'après le moteur des circuits, tous types confondus. */
+function CompteurAValider() {
+  const { data = [] } = useAValider();
+  return <Pastille nombre={data.length} />;
+}
+
 function CompteurRapports() {
   const { data = [] } = useRapportsAProduire();
   return <Pastille nombre={data.length} />;
@@ -38,6 +45,7 @@ function CompteurRapports() {
 
 /** Compteur affiché à droite d'une entrée du menu (`compteur` de l'entrée). */
 export default function CompteurMenu({ cle }) {
+  if (cle === "aValider") return <CompteurAValider />;
   if (cle === "validationsRAF") return <CompteurValidations />;
   if (cle === "rapportsAProduire") return <CompteurRapports />;
   return null;
