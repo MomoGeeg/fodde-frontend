@@ -170,7 +170,15 @@ function dateDuJour() {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
+/** L'espace RAF a sa page d'accueil propre (maquette) ; les autres rôles gardent l'accueil commun. */
 export default function AccueilPage() {
+  const { user } = useAuthStore();
+  const roles = user?.roles ?? [];
+  const estRAF = aAcces(roles, [R.RAF]) && !aAcces(roles, [R.SE, R.RP]);
+  return estRAF ? <TableauDeBordRAF /> : <AccueilCommun />;
+}
+
+function AccueilCommun() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
 
@@ -261,9 +269,6 @@ export default function AccueilPage() {
 
       {estSE && <TableauDeBordSE />}
       {estRP && <TableauDeBordRP blocDemandes={mesDemandesBloc} />}
-      {estRAF && (
-        <TableauDeBordRAF aTraiter={aTraiter.data ?? []} chargeATraiter={aTraiter.isLoading} blocDemandes={mesDemandesBloc} />
-      )}
       {estRH && <TableauDeBordRH />}
       {terrain && <TableauDeBordTerrain />}
 
