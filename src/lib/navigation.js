@@ -57,7 +57,8 @@ export const ACCES = {
   saisieDepenses: [R.COMPTABLE, R.RAF],
   budgetsProjets: [R.COMPTABLE, R.RAF, R.SE, R.RP],
   budgetAnnuel: [R.RAF, R.SE],
-  rh: [R.RH, R.SE],
+  /** La RAF exerce aussi la fonction RH. */
+  rh: [R.RH, R.RAF, R.SE],
   employes: [R.RH, R.SE, R.RAF, R.RP],
   /** Toutes les demandes à valider par le RAF, au même endroit. */
   validations: [R.RAF],
@@ -219,6 +220,7 @@ const NAVIGATION_RAF = [
     items: [
       { label: "Validations", path: "/validations", icon: Check, compteur: "validationsRAF" },
       { label: "Missions", path: "/missions", icon: Send },
+      { label: "Congés", path: "/conges", icon: CalendarDays },
     ],
   },
   {
@@ -226,10 +228,18 @@ const NAVIGATION_RAF = [
     items: [{ label: "Rapports bailleurs", path: "/rapports-bailleurs", icon: FileText, compteur: "rapportsAProduire" }],
   },
   {
+    titre: "Ressources humaines",
+    items: [
+      { label: "Employés", path: "/rh/employes", icon: Users },
+      { label: "Évaluations", path: "/rh/evaluations", icon: Star },
+      { label: "Alertes RH", path: "/rh/alertes", icon: TriangleAlert },
+      { label: "Équipes projets", path: "/rh/equipes", icon: FolderKanban },
+    ],
+  },
+  {
     titre: "Administration",
     items: [
       { label: "Comptabilité", path: "/finances/depenses", icon: Receipt },
-      { label: "Ressources humaines", path: "/rh/employes", icon: Users },
       { label: "Logistique", path: "/logistique", icon: Truck },
       { label: "Documents", path: "/documents", icon: FileArchive, exact: true },
     ],

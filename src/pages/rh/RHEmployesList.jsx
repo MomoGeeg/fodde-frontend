@@ -115,7 +115,7 @@ export default function RHEmployesList() {
     [fetchedEmployes],
   );
 
-  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_ADMIN"].includes(r));
+  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_RAF", "ROLE_ADMIN"].includes(r));
   const isSE = user?.roles?.includes("ROLE_SE");
   const isRP = user?.roles?.includes("ROLE_RESPONSABLE_PROGRAMMES");
   const isRAF = user?.roles?.includes("ROLE_RAF");

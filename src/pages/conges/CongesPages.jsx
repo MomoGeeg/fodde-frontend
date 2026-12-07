@@ -6,6 +6,7 @@ import {
   actionsConge,
   creerConge,
   estATraiter,
+  GESTION_RH,
   useConges,
   useEmployesActifs,
   useMaFiche,
@@ -36,7 +37,8 @@ export function CongesPage() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
   const { data, isLoading, isError } = useConges();
-  const aTraiter = useCallback((c) => estATraiter(c, user?.roles ?? []), [user]);
+  const { data: maFiche } = useMaFiche();
+  const aTraiter = useCallback((c) => estATraiter(c, user?.roles ?? [], maFiche?.id ?? null), [user, maFiche]);
   const voitTout = aAcces(roles, VOIT_TOUS_LES_CONGES);
   return (
     <div className="space-y-4">
@@ -120,7 +122,7 @@ export function CongeFormPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
-  const estRH = aAcces(user?.roles ?? [], [R.RH]);
+  const estRH = aAcces(user?.roles ?? [], GESTION_RH);
   const { data: employes = [] } = useEmployesActifs({ enabled: estRH });
   const { data: maFiche } = useMaFiche();
   // employeId vide = pour soi-même

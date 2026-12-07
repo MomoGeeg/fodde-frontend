@@ -46,9 +46,15 @@ async function chargerATraiter(roles, userId) {
           "/missions",
         ),
       ),
-      liste("/api/conges/en-attente").then((c) =>
-        ajouter("Congés à approuver", c.filter((x) => x.statut === "VALIDE_RH").length, "/conges"),
-      ),
+      // La RAF fait aussi l'étape RH ; ses propres congés ne lui sont pas soumis.
+      Promise.all([liste("/api/conges/en-attente"), liste("/api/employes")]).then(([c, employes]) => {
+        const mesFiches = new Set(employes.filter((e) => e.userId === userId).map((e) => e.id));
+        ajouter(
+          "Congés à approuver",
+          c.filter((x) => ["EN_ATTENTE", "VALIDE_RH"].includes(x.statut) && !mesFiches.has(x.employeId)).length,
+          "/conges",
+        );
+      }),
     );
   }
 

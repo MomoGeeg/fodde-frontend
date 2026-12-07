@@ -287,7 +287,7 @@ function EvaluationFormModal({ evaluation, onClose }) {
 // ══════════════════════════════════════════════════════════
 export default function RHEvaluations() {
   const { user } = useAuthStore();
-  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_ADMIN"].includes(r));
+  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_RAF", "ROLE_ADMIN"].includes(r));
 
   const { data: allEvaluations = [] } = useEvaluations();
 
@@ -310,7 +310,7 @@ export default function RHEvaluations() {
   });
 
   return (
-    <RoleGate allowedRoles={["ROLE_RH", "ROLE_SE", "ROLE_ADMIN"]}>
+    <RoleGate allowedRoles={["ROLE_RH", "ROLE_RAF", "ROLE_SE", "ROLE_ADMIN"]}>
       <div className="space-y-6">
         {/* En-tête */}
         <div className="flex items-center justify-between">

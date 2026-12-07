@@ -2,6 +2,7 @@
 import api from "@/api/axios";
 import { useQuery } from "@tanstack/react-query";
 import { TYPES_CONGE } from "@/api/conges";
+import useAuthStore from "@/stores/auth.store";
 
 const liste = (url) =>
   api
@@ -34,6 +35,8 @@ async function charger() {
     liste("/api/employes"),
     liste("/api/programmes"),
   ]);
+  const moi = useAuthStore.getState().user?.id;
+  const mesFiches = new Set(employes.filter((e) => moi && e.userId === moi).map((e) => e.id));
   const nomEmploye = Object.fromEntries(employes.map((e) => [e.id, `${e.prenom ?? ""} ${e.nom ?? ""}`.trim()]));
   const lignes = [
     ...[...soumises, ...verifiees].map((d) => ({
@@ -76,8 +79,9 @@ async function charger() {
         date: a.createdAt,
         lien: `/acquisitions/${a.id}`,
       })),
+    // La RAF fait aussi l'étape RH ; jamais ses propres congés.
     ...conges
-      .filter((c) => c.statut === "VALIDE_RH")
+      .filter((c) => ["EN_ATTENTE", "VALIDE_RH"].includes(c.statut) && !mesFiches.has(c.employeId))
       .map((c) => ({
         cle: `con-${c.id}`,
         type: "CONGE",
