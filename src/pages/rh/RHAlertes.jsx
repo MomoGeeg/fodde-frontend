@@ -307,7 +307,7 @@ export default function RHAlertes() {
   ];
 
   return (
-    <RoleGate allowedRoles={["ROLE_RH", "ROLE_SE", "ROLE_ADMIN"]}>
+    <RoleGate allowedRoles={["ROLE_RH", "ROLE_RAF", "ROLE_SE", "ROLE_ADMIN"]}>
       <div className="space-y-6">
         {/* En-tête */}
         <div>

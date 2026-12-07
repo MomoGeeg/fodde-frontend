@@ -8,7 +8,7 @@ export default function RHEquipesProjets() {
   const { data: projets = [], isLoading } = useProjetsLances();
 
   return (
-    <RoleGate allowedRoles={["ROLE_RH"]}>
+    <RoleGate allowedRoles={["ROLE_RH", "ROLE_RAF"]}>
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-gray-900">Équipes des projets</h1>
 

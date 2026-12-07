@@ -31,6 +31,9 @@ export const TYPES_CONGE = {
 /** Rôles qui voient les congés de tout le monde ; les autres voient les leurs. */
 export const VOIT_TOUS_LES_CONGES = [R.RH, R.RAF, R.SE, R.RP];
 
+/** Rôles qui font l'étape RH des congés : la RAF exerce aussi la fonction RH. */
+export const GESTION_RH = [R.RH, R.RAF, R.ADMIN];
+
 const tableau = (r) => (Array.isArray(r.data) ? r.data : []);
 
 /**
@@ -105,8 +108,9 @@ export const ETAPES_CONGE = [
 ];
 
 /** Demande qui attend l'utilisateur : les RH à la première étape, le RAF à la seconde. */
-export const estATraiter = (c, roles) =>
-  (aAcces(roles, [R.RH]) && c.statut === "EN_ATTENTE") || (aAcces(roles, [R.RAF]) && c.statut === "VALIDE_RH");
+export const estATraiter = (c, roles, monEmployeId = null) =>
+  c.employeId !== monEmployeId &&
+  ((aAcces(roles, GESTION_RH) && c.statut === "EN_ATTENTE") || (aAcces(roles, [R.RAF]) && c.statut === "VALIDE_RH"));
 
 const rejet = (c) => ({
   cle: "rejeter",
@@ -123,7 +127,7 @@ const rejet = (c) => ({
 /** Actions possibles ; `estMoi` = la demande concerne la personne connectée. */
 export function actionsConge(c, roles, estMoi = false) {
   const actions = [];
-  if (aAcces(roles, [R.RH]) && c.statut === "EN_ATTENTE") {
+  if (!estMoi && aAcces(roles, GESTION_RH) && c.statut === "EN_ATTENTE") {
     actions.push(
       {
         cle: "valider-rh",
@@ -138,7 +142,7 @@ export function actionsConge(c, roles, estMoi = false) {
       rejet(c),
     );
   }
-  if (aAcces(roles, [R.RAF]) && c.statut === "VALIDE_RH") {
+  if (!estMoi && aAcces(roles, [R.RAF]) && c.statut === "VALIDE_RH") {
     actions.push(
       {
         cle: "approuver",
@@ -153,7 +157,7 @@ export function actionsConge(c, roles, estMoi = false) {
       rejet(c),
     );
   }
-  if ((estMoi || aAcces(roles, [R.RH])) && ["EN_ATTENTE", "VALIDE_RH"].includes(c.statut)) {
+  if ((estMoi || aAcces(roles, GESTION_RH)) && ["EN_ATTENTE", "VALIDE_RH"].includes(c.statut)) {
     actions.push({
       cle: "annuler",
       label: "Annuler la demande",

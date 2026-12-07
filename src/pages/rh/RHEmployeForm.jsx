@@ -86,7 +86,7 @@ export default function RHEmployeForm() {
   const retour = () =>
     window.history.state?.idx > 0 ? navigate(-1) : retour();
 
-  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_ADMIN"].includes(r));
+  const isRH = user?.roles?.some((r) => ["ROLE_RH", "ROLE_RAF", "ROLE_ADMIN"].includes(r));
   const isSE = user?.roles?.includes("ROLE_SE");
   const canSeeSalaire = isRH || isSE;
 
@@ -327,7 +327,7 @@ export default function RHEmployeForm() {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   return (
-    <RoleGate allowedRoles={["ROLE_RH", "ROLE_ADMIN"]}>
+    <RoleGate allowedRoles={["ROLE_RH", "ROLE_RAF", "ROLE_ADMIN"]}>
       <div className="space-y-6">
         {/* En-tête */}
         <div className="flex items-center gap-4">

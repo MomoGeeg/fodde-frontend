@@ -55,7 +55,7 @@ export default function RHEquipeProjet() {
   };
 
   return (
-    <RoleGate allowedRoles={["ROLE_RH"]}>
+    <RoleGate allowedRoles={["ROLE_RH", "ROLE_RAF"]}>
       <div className="space-y-6">
         <div className="flex items-center gap-4">
           <button
