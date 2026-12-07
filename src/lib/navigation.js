@@ -1,5 +1,8 @@
 import {
+  CircleDollarSign,
+  File,
   Handshake,
+  Settings,
   CalendarDays,
   CheckSquare,
   ClipboardList,
@@ -202,49 +205,51 @@ const NAVIGATION_SE = [
  * Menu du responsable des programmes : ce qu'il pilote (programmes, projets, budget,
  * résultats). Ni RH, ni logistique, ni outils du suivi-évaluation.
  */
-// Menu propre au RAF (maquette « Espace RAF ») : Trésorerie et Paramètres n'y figurent pas tant que
-// ces pages n'existent pas. Comptabilité ouvre la liste des dépenses (décaissements).
+// Menu propre au RAF (maquette « Espace RAF », 07/12/2026). La RAF fait aussi la RH ; la logistique
+// est un service à part. Pas d'entrée Programmes, Projets ni Comptabilité : la fiche d'un programme
+// ou d'un projet s'ouvre depuis le Suivi budgétaire. `prete: false` = page pas encore construite :
+// l'entrée est masquée (et sa section si elle n'a plus rien). `espace` = groupe sans titre.
 const NAVIGATION_RAF = [
-  { items: [entree("/")] },
-  {
-    titre: "Projets et budgets",
-    items: [
-      { label: "Programmes", path: "/projets?onglet=programmes", icon: Layers },
-      { label: "Projets", path: "/projets?onglet=projets", icon: FolderKanban },
-      { label: "Suivi budgétaire", path: "/finances/budgets", icon: PieChart },
-      { label: "Bailleurs", path: "/bailleurs", icon: Users },
-    ],
-  },
+  { items: [{ label: "Accueil", path: "/", icon: Home, exact: true }] },
   {
     titre: "Demandes",
     items: [
-      { label: "Validations", path: "/validations", icon: Check, compteur: "validationsRAF" },
-      { label: "Missions", path: "/missions", icon: Send },
-      { label: "Congés", path: "/conges", icon: CalendarDays },
+      { label: "À valider", path: "/validations", icon: Check, compteur: "aValider" },
+      { label: "Mes demandes", path: "/mes-demandes", icon: Send },
     ],
   },
   {
-    titre: "Rapports",
-    items: [{ label: "Rapports bailleurs", path: "/rapports-bailleurs", icon: FileText, compteur: "rapportsAProduire" }],
+    titre: "Finances",
+    items: [
+      { label: "Suivi budgétaire", path: "/finances/budgets", icon: PieChart },
+      { label: "Avances à justifier", path: "/finances/avances", icon: CircleDollarSign, prete: false },
+      { label: "Trésorerie", path: "/raf/tresorerie", icon: Landmark, prete: false },
+      { label: "Bailleurs et conventions", path: "/bailleurs", icon: Users },
+    ],
   },
   {
     titre: "Ressources humaines",
     items: [
       { label: "Employés", path: "/rh/employes", icon: Users },
+      { label: "Équipes projets", path: "/rh/equipes", icon: Layers },
+      { label: "Congés", path: "/conges", icon: CalendarDays },
       { label: "Évaluations", path: "/rh/evaluations", icon: Star },
-      { label: "Alertes RH", path: "/rh/alertes", icon: TriangleAlert },
-      { label: "Équipes projets", path: "/rh/equipes", icon: FolderKanban },
     ],
   },
   {
-    titre: "Administration",
+    espace: true,
     items: [
-      { label: "Comptabilité", path: "/finances/depenses", icon: Receipt },
-      { label: "Logistique", path: "/logistique", icon: Truck },
-      { label: "Documents", path: "/documents", icon: FileArchive, exact: true },
+      { label: "Documents", path: "/documents", icon: File, exact: true },
+      { label: "Paramètres", path: "/raf/parametres", icon: Settings, prete: false },
     ],
   },
 ];
+
+/** Menu sans les entrées dont la page n'existe pas encore, ni les sections devenues vides. */
+const sansPagesAbsentes = (menu) =>
+  menu
+    .map((section) => ({ ...section, items: section.items.filter((item) => item.prete !== false) }))
+    .filter((section) => section.items.length > 0);
 
 /** Vrai pour le RAF sans rôle de direction, de programmes ni d'administration : il a son menu fixe. */
 export const estRAFSeul = (userRoles = []) =>
@@ -326,7 +331,7 @@ export function menuPour(userRoles = []) {
   if (aAcces(userRoles, [R.RP]) && !aAcces(userRoles, [R.SE, R.RAF, R.RH, R.COMPTABLE, R.LOG, R.ADMIN])) {
     return NAVIGATION_RP;
   }
-  if (estRAFSeul(userRoles)) return NAVIGATION_RAF;
+  if (estRAFSeul(userRoles)) return sansPagesAbsentes(NAVIGATION_RAF);
   const menu = NAVIGATION.map((section) => ({
     ...section,
     items: section.items.filter((item) => dansMenu(userRoles, item)),
@@ -348,7 +353,7 @@ function regrouperApresDemandes(menu) {
 /** Libellé de la page courante (entrée de menu la plus précise qui correspond). */
 export function titrePage(pathname) {
   let meilleur = null;
-  for (const section of [...NAVIGATION, ...NAVIGATION_RAF.slice(2)]) {
+  for (const section of [...NAVIGATION, ...sansPagesAbsentes(NAVIGATION_RAF).slice(1)]) {
     for (const item of section.items) {
       const chemin = item.path.split("?")[0];
       const correspond = chemin === "/" ? pathname === "/" : pathname === chemin || pathname.startsWith(chemin + "/");

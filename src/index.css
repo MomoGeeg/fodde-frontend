@@ -1,4 +1,5 @@
 @import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
 @theme {
@@ -18,6 +19,7 @@
   --color-danger: #dc2626;
   --color-info: #2563eb;
   --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --font-inter: "Inter Variable", Inter, system-ui, sans-serif;
 
   /* Base des tableaux de bord : encre, fond de page, filets, et deux teintes du terrain. */
   --color-encre: #1e2a1f;
@@ -37,6 +39,12 @@
 
 * {
   font-family: "Public Sans Variable", system-ui, sans-serif;
+}
+
+/* Menu de la RAF (maquette) : Inter, plus fort que la règle « * » ci-dessus. */
+.font-inter,
+.font-inter * {
+  font-family: var(--font-inter);
 }
 
 body {
