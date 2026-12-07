@@ -65,7 +65,7 @@ const COULEURS_COMPTES = [C.vert, C.noir, C.bleuGris, C.moutarde];
 const nombre = (n, decimales = 0) =>
   new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
     .format(n)
-    .replace(/[  ]/g, " ");
+    .replace(/\s/g, " ");
 /** « 86,4 M » */
 const millions = (v) => (v == null ? TIRET : `${nombre(Number(v) / 1_000_000, 1)} M`);
 /** « 50 000 F » */
@@ -198,7 +198,7 @@ function CartesKpi({ data, periode }) {
   const t = data?.tresorerie;
   const libellePeriode = PERIODES.find((p) => p.cle === periode).carte;
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1200px]:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-4">
       <Kpi
         libelle="Trésorerie disponible"
         valeur={millions(t?.disponible)}
@@ -790,15 +790,15 @@ export default function TableauDeBordRAF() {
     <div className="font-inter -m-4 min-h-full space-y-4 bg-[#f5f6f8] p-4 text-[#1c2433] lg:-m-6 lg:p-6">
       <EnTete periode={periode} setPeriode={setPeriode} />
       <CartesKpi data={data} periode={periode} />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1200px]:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-[3fr_2fr]">
         <AValider demandes={demandes} chargement={aValider.isLoading} />
         <Alertes alertes={data?.alertes} />
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2">
         <Consommation lignes={budgets.data ?? []} chargement={budgets.isLoading} />
         <DepensesMensuelles data={data} periode={periode} />
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1200px]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
         <FondsParBailleur fonds={data?.fondsParBailleur} />
         <RessourcesHumaines effectif={data?.effectif} />
         <TresorerieParCompte tresorerie={data?.tresorerie} />
