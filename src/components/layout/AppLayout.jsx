@@ -162,7 +162,7 @@ export default function AppLayout() {
 
       {/* ── Contenu ───────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col print:block">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6">
+        <header className={`flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6 ${estRAFSeul(roles) && location.pathname === "/" ? "lg:hidden" : ""}`}>
           <button
             className="rounded p-1.5 text-gray-600 hover:bg-gray-100 lg:hidden"
             onClick={() => setMenuOuvert(true)}
