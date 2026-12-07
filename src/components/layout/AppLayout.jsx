@@ -28,27 +28,27 @@ const STYLE_COMMUN = {
   deconnexion: "rounded p-1.5 text-gray-400 hover:bg-white/5 hover:text-white",
 };
 
-/** Menu de la RAF selon sa maquette (07/12/2026). */
+/** Menu de la RAF selon sa maquette (07/12/2026), resserré pour tenir sans défiler sur un portable. */
 const STYLE_MAQUETTE = {
   aside: "w-[268px] bg-[#1a1a1a] font-inter text-[#e5e7eb]",
-  entete: "border-b border-[#2b2b2b] px-5 py-[18px]",
+  entete: "border-b border-[#2b2b2b] px-5 py-3.5",
   marque: "gap-3",
-  logo: "h-9 w-9 rounded-[6px] bg-white object-contain",
-  nomOng: "text-[17px] font-bold text-white",
-  nav: "flex flex-col px-3 py-[14px]",
+  logo: "h-8 w-8 rounded-[6px] bg-white object-contain",
+  nomOng: "text-base font-bold text-white",
+  nav: "flex flex-col px-3 py-2.5 [@media(max-height:760px)]:py-1.5",
   section: "flex flex-col gap-0.5",
-  titreSection: "px-3 pb-1.5 pt-4 text-[11px] font-medium uppercase tracking-[.08em] text-[#8b9099]",
-  entree: "flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-[15px] transition-colors",
+  titreSection: "px-3 pb-1 pt-3 text-[10.5px] font-medium uppercase tracking-[.08em] text-[#8b9099] [@media(max-height:760px)]:pt-2",
+  entree: "flex min-h-9 items-center gap-3 rounded-lg px-3.5 text-sm transition-colors [@media(max-height:760px)]:min-h-8",
   actif: "bg-[#4a7c2f] font-semibold text-white",
   inactif: "font-medium text-[#e5e7eb] hover:bg-white/5",
-  icone: 18,
+  icone: 17,
   trait: 1.8,
-  pied: "border-t border-[#2b2b2b] px-5 py-4",
+  pied: "border-t border-[#2b2b2b] px-5 py-3",
   piedInterieur: "",
-  avatar: "h-10 w-10 bg-[#4a7c2f] text-sm font-semibold",
-  nom: "text-sm font-semibold text-white",
-  fonction: "text-xs text-[#9ca3af]",
-  deconnexion: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white",
+  avatar: "h-9 w-9 bg-[#4a7c2f] text-[13px] font-semibold",
+  nom: "text-[13px] font-semibold text-white",
+  fonction: "text-[11px] text-[#9ca3af]",
+  deconnexion: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white",
 };
 
 /**
@@ -123,7 +123,7 @@ export default function AppLayout() {
           {sections.map((section, i) => (
             <div key={section.titre ?? i} className={section.separe ? "mb-3 border-t border-white/10 pt-3" : m.section}>
               {section.titre && <p className={m.titreSection}>{section.titre}</p>}
-              {section.espace && <div className="h-[22px]" aria-hidden="true" />}
+              {section.espace && <div className="mx-3 my-2.5 border-t border-[#2b2b2b]" role="separator" />}
               {section.items.map(({ label, path, icon: Icon, exact, compteur }) => (
                 <NavLink
                   key={path}
@@ -154,7 +154,7 @@ export default function AppLayout() {
               </p>
             </div>
             <button onClick={seDeconnecter} className={m.deconnexion} title="Se déconnecter" aria-label="Se déconnecter">
-              <LogOut size={m.icone === 18 ? 18 : 16} />
+              <LogOut size={m.icone === 17 ? 17 : 16} />
             </button>
           </div>
         </div>
