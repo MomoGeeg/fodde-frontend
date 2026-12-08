@@ -1,6 +1,10 @@
 import { TYPES_VALIDATION, useValidationsRAF } from "@/api/validationsRAF";
 import { ilYA, joursDepuis, montantSA } from "@/lib/sousActivite";
+import api from "@/api/axios";
+import { FenetreRenvoi } from "@/pages/accueil/TableauDeBordRAF";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 const ONGLETS = [{ cle: "TOUTES", label: "Toutes" }, ...TYPES_VALIDATION];
@@ -15,6 +19,17 @@ export default function ValidationsRAF() {
   const [recherche, setRecherche] = useState("");
   const [projet, setProjet] = useState("");
   const { data: toutes = [], isLoading } = useValidationsRAF();
+  const [aRenvoyer, setARenvoyer] = useState(null);
+  const queryClient = useQueryClient();
+  const validation = useMutation({
+    mutationFn: (l) => api.post(`/api/circuits/${l.type}/${l.demandeId}/valider`),
+    onSuccess: () => {
+      toast.success("Étape validée");
+      queryClient.invalidateQueries({ queryKey: ["circuits"] });
+      queryClient.invalidateQueries({ queryKey: ["validations-raf"] });
+    },
+    onError: (e) => toast.error(e.response?.data?.erreur ?? e.response?.data?.message ?? "Validation impossible"),
+  });
 
   const projets = [...new Set(toutes.map((l) => l.projetCode).filter(Boolean))].sort();
   const lignes = toutes
@@ -108,9 +123,13 @@ export default function ValidationsRAF() {
                       </td>
                       <td className="px-4 py-4 text-gray-500">{l.ref ?? "·"}</td>
                       <td className="px-4 py-4">
-                        <button type="button" onClick={() => navigate(l.lien)} className="text-left font-semibold text-primary hover:underline">
-                          {l.intitule}
-                        </button>
+                        {l.lien ? (
+                          <button type="button" onClick={() => navigate(l.lien)} className="text-left font-semibold text-primary hover:underline">
+                            {l.intitule}
+                          </button>
+                        ) : (
+                          <span className="font-semibold text-primary">{l.intitule}</span>
+                        )}
                       </td>
                       <td className="px-4 py-4">
                         <p className="text-gray-900">{l.projetCode ?? "·"}</p>
@@ -120,13 +139,33 @@ export default function ValidationsRAF() {
                       <td className="px-4 py-4 text-right font-semibold text-gray-900">{l.montant === null || l.montant === undefined ? "·" : montantSA(l.montant)}</td>
                       <td className={`px-4 py-4 ${enRetard ? "font-semibold text-red-600" : "text-gray-500"}`}>{l.date ? ilYA(l.date) : "·"}</td>
                       <td className="px-4 py-4">
-                        <button
-                          type="button"
-                          onClick={() => navigate(l.lien)}
-                          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
-                        >
-                          Examiner
-                        </button>
+                        {l.branche ? (
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              disabled={validation.isPending}
+                              onClick={() => validation.mutate(l)}
+                              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                            >
+                              Valider
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setARenvoyer({ type: l.type, demandeId: l.demandeId, detail: l.detail })}
+                              className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-gray-50"
+                            >
+                              Renvoyer
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => navigate(l.lien)}
+                            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                          >
+                            Examiner
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -136,6 +175,7 @@ export default function ValidationsRAF() {
           )}
         </div>
       </div>
+      {aRenvoyer && <FenetreRenvoi demande={aRenvoyer} onFermer={() => setARenvoyer(null)} />}
     </div>
   );
 }

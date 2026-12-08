@@ -16,9 +16,22 @@ export const TYPES_VALIDATION = [
   { cle: "ACQUISITION", label: "Acquisitions" },
   { cle: "CONGE", label: "Congés" },
   { cle: "PROGRAMME", label: "Programmes" },
+  { cle: "SOUS_ACTIVITE", label: "Sous-activités" },
+  { cle: "JUSTIFICATIF", label: "Justificatifs" },
 ];
 
-const LIBELLE_TYPE = { DEPENSE: "Dépense", MISSION: "Mission", ACQUISITION: "Acquisition", CONGE: "Congé", PROGRAMME: "Programme" };
+const LIBELLE_TYPE = {
+  DEPENSE: "Dépense",
+  MISSION: "Mission",
+  ACQUISITION: "Acquisition",
+  CONGE: "Congé",
+  PROGRAMME: "Programme",
+  SOUS_ACTIVITE: "Sous-activité",
+  JUSTIFICATIF: "Justificatif",
+};
+
+/** Circuits branchés sur le moteur : leur liste vient de CircuitValidationService, jamais des anciennes règles. */
+const LIENS_MOTEUR = { SOUS_ACTIVITE: (id) => `/activites/${id}`, JUSTIFICATIF: () => null };
 
 /**
  * Ce qui attend le RAF : dépenses soumises ou vérifiées, missions soumises ou organisées,
@@ -35,6 +48,7 @@ async function charger() {
     liste("/api/employes"),
     liste("/api/programmes"),
   ]);
+  const moteur = await liste("/api/circuits/a-valider/detail");
   const moi = useAuthStore.getState().user?.id;
   const mesFiches = new Set(employes.filter((e) => moi && e.userId === moi).map((e) => e.id));
   const nomEmploye = Object.fromEntries(employes.map((e) => [e.id, `${e.prenom ?? ""} ${e.nom ?? ""}`.trim()]));
@@ -109,6 +123,25 @@ async function charger() {
         lien: `/projets/programmes/${p.id}`,
       })),
   ];
+  // Demandes des circuits branchés sur le moteur (sous-activités, justificatifs) : décidées ici même.
+  for (const d of moteur.filter((m) => m.branche && LIENS_MOTEUR[m.type])) {
+    const x = d.detail ?? {};
+    lignes.push({
+      cle: `moteur-${d.type}-${d.demandeId}`,
+      type: d.type,
+      demandeId: d.demandeId,
+      branche: true,
+      detail: x,
+      ref: x.ref ?? null,
+      intitule: x.objet ?? d.etapeAttendue,
+      projetCode: null,
+      projetDetail: x.projet ?? null,
+      demandeur: [x.demandeur, d.etapeFranchie].filter(Boolean).join(" · ") || null,
+      montant: x.montant ?? null,
+      date: x.recue ?? null,
+      lien: LIENS_MOTEUR[d.type](d.demandeId),
+    });
+  }
   return lignes
     .map((l) => ({ ...l, typeLibelle: LIBELLE_TYPE[l.type] }))
     .sort((x, y) => (x.date ?? "9999").localeCompare(y.date ?? "9999"));
