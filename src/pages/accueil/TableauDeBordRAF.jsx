@@ -231,7 +231,7 @@ function CartesKpi({ data, periode }) {
 
 // ── 3a. À valider ────────────────────────────────────────────────────────────
 
-function FenetreRenvoi({ demande, onFermer }) {
+export function FenetreRenvoi({ demande, onFermer }) {
   const [motif, setMotif] = useState("");
   const queryClient = useQueryClient();
   const renvoi = useMutation({
@@ -239,6 +239,7 @@ function FenetreRenvoi({ demande, onFermer }) {
     onSuccess: () => {
       toast.success("Demande renvoyée");
       queryClient.invalidateQueries({ queryKey: ["circuits"] });
+      queryClient.invalidateQueries({ queryKey: ["validations-raf"] });
       onFermer();
     },
     onError: (e) => toast.error(e.response?.data?.erreur ?? e.response?.data?.message ?? "Renvoi impossible"),
@@ -284,6 +285,7 @@ function AValider({ demandes, chargement }) {
     onSuccess: () => {
       toast.success("Étape validée");
       queryClient.invalidateQueries({ queryKey: ["circuits"] });
+      queryClient.invalidateQueries({ queryKey: ["validations-raf"] });
     },
     onError: (e) => toast.error(e.response?.data?.erreur ?? e.response?.data?.message ?? "Validation impossible"),
   });
