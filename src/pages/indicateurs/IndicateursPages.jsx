@@ -56,9 +56,9 @@ export function IndicateursPage() {
   }, [indicateurs, projetId, recherche, codeProjet]);
 
   const exporter = () => {
-    const titre = projet ? `${projet.code} — ${projet.titre}` : "Tous les projets";
+    const titre = projet ? `${projet.code} - ${projet.titre}` : "Tous les projets";
     telechargerCsv(`Indicateurs_${projet?.code ?? "tous"}_${aujourdhui()}`, [
-      ["ONG FODDE — Suivi des indicateurs"],
+      ["ONG FODDE - Suivi des indicateurs"],
       ["Projet", titre],
       ["Édité le", dateCourte(aujourdhui())],
       [],
@@ -82,9 +82,9 @@ export function IndicateursPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <div className="hidden print:block">
-        <p className="text-sm font-semibold">ONG FODDE — Suivi des indicateurs</p>
+        <p className="text-sm font-semibold">ONG FODDE - Suivi des indicateurs</p>
         <p className="text-xs">
-          {projet ? `${projet.code} — ${projet.titre}` : "Tous les projets"} · édité le {dateCourte(aujourdhui())}
+          {projet ? `${projet.code} - ${projet.titre}` : "Tous les projets"} · édité le {dateCourte(aujourdhui())}
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export function IndicateursPage() {
           <option value="">Tous les projets</option>
           {projets.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.code} — {p.titre}
+              {p.code} - {p.titre}
             </option>
           ))}
         </select>
@@ -164,7 +164,7 @@ export function IndicateursPage() {
                 <tr key={i.id} onClick={() => navigate(`/se/indicateurs/${i.id}`)} className="cursor-pointer hover:bg-gray-50">
                   <td className="px-4 py-2.5">
                     <span className="text-gray-900">
-                      {i.code} — {i.libelle}
+                      {i.code} - {i.libelle}
                     </span>
                     <span className="block text-xs text-gray-500">
                       {NIVEAUX[i.niveau] ?? i.niveau}
@@ -233,7 +233,7 @@ export function IndicateurFichePage() {
   };
 
   const champs = [
-    ["Projet", projet ? `${projet.code} — ${projet.titre}` : null],
+    ["Projet", projet ? `${projet.code} - ${projet.titre}` : null],
     ["Niveau", NIVEAUX[i.niveau] ?? i.niveau],
     ["Type", TYPES[i.type] ?? i.type],
     ["Unité", i.unite],
@@ -293,7 +293,7 @@ export function IndicateurFichePage() {
           {champs.map(([l, v]) => (
             <div key={l}>
               <dt className="text-xs text-gray-500">{l}</dt>
-              <dd className="mt-0.5 text-sm text-gray-900">{v || "—"}</dd>
+              <dd className="mt-0.5 text-sm text-gray-900">{v || "-"}</dd>
             </div>
           ))}
         </dl>
@@ -379,7 +379,7 @@ export function IndicateurFormPage() {
           <option value="">Choisir…</option>
           {projets.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.code} — {p.titre}
+              {p.code} - {p.titre}
             </option>
           ))}
         </select>

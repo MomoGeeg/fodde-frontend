@@ -54,7 +54,7 @@ function StatutBadge({ statut }) {
 }
 
 function formatDate(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleDateString("fr-FR", {
     day: "2-digit",
     month: "long",

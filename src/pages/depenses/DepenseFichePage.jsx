@@ -13,7 +13,7 @@ import PiecesJustificatives from "@/pages/depenses/PiecesJustificatives";
 import useAuthStore from "@/stores/auth.store";
 import { useParams } from "react-router-dom";
 
-const suffixe = (code, libelle) => (code ? `${code}${libelle ? ` — ${libelle}` : ""}` : null);
+const suffixe = (code, libelle) => (code ? `${code}${libelle ? ` - ${libelle}` : ""}` : null);
 
 /** Fiche d'une dépense : informations, circuit de validation, actions possibles. */
 export default function DepenseFichePage() {

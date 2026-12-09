@@ -57,7 +57,7 @@ export default function TableauProjets({ lignesProjets, chargement }) {
                       </Link>
                     </td>
                     <td className="px-4 py-3 text-center tabular-nums text-gray-700">
-                      {l.totalActivites ? `${l.realisees}/${l.totalActivites}` : "—"}
+                      {l.totalActivites ? `${l.realisees}/${l.totalActivites}` : "-"}
                       {l.retards > 0 && <p className="text-xs font-medium text-red-600">{l.retards} en retard</p>}
                     </td>
                     <td className="px-4 py-3">

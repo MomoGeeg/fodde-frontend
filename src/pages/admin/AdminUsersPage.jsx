@@ -77,7 +77,7 @@ function ResetPasswordModal({ user, onClose }) {
           Réinitialiser le mot de passe
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          {user.prenom} {user.nom} — {user.email}
+          {user.prenom} {user.nom} - {user.email}
         </p>
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
@@ -415,7 +415,7 @@ export default function AdminUsersPage() {
                     >
                       {u.derniereConnexion
                         ? new Date(u.derniereConnexion).toLocaleDateString("fr-SN")
-                        : "—"}
+                        : "-"}
                     </button>
                   </td>
                   <td className="px-4 py-3 text-right">

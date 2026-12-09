@@ -1,5 +1,5 @@
 // ============================================================
-// API RAF — appels vers le backend Spring Boot
+// API RAF - appels vers le backend Spring Boot
 // ============================================================
 import api from "@/api/axios";
 import useAuthStore from "@/stores/auth.store";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 const getUserId = () => useAuthStore.getState().user?.id;
 
 
-// ── Hooks — Projets RAF ───────────────────────────────────────────────────────
+// ── Hooks - Projets RAF ───────────────────────────────────────────────────────
 
 export function useProjetsRAF() {
   return useQuery({
@@ -18,7 +18,7 @@ export function useProjetsRAF() {
   });
 }
 
-// ── Hooks — Budgets Annuels ───────────────────────────────────────────────────
+// ── Hooks - Budgets Annuels ───────────────────────────────────────────────────
 
 export function useBudgetsAnnuels() {
   return useQuery({
@@ -59,7 +59,7 @@ export function useActiverBudgetAnnuel() {
   });
 }
 
-// ── Hooks — Allocations Projets ───────────────────────────────────────────────
+// ── Hooks - Allocations Projets ───────────────────────────────────────────────
 
 export function useAllocations(budgetAnnuelId) {
   return useQuery({

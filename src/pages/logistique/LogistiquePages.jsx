@@ -39,9 +39,9 @@ import { toast } from "sonner";
 
 // ── Petits outils ────────────────────────────────────────────────────────────
 
-const km = (n) => (n == null ? "—" : `${new Intl.NumberFormat("fr-FR").format(n)} km`);
+const km = (n) => (n == null ? "-" : `${new Intl.NumberFormat("fr-FR").format(n)} km`);
 const dateHeure = (d) =>
-  d ? new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }).replace(" ", " à ") : "—";
+  d ? new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }).replace(" ", " à ") : "-";
 const maintenantLocal = () => {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -64,7 +64,7 @@ function Champs({ champs }) {
       {champs.map((c) => (
         <div key={c.libelle}>
           <dt className="text-xs text-gray-500">{c.libelle}</dt>
-          <dd className="mt-0.5 whitespace-pre-line text-sm text-gray-900">{c.valeur || "—"}</dd>
+          <dd className="mt-0.5 whitespace-pre-line text-sm text-gray-900">{c.valeur || "-"}</dd>
         </div>
       ))}
     </dl>
@@ -98,7 +98,7 @@ function Fenetre({ titre, children, onValider, onFermer, libelle = "Enregistrer"
   );
 }
 
-function ChoixPersonne({ valeur, onChange, vide: texteVide = "— Personne —" }) {
+function ChoixPersonne({ valeur, onChange, vide: texteVide = "Personne" }) {
   const { data: personnes = [] } = usePersonnes();
   return (
     <select value={valeur} onChange={onChange} className={CHAMP}>
@@ -116,10 +116,10 @@ function ChoixProjet({ valeur, onChange }) {
   const { data: projets = [] } = useProjets();
   return (
     <select value={valeur} onChange={onChange} className={CHAMP}>
-      <option value="">— Aucun projet —</option>
+      <option value="">Aucun projet</option>
       {projets.map((p) => (
         <option key={p.id} value={p.id}>
-          {p.code} — {p.titre}
+          {p.code} - {p.titre}
         </option>
       ))}
     </select>
@@ -245,7 +245,7 @@ function ListeMateriel({ materiels, isLoading, isError }) {
 
   const exporter = () =>
     telechargerCsv(`inventaire-materiel-${new Date().toISOString().slice(0, 10)}`, [
-      ["Inventaire du matériel — FODDE", `au ${new Date().toLocaleDateString("fr-FR")}`],
+      ["Inventaire du matériel - FODDE", `au ${new Date().toLocaleDateString("fr-FR")}`],
       [],
       ["Code", "Désignation", "Catégorie", "Marque / modèle", "N° de série", "État", "Valeur (F CFA)", "Acquis le", "Projet", "Affecté à", "Localisation"],
       ...affiches.map((m) => [
@@ -292,8 +292,8 @@ function ListeMateriel({ materiels, isLoading, isError }) {
         colonnes={[
           { titre: "Code", rendu: (m) => <span className="font-mono text-xs text-gray-700">{m.codeActif}</span> },
           { titre: "Bien", rendu: (m) => <Cellule principal={m.designation} secondaire={CATEGORIES_MATERIEL[m.categorie]} /> },
-          { titre: "Affecté à", rendu: (m) => <Cellule principal={affecteA(m) ?? "—"} secondaire={m.localisation} /> },
-          { titre: "Valeur", rendu: (m) => (m.valeurAcquisition != null ? <span className="tabular-nums">{montant(m.valeurAcquisition)}</span> : "—") },
+          { titre: "Affecté à", rendu: (m) => <Cellule principal={affecteA(m) ?? "-"} secondaire={m.localisation} /> },
+          { titre: "Valeur", rendu: (m) => (m.valeurAcquisition != null ? <span className="tabular-nums">{montant(m.valeurAcquisition)}</span> : "-") },
           { titre: "État", rendu: (m) => <StatutBadge statut={m.etat} statuts={ETATS} /> },
         ]}
       />
@@ -482,7 +482,7 @@ function FenetreMouvement({ materiel, type, onFermer }) {
 
   return (
     <Fenetre
-      titre={`${type === "INVENTAIRE" ? "Constat d'inventaire" : TYPES_MOUVEMENT[type]} — ${materiel.codeActif}`}
+      titre={`${type === "INVENTAIRE" ? "Constat d'inventaire" : TYPES_MOUVEMENT[type]} - ${materiel.codeActif}`}
       onValider={valider}
       onFermer={onFermer}
       envoi={envoi}
@@ -501,7 +501,7 @@ function FenetreMouvement({ materiel, type, onFermer }) {
       {["RETOUR", "INVENTAIRE"].includes(type) && (
         <Ligne libelle={type === "RETOUR" ? "État au retour" : "État constaté"}>
           <select value={f.etatApres} onChange={maj("etatApres")} className={CHAMP}>
-            <option value="">— Choisir —</option>
+            <option value="">Choisir</option>
             {etatsChoix.map(([k, v]) => (
               <option key={k} value={k}>
                 {v.label}
@@ -622,7 +622,7 @@ export function MaterielFormPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Ligne libelle="Catégorie" erreur={erreurs.categorie}>
           <select value={f.categorie} onChange={maj("categorie")} className={CHAMP}>
-            <option value="">— Choisir —</option>
+            <option value="">Choisir</option>
             {Object.entries(CATEGORIES_MATERIEL).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -708,7 +708,7 @@ function ListeVehicules({ vehicules, isLoading, isError }) {
 
   const exporter = () =>
     telechargerCsv(`parc-vehicules-${new Date().toISOString().slice(0, 10)}`, [
-      ["Parc de véhicules — FODDE", `au ${new Date().toLocaleDateString("fr-FR")}`],
+      ["Parc de véhicules - FODDE", `au ${new Date().toLocaleDateString("fr-FR")}`],
       [],
       ["Immatriculation", "Marque / modèle", "Année", "Carburant", "Kilométrage", "Révision à (km)", "Assurance jusqu'au", "Visite technique", "État", "Projet", "Conducteur habituel", "Alertes"],
       ...affiches.map((v) => [
@@ -745,7 +745,7 @@ function ListeVehicules({ vehicules, isLoading, isError }) {
         colonnes={[
           { titre: "Véhicule", rendu: (v) => <Cellule principal={v.immatriculation} secondaire={v.marqueModele} /> },
           { titre: "Kilométrage", rendu: (v) => <span className="tabular-nums">{km(v.kilometrageActuel)}</span> },
-          { titre: "Conducteur · projet", rendu: (v) => [v.conducteurHabituelNom, v.projetCode].filter(Boolean).join(" · ") || "—" },
+          { titre: "Conducteur · projet", rendu: (v) => [v.conducteurHabituelNom, v.projetCode].filter(Boolean).join(" · ") || "-" },
           { titre: "Alertes", rendu: (v) => <Alertes alertes={v.alertes} /> },
           {
             titre: "État",
@@ -867,14 +867,14 @@ export function VehiculeFichePage() {
                     <td className="py-2 pr-3">
                       <Cellule principal={dateHeure(s.dateDepart)} secondaire={km(s.kmDepart)} />
                     </td>
-                    <td className="py-2 pr-3">{s.conducteurNom ?? "—"}</td>
+                    <td className="py-2 pr-3">{s.conducteurNom ?? "-"}</td>
                     <td className="py-2 pr-3">
                       <Cellule principal={s.destination} secondaire={[s.motif, s.projetCode].filter(Boolean).join(" · ")} />
                     </td>
                     <td className="py-2 pr-3">
                       {s.dateRetour ? <Cellule principal={dateHeure(s.dateRetour)} secondaire={s.etatRetour} /> : <span className="text-blue-700">En cours</span>}
                     </td>
-                    <td className="py-2 text-right tabular-nums">{s.distance != null ? km(s.distance) : "—"}</td>
+                    <td className="py-2 text-right tabular-nums">{s.distance != null ? km(s.distance) : "-"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -927,9 +927,9 @@ function FenetreDepart({ vehicule, onFermer }) {
   };
 
   return (
-    <Fenetre titre={`Nouvelle sortie — ${vehicule.immatriculation}`} onValider={valider} onFermer={onFermer} envoi={envoi}>
+    <Fenetre titre={`Nouvelle sortie - ${vehicule.immatriculation}`} onValider={valider} onFermer={onFermer} envoi={envoi}>
       <Ligne libelle="Conducteur">
-        <ChoixPersonne valeur={f.conducteurId} onChange={maj("conducteurId")} vide="— Choisir —" />
+        <ChoixPersonne valeur={f.conducteurId} onChange={maj("conducteurId")} vide="Choisir" />
       </Ligne>
       <Ligne libelle="Destination">
         <input value={f.destination} onChange={maj("destination")} className={CHAMP} placeholder="Vélingara, Médina Yoro Foulah…" />

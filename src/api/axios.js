@@ -8,7 +8,7 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-// Intercepteur requête — ajouter le token JWT
+// Intercepteur requête - ajouter le token JWT
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("fodde_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Intercepteur réponse — gérer les erreurs globalement
+// Intercepteur réponse - gérer les erreurs globalement
 api.interceptors.response.use(
   (response) => response,
   (error) => {

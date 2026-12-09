@@ -217,7 +217,7 @@ export function messageOrdreMission(m, destinataire) {
   const lignes = [
     `Bonjour ${destinataire},`,
     "",
-    "FODDE — Ordre de mission",
+    "FODDE - Ordre de mission",
     `Destination : ${m.destination}`,
     `Du ${jj(m.dateDebut)} au ${jj(m.dateFin)} (${m.nbJours} jour${m.nbJours > 1 ? "s" : ""})`,
     `Objet : ${m.motif}`,

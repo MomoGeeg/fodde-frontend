@@ -33,7 +33,7 @@ const MOTIFS = {
 
 /** Navigateur et système lisibles à partir du User-Agent. */
 export function appareil(ua) {
-  if (!ua) return "—";
+  if (!ua) return "-";
   const nav = /Edg\//.test(ua)
     ? "Edge"
     : /OPR\/|Opera/.test(ua)
@@ -66,7 +66,7 @@ const memeJour = (a, b) => new Date(a).toDateString() === new Date(b).toDateStri
 
 /** Fin de session : heure seule si le même jour que la connexion, sinon date et heure. */
 function finSession(c) {
-  if (!c.succes) return "—";
+  if (!c.succes) return "-";
   if (!c.finSession) return "Connecté";
   const quand = memeJour(c.dateConnexion, c.finSession) ? heure(c.finSession) : dateHeure(c.finSession);
   return c.typeFin === "EXPIRATION" ? `${quand} (expirée)` : quand;
@@ -326,7 +326,7 @@ export default function AdminConnexionsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-gray-900">{c.nomComplet || "—"}</p>
+                    <p className="font-medium text-gray-900">{c.nomComplet || "-"}</p>
                     <p className="text-xs text-gray-500">{c.email}</p>
                   </td>
                   <td className="px-4 py-3">
@@ -339,7 +339,7 @@ export default function AdminConnexionsPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-gray-600">{c.adresseIp || "—"}</td>
+                  <td className="px-4 py-3 tabular-nums text-gray-600">{c.adresseIp || "-"}</td>
                   <td className="px-4 py-3 text-gray-600">{appareil(c.navigateur)}</td>
                   <td className="px-2 py-3 text-right">
                     <button

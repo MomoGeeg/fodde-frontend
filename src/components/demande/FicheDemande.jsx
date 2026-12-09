@@ -88,7 +88,7 @@ export default function FicheDemande({
             {champs.map((c) => (
               <div key={c.libelle}>
                 <dt className="text-xs text-gray-500">{c.libelle}</dt>
-                <dd className="mt-0.5 whitespace-pre-line text-sm text-gray-900">{c.valeur || "—"}</dd>
+                <dd className="mt-0.5 whitespace-pre-line text-sm text-gray-900">{c.valeur || "-"}</dd>
               </div>
             ))}
           </dl>

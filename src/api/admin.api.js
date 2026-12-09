@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// admin.api.js — API réelle pour la gestion des utilisateurs (ROLE_ADMIN)
+// admin.api.js - API réelle pour la gestion des utilisateurs (ROLE_ADMIN)
 // ─────────────────────────────────────────────────────────────────────────────
 import api from "@/api/axios";
 import { messageErreur } from "@/lib/erreurs";
@@ -83,7 +83,7 @@ export function useDeleteUser() {
   });
 }
 
-/** Reçoit { id, statut } — le nouveau statut à appliquer */
+/** Reçoit { id, statut } - le nouveau statut à appliquer */
 export function useToggleStatutUser() {
   const qc = useQueryClient();
   return useMutation({

@@ -17,7 +17,7 @@ import {
 } from "@/api/rh-data";
 
 // ── Helpers ────────────────────────────────────────────────
-const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "-");
 
 function PriorityBadge({ level }) {
   const cn = {
@@ -86,7 +86,7 @@ function ContratsSection() {
                 {c.prenom} {c.nom}
               </p>
               <p className="text-xs text-gray-400">
-                {c.typeContrat} — fin le {fmtDate(c.dateFinContrat)}
+                {c.typeContrat} - fin le {fmtDate(c.dateFinContrat)}
               </p>
             </div>
           </div>

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tableau de bord de l'espace RAF (maquette du 07/12/2026). Toutes les valeurs
-// viennent de l'API ; une donnée absente s'affiche « — » sans changer la mise en page.
+// viennent de l'API ; une donnée absente s'affiche « - » sans changer la mise en page.
 // « À valider » s'appuie sur le moteur des circuits (jamais sur les règles des services).
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -22,7 +22,7 @@ const C = {
   gris: "#5b6678",
   filet: "#e5e7eb",
 };
-const TIRET = "—";
+const TIRET = "-";
 
 const PERIODES = [
   { cle: "mois", label: "Ce mois", carte: "ce mois" },

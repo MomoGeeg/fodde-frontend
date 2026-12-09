@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 
 /**
- * Modal générique — pattern commun à tous les espaces (RAF, SE, RH…)
+ * Modal générique - pattern commun à tous les espaces (RAF, SE, RH…)
  *
  * Usage :
  *   <Modal title="Mon titre" onClose={handleClose}>
@@ -9,10 +9,10 @@ import { X } from "lucide-react";
  *   </Modal>
  *
  * Props :
- *   title    — string affiché dans le header
- *   onClose  — fonction appelée sur croix ou clic sur le fond
- *   size     — "sm" | "md" (défaut) | "lg"
- *   children — contenu du corps
+ *   title    - string affiché dans le header
+ *   onClose  - fonction appelée sur croix ou clic sur le fond
+ *   size     - "sm" | "md" (défaut) | "lg"
+ *   children - contenu du corps
  */
 const SIZES = {
   sm: "max-w-sm",

@@ -37,7 +37,7 @@ function Badge({ statut }) {
 }
 
 function NoteDisplay({ note }) {
-  if (note == null) return <span className="text-xs text-gray-400">—</span>;
+  if (note == null) return <span className="text-xs text-gray-400">-</span>;
   const color =
     note >= 4
       ? "text-green-700"
@@ -129,7 +129,7 @@ function EvaluationFormModal({ evaluation, onClose }) {
           <h2 className="text-lg font-bold text-gray-900">
             {isNew
               ? "Nouvelle évaluation"
-              : `Évaluation ${evaluation.annee} — ${evaluation.employeNom}`}
+              : `Évaluation ${evaluation.annee} - ${evaluation.employeNom}`}
           </h2>
           <button
             onClick={onClose}
@@ -160,7 +160,7 @@ function EvaluationFormModal({ evaluation, onClose }) {
                   }
                   className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-green-500 focus:outline-none"
                 >
-                  <option value="">— Sélectionner —</option>
+                  <option value="">Sélectionner</option>
                   {allEmployes
                     .filter((e) => e.statut === "ACTIF")
                     .map((emp) => (

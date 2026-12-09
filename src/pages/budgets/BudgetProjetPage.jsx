@@ -68,7 +68,7 @@ export default function BudgetProjetPage() {
   const avecPeriode = !!(du || au);
   const accorde = convention ? nombre(convention.montantAccorde) : 0;
   const titreRapport = convention
-    ? `Rapport financier — ${convention.bailleurNom}${convention.bailleurSigle ? ` (${convention.bailleurSigle})` : ""}`
+    ? `Rapport financier - ${convention.bailleurNom}${convention.bailleurSigle ? ` (${convention.bailleurSigle})` : ""}`
     : "Suivi budgétaire";
 
   const exporter = () => {
@@ -77,8 +77,8 @@ export default function BudgetProjetPage() {
       ? `Rapport_${convention.bailleurSigle || convention.bailleurNom}_${projet.code}_${aujourdhui()}`
       : `Suivi_budgetaire_${projet.code}_${aujourdhui()}`;
     telechargerCsv(nomFichier, [
-      [`ONG FODDE — ${titreRapport}`],
-      ["Projet", `${projet.code} — ${projet.titre}`],
+      [`ONG FODDE - ${titreRapport}`],
+      ["Projet", `${projet.code} - ${projet.titre}`],
       ...(convention
         ? [
             ["Bailleur", convention.bailleurNom],
@@ -128,7 +128,7 @@ export default function BudgetProjetPage() {
     <div className="mx-auto max-w-6xl space-y-4">
       {/* En-tête visible uniquement à l'impression */}
       <div className="hidden print:block">
-        <p className="text-sm font-semibold">ONG FODDE — {titreRapport}</p>
+        <p className="text-sm font-semibold">ONG FODDE - {titreRapport}</p>
         {convention && (
           <p className="text-xs">
             Convention {convention.referenceConvention} · période {libellePeriode(du, au)}
@@ -161,7 +161,7 @@ export default function BudgetProjetPage() {
                 <option value="">Tout le projet</option>
                 {financements.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.bailleurSigle || f.bailleurNom} — {f.referenceConvention}
+                    {f.bailleurSigle || f.bailleurNom} - {f.referenceConvention}
                   </option>
                 ))}
               </select>
@@ -255,7 +255,7 @@ export default function BudgetProjetPage() {
                 <tr key={l.id}>
                   <td className="px-4 py-2.5">
                     <span className="text-gray-900">
-                      {l.code} — {l.intitule}
+                      {l.code} - {l.intitule}
                     </span>
                     <span className="block text-xs text-gray-500">
                       {l.categorie}
@@ -354,7 +354,7 @@ export default function BudgetProjetPage() {
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                 <span>
                   <span className="text-gray-900">
-                    {f.bailleurNom} — {f.referenceConvention}
+                    {f.bailleurNom} - {f.referenceConvention}
                   </span>
                   <span className="block text-xs text-gray-500">
                     {f.dateDebut || f.dateFin ? `${dateCourte(f.dateDebut)} → ${dateCourte(f.dateFin)}` : "Période non précisée"}

@@ -24,7 +24,7 @@ import {
 
 // ── Helpers ────────────────────────────────────────────────
 const fmt = (n) => new Intl.NumberFormat("fr-SN").format(n);
-const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "-");
 
 const STATUT_COLORS = {
   ACTIF: "bg-green-100 text-green-700",
@@ -83,7 +83,7 @@ function InfoRow({ label, value, hidden }) {
       <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide w-40 shrink-0 pt-0.5">
         {label}
       </span>
-      <span className="text-sm text-gray-900">{value || "—"}</span>
+      <span className="text-sm text-gray-900">{value || "-"}</span>
     </div>
   );
 }
@@ -179,7 +179,7 @@ export default function RHEmployeDetail() {
             <Badge statut={employe.statut} colors={STATUT_COLORS} />
             {isParti && (
               <span className="rounded-full bg-gray-100 px-3 py-0.5 text-xs font-medium text-gray-400">
-                Dossier archivé — lecture seule
+                Dossier archivé - lecture seule
               </span>
             )}
           </div>
@@ -439,7 +439,7 @@ export default function RHEmployeDetail() {
             </div>
           </div>
 
-          {/* Bouton nouvelle demande — masqué pour le RP */}
+          {/* Bouton nouvelle demande - masqué pour le RP */}
           {!isParti && !isRP && (
             <button
               onClick={() => navigate("/conges")}
@@ -501,7 +501,7 @@ export default function RHEmployeDetail() {
                         <Badge statut={c.statut} colors={STATUT_CONGE_COLORS} />
                       </td>
                       <td className="px-6 py-4 text-xs text-gray-500">
-                        {c.valideurRH || c.valideurN1 || "—"}
+                        {c.valideurRH || c.valideurN1 || "-"}
                       </td>
                     </tr>
                   ))}
@@ -561,7 +561,7 @@ export default function RHEmployeDetail() {
                             <span className="text-xs text-gray-400">/5</span>
                           </span>
                         ) : (
-                          <span className="text-xs text-gray-400">—</span>
+                          <span className="text-xs text-gray-400">-</span>
                         )}
                       </td>
                       <td className="px-6 py-4">

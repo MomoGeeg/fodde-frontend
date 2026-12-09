@@ -2,7 +2,7 @@ import useAuthStore from "@/stores/auth.store";
 import { Navigate } from "react-router-dom";
 
 /**
- * Garde de rôle — redirige si l'utilisateur n'a pas l'un des rôles requis.
+ * Garde de rôle - redirige si l'utilisateur n'a pas l'un des rôles requis.
  * @param {string[]} allowedRoles - Rôles autorisés (ex: ["ROLE_RAF", "ROLE_SE"])
  * @param {string}   redirectTo   - Chemin de redirection (défaut : "/")
  */
