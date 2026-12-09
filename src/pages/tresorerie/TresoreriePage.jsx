@@ -2,33 +2,27 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMouvementsTresorerie, useTresorerie } from "@/api/tresorerie";
 import { couleurCompte } from "@/lib/comptesTresorerie";
+import { Carte, EnTeteCarte, Legende, Segments } from "./commun";
+import {
+  C,
+  MOIS,
+  MOIS_LONGS,
+  TIRET,
+  francs,
+  graduations,
+  iso,
+  jourMois,
+  majuscule,
+  nombre,
+  plafondAxe,
+  signe,
+} from "@/lib/tresorerieFormats";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Trésorerie de l'espace RAF (maquette du 09/12/2026). Toutes les valeurs viennent
 // de GET /api/tresorerie ; une donnée absente s'affiche « - » sans changer la mise en page.
 // Jamais de numéro de compte : seulement le nom de la banque.
 // ─────────────────────────────────────────────────────────────────────────────
-
-const C = {
-  vert: "#4a7c2f",
-  vertClair: "#6aab3f",
-  vertTexte: "#3d6726",
-  moutarde: "#c9932a",
-  bleuGris: "#3d7a8c",
-  rouge: "#c0392b",
-  rougeTexte: "#a33a2b",
-  noir: "#1a1a1a",
-  encre: "#1c2433",
-  gris: "#5b6678",
-  grille: "#eef1f5",
-  axe: "#9ca3af",
-};
-const TIRET = "-";
-const MOINS = "−";
-const ESPACE = " ";
-const MOIS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
-const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 const TYPES = { COURANT: "Compte courant", PROJET: "Compte projet", CAISSE: "Caisse" };
 const RAPPROCHEMENT = {
@@ -37,36 +31,6 @@ const RAPPROCHEMENT = {
   ECART: { label: "Écart", classe: "font-bold text-[#c0392b]" },
   PIECE_MANQUANTE: { label: "Pièce manquante", classe: "font-bold text-[#c0392b]" },
 };
-
-// ── Formats ──────────────────────────────────────────────────────────────────
-
-const nombre = (n, decimales = 0) =>
-  new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
-    .format(n)
-    .replace(/\s/g, ESPACE);
-/** Montant en francs, chiffres groupés par milliers : 41 200 000 F. */
-const francs = (v) => (v == null ? TIRET : `${nombre(Number(v))}${ESPACE}F`);
-/** Millions avec une décimale : « 86,4 » */
-const m1 = (v) => (v == null ? TIRET : nombre(Number(v) / 1_000_000, 1));
-/** Millions signés : « +2,5 », « −0,9 » */
-const signe = (v) => {
-  const x = Math.round((Number(v) / 1_000_000) * 10) / 10;
-  return `${x < 0 ? MOINS : "+"}${nombre(Math.abs(x), 1)}`;
-};
-const date = (iso) => (iso ? new Date(`${iso}T00:00:00`) : null);
-const jourMois = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : TIRET);
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-/** « 07 - 13 déc. » ; « 28 déc. - 03 janv. » si la semaine change de mois. */
-const libelleSemaine = (debut, fin) => {
-  const a = date(debut);
-  const b = date(fin);
-  if (!a || !b) return TIRET;
-  const j = (d) => String(d.getDate()).padStart(2, "0");
-  return a.getMonth() === b.getMonth()
-    ? `${j(a)} - ${j(b)} ${MOIS_COURTS[b.getMonth()]}`
-    : `${j(a)} ${MOIS_COURTS[a.getMonth()]} - ${j(b)} ${MOIS_COURTS[b.getMonth()]}`;
-};
-const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Périodes de deux mois, la plus récente d'abord : « Novembre - décembre 2026 ». */
 function periodes(aujourdhui = new Date()) {
@@ -86,45 +50,6 @@ function periodes(aujourdhui = new Date()) {
   }
   return liste;
 }
-
-// ── Éléments communs ─────────────────────────────────────────────────────────
-
-function Carte({ className = "", children }) {
-  return <section className={`rounded-xl border border-[#e5e7eb] bg-white p-4 ${className}`}>{children}</section>;
-}
-
-function EnTeteCarte({ titre, children }) {
-  return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 className="text-[17px] font-semibold text-[#1c2433]">{titre}</h2>
-      {children}
-    </div>
-  );
-}
-
-function Legende({ items, className = "" }) {
-  return (
-    <div className={`flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] text-[#5b6678] ${className}`}>
-      {items.map((it) => (
-        <span key={it.label} className="inline-flex items-center gap-1.5">
-          {it.forme === "carre" && <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: it.couleur }} />}
-          {it.forme === "trait" && (
-            <span className="inline-block w-3.5 rounded-full" style={{ background: it.couleur, height: it.epais ? 3 : 2 }} />
-          )}
-          {it.forme === "pointille" && (
-            <svg width="18" height="4" aria-hidden="true">
-              <line x1="0" x2="18" y1="2" y2="2" stroke={it.couleur} strokeWidth="1.5" strokeDasharray="4 3" />
-            </svg>
-          )}
-          {it.label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-const graduations = (haut, pas) => Array.from({ length: Math.floor(haut / pas) + 1 }, (_, i) => i * pas);
-const plafondAxe = (max, minimum, pas) => Math.max(minimum, Math.ceil(max / pas) * pas);
 
 // ── 1. En-tête ───────────────────────────────────────────────────────────────
 
@@ -325,136 +250,10 @@ function EntreesSorties({ flux }) {
   );
 }
 
-// ── 4. Prévision à 30 jours ──────────────────────────────────────────────────
+// ── 4. Mouvements du compte sélectionné ──────────────────────────────────────
 
-function Prevision({ prevision }) {
-  const W = 974;
-  const H = 230;
-  const X0 = 46;
-  const X1 = W - 14;
-  const Y0 = 196;
-  const Y1 = 18;
-  const semaines = prevision?.semaines ?? [];
-  const seuil = prevision?.seuil == null ? null : Number(prevision.seuil) / 1_000_000;
-  const actuel = prevision?.soldeActuel == null ? null : Number(prevision.soldeActuel) / 1_000_000;
-  const points = [actuel, ...semaines.map((s) => (s.solde == null ? null : Number(s.solde) / 1_000_000))];
-  const barres = semaines.map((s) => ({ e: Number(s.entrees ?? 0) / 1_000_000, s: Number(s.sorties ?? 0) / 1_000_000 }));
-  const haut = plafondAxe(Math.max(0, ...points.filter((v) => v != null), ...barres.flatMap((b) => [b.e, b.s]), seuil ?? 0), 150, 50);
-  const n = Math.max(semaines.length, 1);
-  const seg = (X1 - X0) / n;
-  const y = (v) => Y0 - (v / haut) * (Y0 - Y1);
-  const xp = (i) => X0 + 20 + (i * (X1 - X0 - 40)) / n;
-  const larg = 38;
-  const sousSeuil = (v) => seuil != null && v != null && v < seuil;
-  const chemin = points.reduce((d, v, i) => (v == null ? d : `${d}${d ? " L" : "M"}${xp(i).toFixed(1)},${y(v).toFixed(1)}`), "");
-  const resume = semaines
-    .map((s, i) => `${libelleSemaine(s.debut, s.fin)} : entrées ${m1(s.entrees)}, sorties ${m1(s.sorties)}, solde ${points[i + 1] == null ? TIRET : nombre(points[i + 1], 1)}`)
-    .join(" ; ");
-  return (
-    <Carte>
-      <EnTeteCarte titre="Prévision à 30 jours (M FCFA)">
-        <Legende
-          items={[
-            { label: "Entrées attendues", couleur: C.vert, forme: "carre" },
-            { label: "Sorties prévues", couleur: C.rouge, forme: "carre" },
-            { label: "Solde projeté", couleur: C.noir, forme: "trait", epais: true },
-            { label: `Seuil d'alerte · ${seuil == null ? TIRET : `${nombre(seuil, seuil % 1 ? 1 : 0)} M`}`, couleur: C.rouge, forme: "pointille" },
-          ]}
-        />
-      </EnTeteCarte>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full"
-        role="img"
-        aria-label={`Prévision à 30 jours en millions de F CFA, solde actuel ${actuel == null ? TIRET : nombre(actuel, 1)} : ${resume || TIRET}`}
-      >
-        {graduations(haut, 50).map((g) => (
-          <g key={g}>
-            <line x1={X0} x2={X1} y1={y(g)} y2={y(g)} stroke={C.grille} strokeWidth={1} />
-            <text x={X0 - 10} y={y(g) + 4} fontSize={11} fill={C.gris} textAnchor="end">
-              {g}
-            </text>
-          </g>
-        ))}
-        <line x1={X0} x2={X1} y1={Y0} y2={Y0} stroke={C.axe} strokeWidth={1} />
-        {seuil != null && (
-          <line x1={X0} x2={X1} y1={y(seuil)} y2={y(seuil)} stroke={C.rouge} strokeWidth={1.5} strokeDasharray="6 5" />
-        )}
-        {barres.map((b, i) => {
-          const cx = X0 + seg * i + seg / 2;
-          return (
-            <g key={semaines[i].debut}>
-              {b.e > 0 && (
-                <>
-                  <rect x={cx - larg - 4} y={y(b.e)} width={larg} height={Y0 - y(b.e)} rx={3} fill={C.vert} />
-                  <text x={cx - larg / 2 - 4} y={y(b.e) - 6} fontSize={11} fontWeight={700} fill={C.vertTexte} textAnchor="middle">
-                    {signe(b.e * 1_000_000)}
-                  </text>
-                </>
-              )}
-              {b.s > 0 && (
-                <>
-                  <rect x={cx + 4} y={y(b.s)} width={larg} height={Y0 - y(b.s)} rx={3} fill={C.rouge} />
-                  <text x={cx + larg / 2 + 4} y={y(b.s) - 6} fontSize={11} fontWeight={700} fill={C.rougeTexte} textAnchor="middle">
-                    {signe(-b.s * 1_000_000)}
-                  </text>
-                </>
-              )}
-              <text x={cx} y={Y0 + 22} fontSize={12} fill={C.gris} textAnchor="middle">
-                {libelleSemaine(semaines[i].debut, semaines[i].fin)}
-              </text>
-            </g>
-          );
-        })}
-        <path d={chemin} fill="none" stroke={C.noir} strokeWidth={2.5} strokeLinejoin="round" />
-        {points.map((v, i) =>
-          v == null ? null : (
-            <g key={i}>
-              <circle cx={xp(i)} cy={y(v)} r={4.5} fill={C.noir} />
-              <text
-                x={xp(i)}
-                y={y(v) - 10}
-                fontSize={12}
-                fontWeight={700}
-                fill={sousSeuil(v) ? C.rouge : C.noir}
-                textAnchor="middle"
-              >
-                {nombre(v, 1)}
-              </text>
-            </g>
-          ),
-        )}
-        {semaines.length === 0 && (
-          <text x={(X0 + X1) / 2} y={(Y0 + Y1) / 2} fontSize={12} fill={C.gris} textAnchor="middle">
-            {TIRET}
-          </text>
-        )}
-      </svg>
-    </Carte>
-  );
-}
-
-// ── 5. Mouvements du compte sélectionné ──────────────────────────────────────
-
-function Segments({ options, valeur, changer, libelle }) {
-  return (
-    <div role="group" aria-label={libelle} className="inline-flex h-[34px] overflow-hidden rounded-lg border border-[#d6dce5]">
-      {options.map((o, i) => (
-        <button
-          key={o.cle}
-          type="button"
-          onClick={() => changer(o.cle)}
-          aria-pressed={valeur === o.cle}
-          className={`px-3 text-sm ${i ? "border-l border-[#d6dce5]" : ""} ${
-            valeur === o.cle ? "bg-[#1a1a1a] font-bold text-white" : "bg-white text-[#1c2433] hover:bg-[#f5f6f8]"
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
+const FILTRE_SENS = { tous: undefined, entrees: "ENTREES", sorties: "SORTIES" };
+const FILTRE_RAPPROCHEMENT = { tous: undefined, oui: "RAPPROCHES", non: "NON_RAPPROCHES" };
 
 function Mouvements({ compte }) {
   const liste = useMemo(() => periodes(), []);
@@ -462,12 +261,8 @@ function Mouvements({ compte }) {
   const [sens, setSens] = useState("tous");
   const [rapproche, setRapproche] = useState("tous");
   const p = liste.find((x) => x.cle === periode) ?? liste[0];
-  const { data, isLoading } = useMouvementsTresorerie(compte?.id, p.du, p.au);
-  const lignes = (data ?? []).filter(
-    (m) =>
-      (sens === "tous" || (sens === "entrees" ? m.entree != null : m.sortie != null)) &&
-      (rapproche === "tous" || (rapproche === "oui" ? m.statut === "RAPPROCHE" : m.statut !== "RAPPROCHE")),
-  );
+  const { data, isLoading } = useMouvementsTresorerie(compte?.id, p.du, p.au, FILTRE_SENS[sens], FILTRE_RAPPROCHEMENT[rapproche]);
+  const lignes = data ?? [];
   const nomCompte = compte ? (compte.banque ? `${compte.nom} · ${compte.banque}` : compte.nom) : TIRET;
   return (
     <Carte>
@@ -573,7 +368,6 @@ export default function TresoreriePage() {
         <EvolutionSolde comptes={comptes} evolution={data?.evolution ?? vide} />
         <EntreesSorties flux={data?.flux ?? fluxVide} />
       </div>
-      <Prevision prevision={data?.prevision} />
       <Mouvements compte={compte} />
     </div>
   );

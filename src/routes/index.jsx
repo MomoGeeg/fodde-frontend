@@ -13,6 +13,7 @@ import ActivitesList from "@/pages/activites/ActivitesList";
 import AValiderRP from "@/pages/validations/AValiderRP";
 import ValidationsRAF from "@/pages/validations/ValidationsRAF";
 import TresoreriePage from "@/pages/tresorerie/TresoreriePage";
+import PlanTresoreriePage from "@/pages/tresorerie/PlanTresoreriePage";
 import MesDemandes from "@/pages/demandes/MesDemandes";
 import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
@@ -143,7 +144,7 @@ export default function AppRoutes() {
           </Route>
           <Route element={<Acces roles={[R.RAF, R.ADMIN]} />}>
             <Route path="raf/tresorerie" element={<TresoreriePage />} />
-            <Route path="raf/tresorerie/plan" element={<ModuleEnPreparation titre="Plan de trésorerie" />} />
+            <Route path="raf/tresorerie/plan" element={<PlanTresoreriePage />} />
           </Route>
 
           {/* ── Demandes ouvertes à tous : missions, achats, congés (chacun voit les siens) ── */}
