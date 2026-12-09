@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
+import { couleurCompte } from "@/lib/comptesTresorerie";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tableau de bord de l'espace RAF (maquette du 07/12/2026). Toutes les valeurs
@@ -58,7 +59,6 @@ const COULEURS_BAILLEURS = {
   DATS: C.rouge,
 };
 const AUTRES_COULEURS = [C.vertClair, "#9ca3af", "#b8a27a", "#6b7f99", "#d4a5a0", "#7aa6b3"];
-const COULEURS_COMPTES = [C.vert, C.noir, C.bleuGris, C.moutarde];
 
 // ── Formats ──────────────────────────────────────────────────────────────────
 
@@ -761,7 +761,7 @@ function TresorerieParCompte({ tresorerie }) {
   const comptes = (tresorerie?.comptes ?? []).map((c, i) => ({
     nom: c.nom,
     m: c.solde == null ? null : Number(c.solde) / 1_000_000,
-    couleur: COULEURS_COMPTES[i % COULEURS_COMPTES.length],
+    couleur: couleurCompte(i),
   }));
   const max = Math.max(0, ...comptes.map((c) => c.m ?? 0));
   const haut = Math.max(50, Math.ceil(max / 10) * 10);
