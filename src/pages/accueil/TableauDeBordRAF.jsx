@@ -38,7 +38,6 @@ const ONGLETS = [
   { type: "ACHAT", label: "Achats" },
   { type: "REAMENAGEMENT", label: "Réaménagements" },
   { type: "CONGE", label: "Congés" },
-  { type: "JUSTIFICATIF", label: "Justificatifs" },
 ];
 
 const ETIQUETTES = {
