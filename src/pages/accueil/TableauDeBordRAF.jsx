@@ -792,15 +792,15 @@ export default function TableauDeBordRAF() {
     <div className="font-inter -m-4 min-h-full space-y-4 bg-[#f5f6f8] p-4 text-[#1c2433] lg:-m-6 lg:p-6">
       <EnTete periode={periode} setPeriode={setPeriode} />
       <CartesKpi data={data} periode={periode} />
-      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 items-start gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-[3fr_2fr]">
         <AValider demandes={demandes} chargement={aValider.isLoading} />
         <Alertes alertes={data?.alertes} />
       </div>
-      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 min-[768px]:grid-cols-2">
         <Consommation lignes={budgets.data ?? []} chargement={budgets.isLoading} />
         <DepensesMensuelles data={data} periode={periode} />
       </div>
-      <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
         <FondsParBailleur fonds={data?.fondsParBailleur} />
         <RessourcesHumaines effectif={data?.effectif} />
         <TresorerieParCompte tresorerie={data?.tresorerie} />
