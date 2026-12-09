@@ -12,6 +12,7 @@ import { MissionFichePage, MissionFormPage, MissionsPage, OrdreMissionPage } fro
 import ActivitesList from "@/pages/activites/ActivitesList";
 import AValiderRP from "@/pages/validations/AValiderRP";
 import ValidationsRAF from "@/pages/validations/ValidationsRAF";
+import TresoreriePage from "@/pages/tresorerie/TresoreriePage";
 import MesDemandes from "@/pages/demandes/MesDemandes";
 import SousActiviteFiche from "@/pages/activites/SousActiviteFiche";
 import AdminConnexionsPage from "@/pages/admin/AdminConnexionsPage";
@@ -137,9 +138,12 @@ export default function AppRoutes() {
           </Route>
           <Route element={<Acces roles={ACCES.budgetAnnuel} />}>
             <Route path="raf/budgets" element={<RAFBudgets />} />
-            <Route path="raf/tresorerie" element={<ModuleEnPreparation titre="Trésorerie" />} />
             <Route path="finances/avances" element={<ModuleEnPreparation titre="Avances à justifier" />} />
             <Route path="raf/parametres" element={<ModuleEnPreparation titre="Paramètres" />} />
+          </Route>
+          <Route element={<Acces roles={[R.RAF, R.ADMIN]} />}>
+            <Route path="raf/tresorerie" element={<TresoreriePage />} />
+            <Route path="raf/tresorerie/plan" element={<ModuleEnPreparation titre="Plan de trésorerie" />} />
           </Route>
 
           {/* ── Demandes ouvertes à tous : missions, achats, congés (chacun voit les siens) ── */}
