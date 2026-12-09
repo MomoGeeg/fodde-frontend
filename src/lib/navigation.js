@@ -222,8 +222,8 @@ const NAVIGATION_RAF = [
     titre: "Finances",
     items: [
       { label: "Suivi budgétaire", path: "/finances/budgets", icon: PieChart },
-      { label: "Avances à justifier", path: "/finances/avances", icon: CircleDollarSign, prete: false },
-      { label: "Trésorerie", path: "/raf/tresorerie", icon: Landmark, prete: false },
+      { label: "Avances à justifier", path: "/finances/avances", icon: CircleDollarSign },
+      { label: "Trésorerie", path: "/raf/tresorerie", icon: Landmark },
       { label: "Bailleurs et conventions", path: "/bailleurs", icon: Users },
     ],
   },
@@ -240,7 +240,7 @@ const NAVIGATION_RAF = [
     espace: true,
     items: [
       { label: "Documents", path: "/documents", icon: File, exact: true },
-      { label: "Paramètres", path: "/raf/parametres", icon: Settings, prete: false },
+      { label: "Paramètres", path: "/raf/parametres", icon: Settings },
     ],
   },
 ];

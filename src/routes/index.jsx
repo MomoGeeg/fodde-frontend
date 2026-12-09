@@ -138,6 +138,8 @@ export default function AppRoutes() {
           <Route element={<Acces roles={ACCES.budgetAnnuel} />}>
             <Route path="raf/budgets" element={<RAFBudgets />} />
             <Route path="raf/tresorerie" element={<ModuleEnPreparation titre="Trésorerie" />} />
+            <Route path="finances/avances" element={<ModuleEnPreparation titre="Avances à justifier" />} />
+            <Route path="raf/parametres" element={<ModuleEnPreparation titre="Paramètres" />} />
           </Route>
 
           {/* ── Demandes ouvertes à tous : missions, achats, congés (chacun voit les siens) ── */}
