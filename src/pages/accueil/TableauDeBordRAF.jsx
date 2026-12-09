@@ -321,7 +321,7 @@ function AValider({ demandes, chargement }) {
     },
     onError: (e) => toast.error(e.response?.data?.erreur ?? e.response?.data?.message ?? "Validation impossible"),
   });
-  const lignes = demandes.filter((d) => d.type === onglet).slice(0, 3);
+  const lignes = demandes.filter((d) => d.type === onglet);
   const conge = onglet === "CONGE";
   const th = "px-2 py-2 text-left text-[13px] font-medium text-[#5b6678]";
   return (
@@ -348,9 +348,9 @@ function AValider({ demandes, chargement }) {
           );
         })}
       </div>
-      <div className="overflow-x-auto">
+      <div className="max-h-[26rem] overflow-auto">
         <table className="w-full min-w-[620px] text-sm">
-          <thead>
+          <thead className="sticky top-0 z-10 bg-white">
             <tr className="border-b border-[#e5e7eb]">
               <th className={th}>Réf.</th>
               <th className={th}>Objet · demandeur</th>
