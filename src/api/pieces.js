@@ -16,11 +16,12 @@ const STATUTS_RETRAIT = ["BROUILLON", "REJETEE"];
 
 export const pieceExigee = (d) => Number(d?.montant) > SEUIL_PIECE;
 
+/** La RAF valide : elle ne touche pas aux pièces d'une demande qu'elle n'a pas saisie. */
 export const peutAjouterPiece = (d, roles, userId) =>
-  STATUTS_AJOUT.includes(d.statut) && (d.saisiParId === userId || aAcces(roles, [R.COMPTABLE, R.RAF, R.ADMIN]));
+  STATUTS_AJOUT.includes(d.statut) && (d.saisiParId === userId || aAcces(roles, [R.COMPTABLE, R.ADMIN]));
 
 export const peutRetirerPiece = (d, roles, userId) =>
-  STATUTS_RETRAIT.includes(d.statut) && (d.saisiParId === userId || aAcces(roles, [R.RAF, R.ADMIN]));
+  STATUTS_RETRAIT.includes(d.statut) && (d.saisiParId === userId || aAcces(roles, [R.ADMIN]));
 
 /** Message d'erreur local avant envoi (format, taille), ou null si le fichier convient. */
 export function verifierPiece(fichier) {
