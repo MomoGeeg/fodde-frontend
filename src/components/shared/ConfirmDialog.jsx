@@ -5,12 +5,12 @@ import { AlertTriangle } from "lucide-react";
  * Boîte de dialogue de confirmation, pour les actions irréversibles.
  *
  * Props :
- *   titre             — question posée (ex. « Supprimer ce document ? »)
- *   message           — précision sur les conséquences
- *   libelleConfirmer  — texte du bouton de confirmation (défaut « Confirmer »)
- *   enCours           — désactive les boutons pendant l'action
- *   onConfirmer       — appelée sur confirmation
- *   onAnnuler         — appelée sur Annuler, Échap ou clic sur le fond
+ *   titre             - question posée (ex. « Supprimer ce document ? »)
+ *   message           - précision sur les conséquences
+ *   libelleConfirmer  - texte du bouton de confirmation (défaut « Confirmer »)
+ *   enCours           - désactive les boutons pendant l'action
+ *   onConfirmer       - appelée sur confirmation
+ *   onAnnuler         - appelée sur Annuler, Échap ou clic sur le fond
  */
 export default function ConfirmDialog({
   titre,

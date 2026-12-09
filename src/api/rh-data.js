@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════════
-// Bridge Module RH — mappe l'ancien rh-mock-data vers Supabase
+// Bridge Module RH - mappe l'ancien rh-mock-data vers Supabase
 // ════════════════════════════════════════════════════════════════════════════
 import * as rh from "@/api/rhService";
 import api from "@/api/axios";
@@ -29,7 +29,7 @@ export const rhKeys = {
 };
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — EMPLOYÉS
+// HOOKS - EMPLOYÉS
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useEmployes() {
@@ -124,7 +124,7 @@ export function useChangerStatutEmploye() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — CONGÉS
+// HOOKS - CONGÉS
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useConges() {
@@ -187,7 +187,7 @@ export function useRejeterConge() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — TYPES CONGÉS & SERVICES
+// HOOKS - TYPES CONGÉS & SERVICES
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useTypesConges() {
@@ -207,7 +207,7 @@ export function useServices() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — ÉVALUATIONS
+// HOOKS - ÉVALUATIONS
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useEvaluations() {
@@ -244,7 +244,7 @@ export function useUpdateEvaluation() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — CRITÈRES D'ÉVALUATION
+// HOOKS - CRITÈRES D'ÉVALUATION
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useCriteresEvaluation() {
@@ -256,7 +256,7 @@ export function useCriteresEvaluation() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — MISSIONS
+// HOOKS - MISSIONS
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useMissions() {
@@ -277,7 +277,7 @@ export function useMissionsByEmploye(employeId) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// HOOKS — DOCUMENTS
+// HOOKS - DOCUMENTS
 // ════════════════════════════════════════════════════════════════════════════
 
 export function useDocumentsEmploye(employeId) {

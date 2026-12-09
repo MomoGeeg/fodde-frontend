@@ -32,4 +32,4 @@ export const creerBailleur = (payload) => api.post("/api/bailleurs", payload).th
 export const creerFinancement = (payload) => api.post("/api/financements", payload).then((r) => r.data);
 
 /** Nom court d'un bailleur : sigle s'il existe, sinon nom. */
-export const nomCourt = (b) => b?.bailleurSigle || b?.sigle || b?.bailleurNom || b?.nom || "—";
+export const nomCourt = (b) => b?.bailleurSigle || b?.sigle || b?.bailleurNom || b?.nom || "-";

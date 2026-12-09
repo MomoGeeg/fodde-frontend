@@ -1,7 +1,7 @@
 /**
- * Service Utilisateurs — Spring Boot API
+ * Service Utilisateurs - Spring Boot API
  * Remplace les appels Supabase par des appels JWT via Axios.
- * Note : GET /api/users est restreint à ROLE_ADMIN — les non-admins reçoivent []
+ * Note : GET /api/users est restreint à ROLE_ADMIN - les non-admins reçoivent []
  */
 import api from "@/api/axios";
 
@@ -32,7 +32,7 @@ export async function getUserById(id) {
   }
 }
 
-// Les mutations ci-dessous sont gérées par admin.api.js — stubs de compatibilité
+// Les mutations ci-dessous sont gérées par admin.api.js - stubs de compatibilité
 export async function createUser() { return null; }
 export async function updateUser() { return null; }
 export async function changeUserStatut() { return null; }

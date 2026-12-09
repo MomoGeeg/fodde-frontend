@@ -164,7 +164,7 @@ export function BailleurFichePage() {
           {b.nom}
           {b.sigle ? ` (${b.sigle})` : ""}
         </h2>
-        <p className="mt-1 text-sm text-gray-600">{[b.pays, b.contact, b.email].filter(Boolean).join(" · ") || "—"}</p>
+        <p className="mt-1 text-sm text-gray-600">{[b.pays, b.contact, b.email].filter(Boolean).join(" · ") || "-"}</p>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
@@ -196,12 +196,12 @@ export function BailleurFichePage() {
                   <tr key={f.id}>
                     <td className="px-4 py-2.5">
                       <span className="text-gray-900">
-                        {f.projetCode} — {f.referenceConvention}
+                        {f.projetCode} - {f.referenceConvention}
                       </span>
                       <span className="block text-xs text-gray-500">{periode(f)}</span>
                     </td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{montant(f.montantAccorde, f.devise)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{d == null ? "—" : montant(d, f.devise)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{d == null ? "-" : montant(d, f.devise)}</td>
                     <td className="px-4 py-2.5">
                       {d != null && <Jauge taux={nombre(f.montantAccorde) > 0 ? d / nombre(f.montantAccorde) : 0} />}
                     </td>
@@ -367,7 +367,7 @@ export function FinancementFormPage() {
             <option value="">Choisir…</option>
             {projets.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.code} — {p.titre}
+                {p.code} - {p.titre}
               </option>
             ))}
           </select>

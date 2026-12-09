@@ -2,11 +2,11 @@ import api from "@/api/axios";
 import { create } from "zustand";
 
 /**
- * Store Zustand — gère l'authentification via l'API Spring Boot.
+ * Store Zustand - gère l'authentification via l'API Spring Boot.
  *
- * • `user`            — profil applicatif (token, userId, email, nom, prenom, roles)
- * • `isAuthenticated` — booléen dérivé
- * • `loading`         — true tant que l'init n'est pas terminée
+ * • `user`            - profil applicatif (token, userId, email, nom, prenom, roles)
+ * • `isAuthenticated` - booléen dérivé
+ * • `loading`         - true tant que l'init n'est pas terminée
  */
 const useAuthStore = create((set, get) => ({
   user: null,

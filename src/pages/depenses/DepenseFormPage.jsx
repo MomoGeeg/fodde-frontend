@@ -157,7 +157,7 @@ export default function DepenseFormPage() {
               <option value="">Choisir…</option>
               {projetsOuverts.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code} — {p.titre}
+                  {p.code} - {p.titre}
                 </option>
               ))}
             </select>
@@ -169,7 +169,7 @@ export default function DepenseFormPage() {
               </option>
               {lignes.map((l) => (
                 <option key={l.id} value={l.id} disabled={l.estGelee}>
-                  {l.code} — {l.intitule}
+                  {l.code} - {l.intitule}
                   {l.estGelee ? " (gelée)" : ""}
                 </option>
               ))}
@@ -223,7 +223,7 @@ export default function DepenseFormPage() {
         <div>
           <span className="text-sm text-gray-700">Pièces justificatives</span>
           <span className="ml-1 text-xs text-gray-500">
-            (facture, reçu — PDF, JPG ou PNG{montantSaisi > SEUIL_PIECE ? " — obligatoire pour ce montant" : ""})
+            (facture, reçu - PDF, JPG ou PNG{montantSaisi > SEUIL_PIECE ? " - obligatoire pour ce montant" : ""})
           </span>
           {fichiers.length > 0 && (
             <ul className="mt-2 space-y-1">

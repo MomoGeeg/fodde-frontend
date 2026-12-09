@@ -26,7 +26,7 @@ function ComptesSansFiche({ onCreer }) {
         {comptes.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
             <span className="text-sm text-gray-900">
-              {c.prenom} {c.nom} <span className="text-xs text-gray-500">— {c.email}</span>
+              {c.prenom} {c.nom} <span className="text-xs text-gray-500">- {c.email}</span>
             </span>
             <button
               onClick={() => onCreer(c.id)}
@@ -189,7 +189,7 @@ export default function RHEmployesList() {
     return matchSearch && matchStatut && matchContrat && matchService;
   });
 
-  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "—");
+  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR") : "-");
 
   return (
     <div className="space-y-6">
@@ -216,7 +216,7 @@ export default function RHEmployesList() {
       {/* Comptes sans fiche : chaque personne qui a un compte doit avoir sa fiche */}
       {isRH && <ComptesSansFiche onCreer={(id) => navigate(`/rh/employes/nouveau?compte=${id}`)} />}
 
-      {/* KPI Cards — visibles RAF, RH, SE */}
+      {/* KPI Cards - visibles RAF, RH, SE */}
       {canSeeAll && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
@@ -265,7 +265,7 @@ export default function RHEmployesList() {
         </div>
       )}
 
-      {/* Alertes — affichées uniquement si pertinentes */}
+      {/* Alertes - affichées uniquement si pertinentes */}
       {canSeeAll && (alertesCritiques.length > 0 || alertesDanger.length > 0 || alertesSuspendus.length > 0) && (
         <div className="space-y-2">
           {/* Contrats expirant dans < 7 jours */}
@@ -283,7 +283,7 @@ export default function RHEmployesList() {
             </div>
           )}
 
-          {/* Contrats expirant dans 7–30 jours */}
+          {/* Contrats expirant dans 7-30 jours */}
           {alertesDanger.length > 0 && (
             <div className="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3">
               <AlertTriangle size={16} className="mt-0.5 shrink-0 text-orange-500" />
@@ -458,7 +458,7 @@ export default function RHEmployesList() {
                       {canSeeContrats && (
                         <td className="px-6 py-4">
                           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
-                            {TYPE_CONTRAT_LABELS[emp.typeContrat] ?? emp.typeContrat ?? "—"}
+                            {TYPE_CONTRAT_LABELS[emp.typeContrat] ?? emp.typeContrat ?? "-"}
                           </span>
                         </td>
                       )}

@@ -34,8 +34,8 @@ const jours = (n) => `${n} jour${n > 1 ? "s" : ""}`;
 const COLONNES = [
   { titre: "Mission", rendu: (m) => <Cellule principal={m.destination} secondaire={periode(m)} /> },
   { titre: "Objet", rendu: (m) => <Cellule principal={m.motif} secondaire={m.demandeurNom} /> },
-  { titre: "Équipe", rendu: (m) => (m.participants?.length ? `${m.participants.length} pers.` : "—") },
-  { titre: "Budget", droite: true, rendu: (m) => (Number(m.budgetEstime) > 0 ? montant(m.budgetEstime) : "—") },
+  { titre: "Équipe", rendu: (m) => (m.participants?.length ? `${m.participants.length} pers.` : "-") },
+  { titre: "Budget", droite: true, rendu: (m) => (Number(m.budgetEstime) > 0 ? montant(m.budgetEstime) : "-") },
 ];
 
 export function MissionsPage() {
@@ -76,7 +76,7 @@ export function MissionFichePage() {
       introuvable={!m}
       {...(m && {
         historique: `/api/missions/${m.id}/historique`,
-        reference: `Demandée par ${m.demandeurNom ?? "—"}${m.projetCode ? ` · ${m.projetCode}` : ""}`,
+        reference: `Demandée par ${m.demandeurNom ?? "-"}${m.projetCode ? ` · ${m.projetCode}` : ""}`,
         titre: `${m.destination}, ${m.motif}`,
         montant: Number(m.budgetEstime) > 0 ? montant(m.budgetEstime) : null,
         statut: m.statut,
@@ -152,7 +152,7 @@ function BlocEquipe({ m }) {
         </div>
         <div>
           <dt className="text-xs text-gray-500">Chauffeur</dt>
-          <dd className="mt-0.5 text-gray-900">{m.chauffeurNom ?? "—"}</dd>
+          <dd className="mt-0.5 text-gray-900">{m.chauffeurNom ?? "-"}</dd>
         </div>
         {m.besoinsMateriel && (
           <div>
@@ -529,11 +529,11 @@ export function OrdreMissionPage() {
           <dt className="text-gray-500">Objet</dt>
           <dd className="whitespace-pre-line">{m.motif}</dd>
           <dt className="text-gray-500">Projet</dt>
-          <dd>{m.projetCode ?? "—"}</dd>
+          <dd>{m.projetCode ?? "-"}</dd>
           <dt className="text-gray-500">Véhicule</dt>
-          <dd>{m.vehiculeLibelle ?? "—"}</dd>
+          <dd>{m.vehiculeLibelle ?? "-"}</dd>
           <dt className="text-gray-500">Chauffeur</dt>
-          <dd>{m.chauffeurNom ?? "—"}</dd>
+          <dd>{m.chauffeurNom ?? "-"}</dd>
         </dl>
 
         <h2 className="mt-6 text-sm font-semibold">Équipe</h2>

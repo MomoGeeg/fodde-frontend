@@ -1,11 +1,11 @@
 /**
- * Service RH — Spring Boot API
+ * Service RH - Spring Boot API
  * Remplace les appels Supabase directs par des appels à l'API REST Spring Boot.
  */
 import api from "@/api/axios";
 
 // ════════════════════════════════════════════════════════════════════════════
-// EMPLOYÉS  —  /api/employes
+// EMPLOYÉS  -  /api/employes
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getAllEmployes() {
@@ -48,7 +48,7 @@ export async function changerStatutEmploye(id, statut) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// CONGÉS  —  /api/conges
+// CONGÉS  -  /api/conges
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getAllConges() {
@@ -91,11 +91,11 @@ export async function annulerConge(id) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// TYPES CONGÉS  —  valeurs de l'enum TypeConge backend
+// TYPES CONGÉS  -  valeurs de l'enum TypeConge backend
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getTypesConges() {
-  // L'enum est statique côté backend — on retourne les valeurs connues
+  // L'enum est statique côté backend - on retourne les valeurs connues
   return [
     { id: "ANNUEL",       nom: "Congé annuel" },
     { id: "MALADIE",      nom: "Congé maladie" },
@@ -107,7 +107,7 @@ export async function getTypesConges() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// SERVICES / DÉPARTEMENTS  —  extraits dynamiquement des employés
+// SERVICES / DÉPARTEMENTS  -  extraits dynamiquement des employés
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getServices() {
@@ -117,7 +117,7 @@ export async function getServices() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// ÉVALUATIONS  —  /api/evaluations
+// ÉVALUATIONS  -  /api/evaluations
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getAllEvaluations() {
@@ -136,7 +136,7 @@ export async function createEvaluation(payload) {
 }
 
 export async function updateEvaluation(id, payload) {
-  // Pas de PUT générique — on utilise les endpoints métier (soumettre/valider)
+  // Pas de PUT générique - on utilise les endpoints métier (soumettre/valider)
   if (payload.statut === "SOUMISE") {
     const res = await api.patch(`/api/evaluations/${id}/soumettre`);
     return res.data;
@@ -149,7 +149,7 @@ export async function updateEvaluation(id, payload) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// CRITÈRES D'ÉVALUATION  —  valeurs statiques (pas d'endpoint backend)
+// CRITÈRES D'ÉVALUATION  -  valeurs statiques (pas d'endpoint backend)
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getCriteresEvaluation() {
@@ -163,7 +163,7 @@ export async function getCriteresEvaluation() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// MISSIONS  —  /api/missions (RAF) retournées tel quel
+// MISSIONS  -  /api/missions (RAF) retournées tel quel
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getMissions() {
@@ -172,13 +172,13 @@ export async function getMissions() {
 }
 
 export async function getMissionsByEmploye(employeId) {
-  // Pas d'endpoint dédié — filtre côté client
+  // Pas d'endpoint dédié - filtre côté client
   const missions = await getMissions();
   return missions.filter((m) => m.employeId === employeId);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// DOCUMENTS RH  —  pas encore exposé dans Spring Boot (retourne [])
+// DOCUMENTS RH  -  pas encore exposé dans Spring Boot (retourne [])
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getDocumentsEmploye(_employeId) {

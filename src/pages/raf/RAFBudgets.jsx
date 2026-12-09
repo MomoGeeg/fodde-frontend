@@ -29,7 +29,7 @@ import { toast } from "sonner";
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const fmt = (n) =>
-  n != null ? new Intl.NumberFormat("fr-SN").format(n) + " F" : "—";
+  n != null ? new Intl.NumberFormat("fr-SN").format(n) + " F" : "-";
 
 const STATUT_ALLOC = {
   BROUILLON:     { label: "Brouillon",     cls: "bg-gray-100 text-gray-600" },
@@ -244,7 +244,7 @@ function ModalAllocation({ budgetAnnuelId, allocationsExistantes, onClose }) {
     <Modal title="Nouvelle allocation projet" onClose={onClose}>
       <Field label="Projet" required>
         <select value={form.projetId} onChange={(e) => set("projetId", e.target.value)} className={inputCls}>
-          <option value="">— Sélectionner un projet —</option>
+          <option value="">Sélectionner un projet</option>
           {projetsDisponibles.map((p) => (
             <option key={p.id} value={p.id}>[{p.code}] {p.titre}</option>
           ))}
@@ -357,7 +357,7 @@ function ModalLigne({ allocationId, montantRestant, onClose }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Niveau 3 — Lignes d'une allocation
+// Niveau 3 - Lignes d'une allocation
 // ══════════════════════════════════════════════════════════════════════════════
 
 function VueLignes({ allocation, onBack }) {
@@ -419,19 +419,19 @@ function VueLignes({ allocation, onBack }) {
         {allocation.statut === "EN_VALIDATION" && (
           <div className="mt-3 rounded-lg bg-yellow-50 border border-yellow-200 px-4 py-2 text-xs text-yellow-800 flex items-center gap-1.5">
             <Clock size={13} />
-            En attente de validation par le Directeur Exécutif — lignes verrouillées.
+            En attente de validation par le Directeur Exécutif - lignes verrouillées.
           </div>
         )}
         {allocation.statut === "ACTIVE" && (
           <div className="mt-3 rounded-lg bg-green-50 border border-green-200 px-4 py-2 text-xs text-green-800 flex items-center gap-1.5">
             <CheckCircle2 size={13} />
-            Allocation validée — les dépenses peuvent être imputées sur les lignes.
+            Allocation validée - les dépenses peuvent être imputées sur les lignes.
           </div>
         )}
         {allocation.statut === "REJETEE" && (
           <div className="mt-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-xs text-red-800 flex items-center gap-1.5">
             <XCircle size={13} />
-            Rejetée — motif : <span className="font-semibold ml-1">{allocation.motifRejet ?? "—"}</span>
+            Rejetée - motif : <span className="font-semibold ml-1">{allocation.motifRejet ?? "-"}</span>
           </div>
         )}
       </div>
@@ -499,7 +499,7 @@ function VueLignes({ allocation, onBack }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Niveau 2 — Allocations d'un budget annuel
+// Niveau 2 - Allocations d'un budget annuel
 // ══════════════════════════════════════════════════════════════════════════════
 
 function VueAllocations({ budgetAnnuel, onBack, onSelectAllocation }) {
@@ -653,7 +653,7 @@ function VueAllocations({ budgetAnnuel, onBack, onSelectAllocation }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Niveau 1 — Liste des Budgets Annuels
+// Niveau 1 - Liste des Budgets Annuels
 // ══════════════════════════════════════════════════════════════════════════════
 
 function VueBudgetsAnnuels({ onSelectBudget }) {
@@ -726,7 +726,7 @@ function VueBudgetsAnnuels({ onSelectBudget }) {
                       </p>
                     )}
                     <p className="text-xs text-gray-400 mt-0.5">
-                      Saisi par : {ba.saisiPar ?? "—"}
+                      Saisi par : {ba.saisiPar ?? "-"}
                     </p>
                   </div>
                   <div className="text-right shrink-0 ml-6">
@@ -757,7 +757,7 @@ function VueBudgetsAnnuels({ onSelectBudget }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// Composant principal — navigation 3 niveaux
+// Composant principal - navigation 3 niveaux
 // ══════════════════════════════════════════════════════════════════════════════
 
 function NiveauLignes({ allocationId, budgetAnnuelId, onBack }) {

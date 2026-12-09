@@ -63,7 +63,7 @@ function CreerCompteModal({ employe, onClose }) {
               Créer un compte utilisateur
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              {employe.prenom} {employe.nom} — {employe.poste}
+              {employe.prenom} {employe.nom} - {employe.poste}
             </p>
           </div>
           <button
@@ -208,7 +208,7 @@ function AssocierCompteModal({ employe, comptesLibres, onClose }) {
           <div>
             <h3 className="text-base font-semibold text-gray-900">Associer un compte existant</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              {employe.prenom} {employe.nom} — {employe.poste}
+              {employe.prenom} {employe.nom} - {employe.poste}
             </p>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 hover:bg-gray-100 text-gray-400">
@@ -231,7 +231,7 @@ function AssocierCompteModal({ employe, comptesLibres, onClose }) {
                 <option value="">Choisir…</option>
                 {comptes.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.prenom} {u.nom} — {u.email}
+                    {u.prenom} {u.nom} - {u.email}
                     {u.statut !== "ACTIF" ? ` (${u.statut.toLowerCase()})` : ""}
                   </option>
                 ))}

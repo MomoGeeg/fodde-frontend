@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// secretariat.api.js — API Espace Secrétariat Exécutif
+// secretariat.api.js - API Espace Secrétariat Exécutif
 // ─────────────────────────────────────────────────────────────────────────────
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import api from "@/api/axios";
 import useAuthStore from "@/stores/auth.store";
 
-// ── KPI — agrégation de plusieurs endpoints ───────────────────────────────────
+// ── KPI - agrégation de plusieurs endpoints ───────────────────────────────────
 async function fetchKPI() {
   const today = new Date().toISOString().slice(0, 10);
   const in30Days = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
@@ -52,7 +52,7 @@ async function fetchKPI() {
   };
 }
 
-// ── Validations — projets EN_VALIDATION + dépenses EN_APPROBATION_SE + budgets EN_VALIDATION ──
+// ── Validations - projets EN_VALIDATION + dépenses EN_APPROBATION_SE + budgets EN_VALIDATION ──
 async function fetchValidations() {
   // Projets et dépenses en parallèle (toujours disponibles)
   const [projetsRes, depensesRes] = await Promise.all([
@@ -66,7 +66,7 @@ async function fetchValidations() {
     const allocRes = await api.get("/api/allocations/en-validation");
     budgetsData = allocRes.data ?? [];
   } catch {
-    // Silencieux — endpoint non accessible selon le rôle
+    // Silencieux - endpoint non accessible selon le rôle
   }
 
   const projets = projetsRes.data ?? [];
@@ -97,7 +97,7 @@ async function fetchValidations() {
   const budgetsEnValidation = budgetsData.map((b) => ({
     id: b.id,
     type: "ALLOCATION",
-    titre: `Allocation — ${b.projetTitre ?? b.projetCode ?? "Projet inconnu"} (${b.exercice ?? ""})`,
+    titre: `Allocation - ${b.projetTitre ?? b.projetCode ?? "Projet inconnu"} (${b.exercice ?? ""})`,
     reference: b.projetCode ?? "",
     soumetteur: b.soumisParNom ?? "RAF",
     montant: b.montantAlloue,
@@ -171,7 +171,7 @@ export function useApprouverProjet() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["secretariat"] });
       qc.invalidateQueries({ queryKey: ["projets"] });
-      toast.success("Projet approuvé — statut : ACTIF");
+      toast.success("Projet approuvé - statut : ACTIF");
     },
     onError: () => toast.error("Erreur lors de l'approbation"),
   });
@@ -187,7 +187,7 @@ export function useRejeterProjet() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["secretariat"] });
       qc.invalidateQueries({ queryKey: ["projets"] });
-      toast.success("Projet rejeté — renvoyé au responsable");
+      toast.success("Projet rejeté - renvoyé au responsable");
     },
     onError: () => toast.error("Erreur lors du rejet"),
   });
@@ -249,7 +249,7 @@ export function useValiderAllocation() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["secretariat"] });
-      toast.success("Allocation validée — statut : ACTIVE");
+      toast.success("Allocation validée - statut : ACTIVE");
     },
     onError: () => toast.error("Erreur lors de la validation de l'allocation"),
   });
@@ -264,7 +264,7 @@ export function useRejeterAllocation() {
         .then((r) => r.data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["secretariat"] });
-      toast.success("Allocation rejetée — le RAF sera notifié");
+      toast.success("Allocation rejetée - le RAF sera notifié");
     },
     onError: () => toast.error("Erreur lors du rejet de l'allocation"),
   });

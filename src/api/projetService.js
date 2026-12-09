@@ -1,11 +1,11 @@
 /**
- * Service Projets & Activités — Spring Boot API
+ * Service Projets & Activités - Spring Boot API
  * Remplace les appels Supabase directs par des appels JWT via Axios.
  */
 import api from "@/api/axios";
 
 // ════════════════════════════════════════════════════════════════════════════
-// PROJETS  —  /api/projets
+// PROJETS  -  /api/projets
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getAllProjets() {
@@ -72,7 +72,7 @@ export async function retirerMembreEquipe(projetId, userId) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// ACTIVITÉS  —  /api/activites
+// ACTIVITÉS  -  /api/activites
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getActivitesByProjet(projetId) {
@@ -103,7 +103,7 @@ export function joursRestants() { return null; }
 export function urgenceContrat() { return false; }
 
 // ════════════════════════════════════════════════════════════════════════════
-// BAILLEURS — champs inclus dans le projet, pas d'endpoint séparé
+// BAILLEURS - champs inclus dans le projet, pas d'endpoint séparé
 // ════════════════════════════════════════════════════════════════════════════
 
 export async function getBailleursByProjet() { return []; }

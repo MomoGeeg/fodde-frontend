@@ -168,14 +168,14 @@ export default function TableauDeBordSE() {
         />
         <Carte
           libelle="Budget consommé"
-          valeur={budgetTotal > 0 ? `${Math.round((depenseTotal / budgetTotal) * 100)} %` : "—"}
+          valeur={budgetTotal > 0 ? `${Math.round((depenseTotal / budgetTotal) * 100)} %` : "-"}
           detail={`${montant(depenseTotal)} sur ${montant(budgetTotal)}`}
           chargement={chargeBudget}
           lien="/finances/budgets"
         />
         <Carte
           libelle="Dépenses validées ce mois"
-          valeur={d.depensesMois === null ? "—" : montant(d.depensesMois)}
+          valeur={d.depensesMois === null ? "-" : montant(d.depensesMois)}
           chargement={se.isLoading}
           lien="/finances/depenses"
         />

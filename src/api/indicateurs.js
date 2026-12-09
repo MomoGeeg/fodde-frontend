@@ -28,7 +28,7 @@ export const taux = (i) => (Number(i.tauxRealisation) || 0) / 100;
 /** Valeur avec son unité : « 1 250 ménages ». */
 export const valeur = (v, unite) =>
   v === null || v === undefined || v === ""
-    ? "—"
+    ? "-"
     : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(Number(v))}${unite ? `${String.fromCharCode(160)}${unite}` : ""}`;
 
 export function useIndicateurs() {
