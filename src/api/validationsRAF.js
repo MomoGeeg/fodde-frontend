@@ -17,7 +17,6 @@ export const TYPES_VALIDATION = [
   { cle: "CONGE", label: "Congés" },
   { cle: "PROGRAMME", label: "Programmes" },
   { cle: "SOUS_ACTIVITE", label: "Sous-activités" },
-  { cle: "JUSTIFICATIF", label: "Justificatifs" },
 ];
 
 const LIBELLE_TYPE = {
@@ -27,11 +26,10 @@ const LIBELLE_TYPE = {
   CONGE: "Congé",
   PROGRAMME: "Programme",
   SOUS_ACTIVITE: "Sous-activité",
-  JUSTIFICATIF: "Justificatif",
 };
 
 /** Circuits branchés sur le moteur : leur liste vient de CircuitValidationService, jamais des anciennes règles. */
-const LIENS_MOTEUR = { SOUS_ACTIVITE: (id) => `/activites/${id}`, JUSTIFICATIF: () => null };
+const LIENS_MOTEUR = { SOUS_ACTIVITE: (id) => `/activites/${id}` };
 
 /**
  * Ce qui attend le RAF : dépenses soumises ou vérifiées, missions soumises ou organisées,
@@ -123,7 +121,7 @@ async function charger() {
         lien: `/projets/programmes/${p.id}`,
       })),
   ];
-  // Demandes des circuits branchés sur le moteur (sous-activités, justificatifs) : décidées ici même.
+  // Demandes des circuits branchés sur le moteur (sous-activités) : décidées ici même.
   for (const d of moteur.filter((m) => m.branche && LIENS_MOTEUR[m.type])) {
     const x = d.detail ?? {};
     lignes.push({
