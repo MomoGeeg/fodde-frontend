@@ -13,6 +13,8 @@ const ONGLETS = [{ cle: "TOUTES", label: "Toutes" }, ...TYPES_VALIDATION];
  * Tout ce que le RAF doit valider, au même endroit : dépenses, missions, acquisitions et bons
  * de commande, congés, programmes. Même disposition que la page « À valider » du RP.
  */
+const RETOUR = { retour: { to: "/validations", label: "À valider" } };
+
 export default function ValidationsRAF() {
   const navigate = useNavigate();
   const [onglet, setOnglet] = useState("TOUTES");
@@ -124,7 +126,7 @@ export default function ValidationsRAF() {
                       <td className="px-4 py-4 text-gray-500">{l.ref ?? "·"}</td>
                       <td className="px-4 py-4">
                         {l.lien ? (
-                          <button type="button" onClick={() => navigate(l.lien)} className="text-left font-semibold text-primary hover:underline">
+                          <button type="button" onClick={() => navigate(l.lien, { state: RETOUR })} className="text-left font-semibold text-primary hover:underline">
                             {l.intitule}
                           </button>
                         ) : (
@@ -160,7 +162,7 @@ export default function ValidationsRAF() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => navigate(l.lien)}
+                            onClick={() => navigate(l.lien, { state: RETOUR })}
                             className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
                           >
                             Examiner

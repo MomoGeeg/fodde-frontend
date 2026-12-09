@@ -3,13 +3,14 @@ import Circuit from "@/components/demande/Circuit";
 import HistoriqueDemande from "@/components/demande/HistoriqueDemande";
 import StatutBadge from "@/components/demande/StatutBadge";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 /**
  * Fiche commune à toutes les demandes : en-tête (référence, objet, montant,
  * statut), circuit de validation ou motif d'arrêt, actions, informations.
  *
- * @param {{to, label}} retour
+ * @param {{to, label}} retour  remplacé par location.state.retour quand la fiche
+ *   est ouverte depuis une autre page (ex. « À valider »)
  * @param {{titre, motif}} [arret]  si la demande est rejetée ou annulée
  * @param {{libelle, valeur}[]} champs
  * @param {string} [historique]  route du backend donnant l'historique des validations
@@ -30,9 +31,11 @@ export default function FicheDemande({
   historique,
   children,
 }) {
+  const { state } = useLocation();
+  const cible = state?.retour ?? retour;
   const lienRetour = (
-    <Link to={retour.to} className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
-      <ArrowLeft size={16} /> {retour.label}
+    <Link to={cible.to} className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
+      <ArrowLeft size={16} /> {cible.label}
     </Link>
   );
 
