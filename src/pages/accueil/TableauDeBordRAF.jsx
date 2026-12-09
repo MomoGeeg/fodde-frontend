@@ -1,7 +1,7 @@
 import api from "@/api/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 
@@ -33,6 +33,7 @@ const MOIS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août"
 
 const ONGLETS = [
   { type: "SOUS_ACTIVITE", label: "Sous-activités" },
+  { type: "DEPENSE", label: "Dépenses" },
   { type: "MISSION", label: "Missions" },
   { type: "ACHAT", label: "Achats" },
   { type: "REAMENAGEMENT", label: "Réaménagements" },
@@ -112,6 +113,37 @@ function useAValiderDetail() {
     queryFn: () => lire("/api/circuits/a-valider/detail").then((d) => (Array.isArray(d) ? d : [])),
     staleTime: 30_000,
   });
+}
+
+/**
+ * Dépenses soumises : le moteur dit lesquelles attendent la RAF, cette liste donne leur détail
+ * (le circuit des dépenses n'a pas encore de ligne détaillée côté moteur).
+ */
+function useDepensesSoumises() {
+  return useQuery({
+    queryKey: ["depenses", "SOUMISE"],
+    queryFn: () => lire("/api/depenses?statut=SOUMISE").then((d) => (Array.isArray(d) ? d : d?.content ?? [])),
+    staleTime: 30_000,
+  });
+}
+
+/** Ligne d'une dépense au format des lignes du moteur, avec le lien vers sa fiche. */
+function avecDetailDepense(d, depenses) {
+  const lien = `/finances/depenses/${d.demandeId}`;
+  const x = depenses.find((dep) => dep.id === d.demandeId);
+  if (!x) return { ...d, lien };
+  return {
+    ...d,
+    lien,
+    detail: {
+      ref: x.numeroPiece,
+      objet: x.libelle,
+      demandeur: x.saisiParNom,
+      projet: x.projetCode,
+      montant: x.montant,
+      recue: x.createdAt,
+    },
+  };
 }
 
 // ── Éléments communs ─────────────────────────────────────────────────────────
@@ -279,6 +311,7 @@ export function FenetreRenvoi({ demande, onFermer }) {
 function AValider({ demandes, chargement }) {
   const [onglet, setOnglet] = useState("SOUS_ACTIVITE");
   const [aRenvoyer, setARenvoyer] = useState(null);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const validation = useMutation({
     mutationFn: (d) => api.post(`/api/circuits/${d.type}/${d.demandeId}/valider`),
@@ -354,6 +387,15 @@ function AValider({ demandes, chargement }) {
                     </td>
                     <td className="px-2 py-3 text-[#5b6678] whitespace-nowrap">{ilYA(x.recue)}</td>
                     <td className="px-2 py-3">
+                      {!d.branche && d.lien && (
+                        <button
+                          type="button"
+                          onClick={() => navigate(d.lien, { state: { retour: { to: "/", label: "Accueil" } } })}
+                          className="rounded-lg border border-[#d1d5db] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1c2433] hover:bg-gray-50"
+                        >
+                          Examiner
+                        </button>
+                      )}
                       {d.branche && (
                         <div className="flex gap-1.5">
                           <button
@@ -785,8 +827,11 @@ export default function TableauDeBordRAF() {
   const tableau = useTableau();
   const budgets = useBudgets();
   const aValider = useAValiderDetail();
+  const depensesSoumises = useDepensesSoumises();
   const data = tableau.data;
-  const demandes = (aValider.data ?? []).filter((d) => ONGLETS.some((o) => o.type === d.type));
+  const demandes = (aValider.data ?? [])
+    .filter((d) => ONGLETS.some((o) => o.type === d.type))
+    .map((d) => (d.type === "DEPENSE" ? avecDetailDepense(d, depensesSoumises.data ?? []) : d));
 
   return (
     <div className="font-inter -m-4 min-h-full space-y-4 bg-[#f5f6f8] p-4 text-[#1c2433] lg:-m-6 lg:p-6">
