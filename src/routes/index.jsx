@@ -1,6 +1,6 @@
 import AppLayout from "@/components/layout/AppLayout";
 import RequireRole from "@/components/shared/RequireRole";
-import { ACCES, ACCUEIL_ADMIN, R, estAdminSeul } from "@/lib/navigation";
+import { ACCES, ACCUEIL_ADMIN, R, estAdminSeul, estRAFSeul } from "@/lib/navigation";
 import AccueilPage from "@/pages/accueil/AccueilPage";
 import { BailleurFichePage, BailleurFormPage, BailleursPage, FinancementFormPage } from "@/pages/bailleurs/BailleursPages";
 import { IndicateurFichePage, IndicateurFormPage, IndicateursPage } from "@/pages/indicateurs/IndicateursPages";
@@ -47,6 +47,10 @@ import RHEquipesProjets from "@/pages/rh/RHEquipesProjets";
 import RHEmployeDetail from "@/pages/rh/RHEmployeDetail";
 import RHEmployeForm from "@/pages/rh/RHEmployeForm";
 import RHEmployesList from "@/pages/rh/RHEmployesList";
+import RafEmployesPage from "@/pages/rh/raf/RafEmployesPage";
+import RafEquipesPage from "@/pages/rh/raf/RafEquipesPage";
+import RafCongesPage from "@/pages/rh/raf/RafCongesPage";
+import RafEvaluationsPage from "@/pages/rh/raf/RafEvaluationsPage";
 import RHEvaluations from "@/pages/rh/RHEvaluations";
 import SecretariatRapports from "@/pages/secretariat/SecretariatRapports";
 import SecretariatValidations from "@/pages/secretariat/SecretariatValidations";
@@ -81,6 +85,12 @@ const estRAFSuivi = (roles = []) => roles.includes(R.RAF) && ![R.RP, R.SE].some(
 function SuiviBudgetaire({ rp, autre }) {
   const { user } = useAuthStore();
   return estRPSeul(user?.roles) || estRAFSuivi(user?.roles) ? rp : autre;
+}
+
+/** Pages RH de l'espace RAF (maquettes du 09/12/2026) ; les autres rôles gardent les pages actuelles. */
+function SelonRAF({ raf, autre }) {
+  const { user } = useAuthStore();
+  return estRAFSeul(user?.roles) ? raf : autre;
 }
 
 export default function AppRoutes() {
@@ -162,7 +172,7 @@ export default function AppRoutes() {
           <Route path="acquisitions" element={<AcquisitionsPage />} />
           <Route path="acquisitions/nouvelle" element={<AcquisitionFormPage />} />
           <Route path="acquisitions/:id" element={<AcquisitionFichePage />} />
-          <Route path="conges" element={<CongesPage />} />
+          <Route path="conges" element={<SelonRAF raf={<RafCongesPage />} autre={<CongesPage />} />} />
           <Route path="conges/:id" element={<CongeFichePage />} />
           <Route path="conges/nouveau" element={<CongeFormPage />} />
 
@@ -179,15 +189,15 @@ export default function AppRoutes() {
 
           {/* ── Ressources humaines ─────────────────────────── */}
           <Route element={<Acces roles={ACCES.employes} />}>
-            <Route path="rh/employes" element={<RHEmployesList />} />
+            <Route path="rh/employes" element={<SelonRAF raf={<RafEmployesPage />} autre={<RHEmployesList />} />} />
             <Route path="rh/employes/:id" element={<RHEmployeDetail />} />
           </Route>
           <Route element={<Acces roles={ACCES.rh} />}>
             <Route path="rh/employes/nouveau" element={<RHEmployeForm />} />
             <Route path="rh/employes/:id/edit" element={<RHEmployeForm />} />
-            <Route path="rh/evaluations" element={<RHEvaluations />} />
+            <Route path="rh/evaluations" element={<SelonRAF raf={<RafEvaluationsPage />} autre={<RHEvaluations />} />} />
             <Route path="rh/alertes" element={<RHAlertes />} />
-            <Route path="rh/equipes" element={<RHEquipesProjets />} />
+            <Route path="rh/equipes" element={<SelonRAF raf={<RafEquipesPage />} autre={<RHEquipesProjets />} />} />
             <Route path="rh/equipes/:projetId" element={<RHEquipeProjet />} />
           </Route>
 
