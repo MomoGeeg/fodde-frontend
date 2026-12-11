@@ -27,6 +27,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  Clock,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -233,6 +234,7 @@ const NAVIGATION_RAF = [
       { label: "Employés", path: "/rh/employes", icon: Users },
       { label: "Équipes projets", path: "/rh/equipes", icon: Layers },
       { label: "Congés", path: "/conges", icon: CalendarDays },
+      { label: "Présences", path: "/rh/presences", icon: Clock, compteur: "absentsDuJour" },
       { label: "Évaluations", path: "/rh/evaluations", icon: Star },
     ],
   },

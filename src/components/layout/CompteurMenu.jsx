@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { rapportsBailleursApi } from "@/api/rapportsBailleurs";
 import { useAValider } from "@/api/circuits";
 import { useValidationsRAF } from "@/api/validationsRAF";
+import { useAbsentsDuJour } from "@/api/presences";
 
 /** Rapports aux bailleurs à produire dont l'échéance tombe dans les 30 jours ou est dépassée. */
 function useRapportsAProduire() {
@@ -43,10 +44,17 @@ function CompteurRapports() {
   return <Pastille nombre={data.length} />;
 }
 
+/** Absents non justifiés du jour (Présences). */
+function CompteurAbsents() {
+  const { data = 0 } = useAbsentsDuJour();
+  return <Pastille nombre={data} />;
+}
+
 /** Compteur affiché à droite d'une entrée du menu (`compteur` de l'entrée). */
 export default function CompteurMenu({ cle }) {
   if (cle === "aValider") return <CompteurAValider />;
   if (cle === "validationsRAF") return <CompteurValidations />;
   if (cle === "rapportsAProduire") return <CompteurRapports />;
+  if (cle === "absentsDuJour") return <CompteurAbsents />;
   return null;
 }

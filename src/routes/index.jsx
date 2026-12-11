@@ -51,6 +51,10 @@ import RafEmployesPage from "@/pages/rh/raf/RafEmployesPage";
 import RafEquipesPage from "@/pages/rh/raf/RafEquipesPage";
 import RafCongesPage from "@/pages/rh/raf/RafCongesPage";
 import RafEvaluationsPage from "@/pages/rh/raf/RafEvaluationsPage";
+import ListePresencePage from "@/pages/rh/raf/presences/ListePresencePage";
+import RecapPresencesPage from "@/pages/rh/raf/presences/RecapPresencesPage";
+import FichePresencePage from "@/pages/rh/raf/presences/FichePresencePage";
+import RafParametresPage from "@/pages/raf/RafParametresPage";
 import RHEvaluations from "@/pages/rh/RHEvaluations";
 import SecretariatRapports from "@/pages/secretariat/SecretariatRapports";
 import SecretariatValidations from "@/pages/secretariat/SecretariatValidations";
@@ -150,7 +154,7 @@ export default function AppRoutes() {
           <Route element={<Acces roles={ACCES.budgetAnnuel} />}>
             <Route path="raf/budgets" element={<RAFBudgets />} />
             <Route path="finances/avances" element={<ModuleEnPreparation titre="Avances à justifier" />} />
-            <Route path="raf/parametres" element={<ModuleEnPreparation titre="Paramètres" />} />
+            <Route path="raf/parametres" element={<RafParametresPage />} />
           </Route>
           <Route element={<Acces roles={[R.RAF, R.ADMIN]} />}>
             <Route path="raf/tresorerie" element={<TresoreriePage />} />
@@ -199,6 +203,11 @@ export default function AppRoutes() {
             <Route path="rh/alertes" element={<RHAlertes />} />
             <Route path="rh/equipes" element={<SelonRAF raf={<RafEquipesPage />} autre={<RHEquipesProjets />} />} />
             <Route path="rh/equipes/:projetId" element={<RHEquipeProjet />} />
+          </Route>
+          <Route element={<Acces roles={[R.RAF, R.RH, R.ADMIN]} />}>
+            <Route path="rh/presences" element={<ListePresencePage />} />
+            <Route path="rh/presences/recapitulatif" element={<RecapPresencesPage />} />
+            <Route path="rh/presences/employes/:id" element={<FichePresencePage />} />
           </Route>
 
           {/* ── Suivi-évaluation ────────────────────────────── */}
