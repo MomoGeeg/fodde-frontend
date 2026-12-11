@@ -548,14 +548,18 @@ function Consommation({ lignes, chargement }) {
                       const a = p.avancement == null ? null : Number(p.avancement);
                       return (
                         <div key={p.projetId}>
-                          <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                            <span className="min-w-0 truncate text-[#1c2433]">{p.titre}</span>
-                            <span className="shrink-0 text-[#5b6678] tabular-nums">
-                              {p.bailleurs?.[0] ?? TIRET} ·{" "}
-                              <span className="font-semibold" style={{ color: couleurPct(c, a) }}>
-                                {pourcent(c)}
-                              </span>{" "}
-                              / {pourcent(a)}
+                          <div className="flex items-baseline gap-3 text-[13px]">
+                            <span className="min-w-0 flex-1 truncate text-[#1c2433]" title={p.titre}>{p.titre}</span>
+                            <span className="flex min-w-0 max-w-[45%] items-baseline text-[#5b6678] tabular-nums">
+                              <span className="min-w-0 truncate" title={p.bailleurs?.join(", ")}>{p.bailleurs?.[0] ?? TIRET}</span>
+                              <span className="shrink-0 whitespace-pre">
+                                {" · "}
+                                <span className="font-semibold" style={{ color: couleurPct(c, a) }}>
+                                  {pourcent(c)}
+                                </span>
+                                {" / "}
+                                {pourcent(a)}
+                              </span>
                             </span>
                           </div>
                           <Barre consomme={c} avancement={a} hauteur={4} />
