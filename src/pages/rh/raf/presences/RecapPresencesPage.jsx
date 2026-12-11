@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { FileSpreadsheet, FileText, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { TIRET } from "@/lib/tresorerieFormats";
+import useAuthStore from "@/stores/auth.store";
 import { messageErreur } from "@/api/rhRaf";
 import { useCloturerMois, useRecapMois } from "@/api/presences";
 import { Chargement, Pastille } from "../commun";
@@ -102,13 +103,16 @@ export default function RecapPresencesPage() {
   );
   const seuils = data?.seuils ?? { retards: 4, absences: 2 };
 
+  // Seule la RAF clôture (l'API le refuse aux autres rôles).
+  const estRaf = useAuthStore((s) => s.user?.roles?.includes("ROLE_RAF"));
+  const etatCloture = data?.cloture
+    ? `Clôturé${data.cloture.le ? ` le ${new Date(data.cloture.le).toLocaleDateString("fr-FR")}` : ""}${data.cloture.par ? ` par ${data.cloture.par}` : ""}`
+    : null;
   const entetes = () => {
     const filtres = [service || "Tous les services", aSuivre ? "Employés à suivre seulement" : null, `Tri : ${TRIS.find((t) => t.cle === tri).libelle}`]
       .filter(Boolean)
       .join(" · ");
-    const etat = data?.cloture
-      ? `Clôturé${data.cloture.le ? ` le ${new Date(data.cloture.le).toLocaleDateString("fr-FR")}` : ""}${data.cloture.par ? ` par ${data.cloture.par}` : ""}`
-      : "Ouvert";
+    const etat = etatCloture ?? "Ouvert";
     return entete({ moisLibelle: moisLong(mois), filtres, etat });
   };
   const excel = () => exporterExcel({ lignes: affichees, entetes: entetes(), fichier: `presences-${mois}.xlsx` }).catch(() => toast.error("Export Excel impossible"));
@@ -131,7 +135,7 @@ export default function RecapPresencesPage() {
             <FileText className="h-4 w-4" />
             PDF
           </button>
-          {data?.cloturable && (
+          {estRaf && data?.cloturable && (
             <button type="button" onClick={() => setConfirmer(true)} className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-[#4a7c2f] px-4 text-sm font-bold text-white hover:bg-[#3f6a28]">
               <Lock className="h-4 w-4" />
               Clôturer {nomDuMois(mois)}
@@ -141,12 +145,20 @@ export default function RecapPresencesPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
-        <Navigation
-          libelle={moisLong(mois)}
-          precedent={() => setParams({ mois: moisVoisin(mois, -1) })}
-          suivant={() => setParams({ mois: moisVoisin(mois, 1) })}
-          suivantPossible={mois < courant}
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <Navigation
+            libelle={moisLong(mois)}
+            precedent={() => setParams({ mois: moisVoisin(mois, -1) })}
+            suivant={() => setParams({ mois: moisVoisin(mois, 1) })}
+            suivantPossible={mois < courant}
+          />
+          {etatCloture && (
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5b6678]">
+              <Lock className="h-3.5 w-3.5" />
+              {etatCloture}
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label="Service" value={service} onChange={(e) => setService(e.target.value)} className={selectFiltre}>
             <option value="">Tous les services</option>

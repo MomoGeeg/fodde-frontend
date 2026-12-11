@@ -252,7 +252,12 @@ export default function FicheVue({ f, fil, action, mois, setMois, courant, peutJ
   const [aJustifier, setAJustifier] = useState(null);
   const e = f.employe;
   const aSuivre = f.suivi === "A_SUIVRE";
-  const motifSuivi = [f.enRetard ? pluriel(f.enRetard, "retard") : null, f.absent ? `${pluriel(f.absent, "absence")} non ${f.absent > 1 ? "justifiées" : "justifiée"}` : null]
+  // Bandeau : seulement les retards non justifiés (un retard justifié ne compte plus pour le seuil).
+  const retardsNonJustifies = f.evenements.filter((x) => x.statut === "EN_RETARD" && !x.justifie).length;
+  const libelleRetards = retardsNonJustifies < f.enRetard
+    ? `${pluriel(retardsNonJustifies, "retard")} non ${retardsNonJustifies > 1 ? "justifiés" : "justifié"}`
+    : pluriel(retardsNonJustifies, "retard");
+  const motifSuivi = [retardsNonJustifies ? libelleRetards : null, f.absent ? `${pluriel(f.absent, "absence")} non ${f.absent > 1 ? "justifiées" : "justifiée"}` : null]
     .filter(Boolean)
     .join(" et ");
 
