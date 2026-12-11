@@ -17,6 +17,7 @@ export const TYPES_VALIDATION = [
   { cle: "CONGE", label: "Congés" },
   { cle: "PROGRAMME", label: "Programmes" },
   { cle: "SOUS_ACTIVITE", label: "Sous-activités" },
+  { cle: "PRESENCE", label: "Justificatifs" },
 ];
 
 const LIBELLE_TYPE = {
@@ -26,10 +27,14 @@ const LIBELLE_TYPE = {
   CONGE: "Congé",
   PROGRAMME: "Programme",
   SOUS_ACTIVITE: "Sous-activité",
+  PRESENCE: "Justificatif de présence",
 };
 
 /** Circuits branchés sur le moteur : leur liste vient de CircuitValidationService, jamais des anciennes règles. */
-const LIENS_MOTEUR = { SOUS_ACTIVITE: (id) => `/activites/${id}` };
+const LIENS_MOTEUR = {
+  SOUS_ACTIVITE: (id) => `/activites/${id}`,
+  PRESENCE: (id) => `/presences/justificatifs/${id}`,
+};
 
 /**
  * Ce qui attend le RAF : dépenses soumises ou vérifiées, missions soumises ou organisées,
