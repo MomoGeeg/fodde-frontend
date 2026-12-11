@@ -308,121 +308,57 @@ export function FenetreRenvoi({ demande, onFermer }) {
 }
 
 function AValider({ demandes, chargement }) {
-  const [onglet, setOnglet] = useState("SOUS_ACTIVITE");
-  const [aRenvoyer, setARenvoyer] = useState(null);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const validation = useMutation({
-    mutationFn: (d) => api.post(`/api/circuits/${d.type}/${d.demandeId}/valider`),
-    onSuccess: () => {
-      toast.success("Étape validée");
-      queryClient.invalidateQueries({ queryKey: ["circuits"] });
-      queryClient.invalidateQueries({ queryKey: ["validations-raf"] });
-    },
-    onError: (e) => toast.error(e.response?.data?.erreur ?? e.response?.data?.message ?? "Validation impossible"),
-  });
-  const lignes = demandes.filter((d) => d.type === onglet);
-  const conge = onglet === "CONGE";
-  const th = "px-2 py-2 text-left text-[13px] font-medium text-[#5b6678]";
+  const urgentes = demandes
+    .filter((d) => d.detail?.recue)
+    .sort((a, b) => Date.parse(a.detail.recue) - Date.parse(b.detail.recue))
+    .slice(0, 5);
+  const ouvrir = (d) =>
+    navigate(d.lien ?? "/validations", { state: { retour: { to: "/", label: "Accueil" } } });
   return (
     <Carte className="min-w-0">
       <TitreCarte lien="/validations" libelleLien="Tout voir">
         À valider
       </TitreCarte>
-      <div className="flex flex-wrap gap-x-5 border-b border-[#e5e7eb]">
-        {ONGLETS.map((o) => {
-          const n = demandes.filter((d) => d.type === o.type).length;
-          const actif = onglet === o.type;
-          return (
-            <button
-              key={o.type}
-              type="button"
-              onClick={() => setOnglet(o.type)}
-              className={`-mb-px flex items-center gap-1.5 border-b-2 pb-2 pt-1 text-[13px] font-semibold ${
-                actif ? "border-[#4a7c2f] text-[#4a7c2f]" : "border-transparent text-[#5b6678] hover:text-[#1c2433]"
-              }`}
-            >
-              {o.label}
-              <span className="rounded-full bg-[#eceef1] px-1.5 text-[11px] font-semibold text-[#5b6678] tabular-nums">{n}</span>
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-[#e5e7eb] pb-3">
+        {ONGLETS.map((o) => (
+          <span key={o.type} className="flex items-center gap-1.5 text-[13px] font-semibold text-[#5b6678]">
+            {o.label}
+            <span className="rounded-full bg-[#eceef1] px-1.5 text-[11px] font-semibold tabular-nums">
+              {demandes.filter((d) => d.type === o.type).length}
+            </span>
+          </span>
+        ))}
       </div>
-      <div className="max-h-[26rem] overflow-auto">
-        <table className="w-full min-w-[620px] text-sm">
-          <thead className="sticky top-0 z-10 bg-white">
-            <tr className="border-b border-[#e5e7eb]">
-              <th className={th}>Réf.</th>
-              <th className={th}>Objet · demandeur</th>
-              <th className={th}>Projet</th>
-              <th className={`${th} text-right`}>{conge ? "Durée" : "Montant"}</th>
-              <th className={th}>Reçue</th>
-              <th className={th}>
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {lignes.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-2 py-6 text-center text-[#5b6678]">
-                  {chargement ? "…" : TIRET}
-                </td>
-              </tr>
-            ) : (
-              lignes.map((d) => {
-                const x = d.detail ?? {};
-                const sousLigne = [x.demandeur, d.etapeFranchie].filter(Boolean).join(" · ");
-                return (
-                  <tr key={d.demandeId} className="border-b border-[#e5e7eb] last:border-0 align-middle">
-                    <td className="px-2 py-3 text-[#5b6678] tabular-nums whitespace-nowrap">{x.ref ?? TIRET}</td>
-                    <td className="px-2 py-3">
-                      <p className="font-semibold leading-snug text-[#4a7c2f]">{x.objet ?? d.etapeAttendue}</p>
-                      {sousLigne && <p className="text-xs leading-snug text-[#5b6678]">{sousLigne}</p>}
-                    </td>
-                    <td className="px-2 py-3 text-[#1c2433]">{x.projet ?? TIRET}</td>
-                    <td className="px-2 py-3 text-right font-semibold text-[#1c2433] tabular-nums whitespace-nowrap">
-                      {conge ? (x.dureeJours != null ? `${x.dureeJours} j` : TIRET) : francs(x.montant)}
-                    </td>
-                    <td className="px-2 py-3 text-[#5b6678] whitespace-nowrap">{ilYA(x.recue)}</td>
-                    <td className="px-2 py-3">
-                      {!d.branche && d.lien && (
-                        <button
-                          type="button"
-                          onClick={() => navigate(d.lien, { state: { retour: { to: "/", label: "Accueil" } } })}
-                          className="rounded-lg border border-[#d1d5db] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#1c2433] hover:bg-gray-50"
-                        >
-                          Examiner
-                        </button>
-                      )}
-                      {d.branche && (
-                        <div className="flex gap-1.5">
-                          <button
-                            type="button"
-                            disabled={validation.isPending}
-                            onClick={() => validation.mutate(d)}
-                            className="rounded-lg bg-[#4a7c2f] px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-[#3f6a28] disabled:opacity-60"
-                          >
-                            Valider
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setARenvoyer(d)}
-                            className="rounded-lg border border-[#d1d5db] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#c0392b] hover:bg-gray-50"
-                          >
-                            Renvoyer
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-      {aRenvoyer && <FenetreRenvoi demande={aRenvoyer} onFermer={() => setARenvoyer(null)} />}
+      {urgentes.length === 0 ? (
+        <p className="py-6 text-center text-sm text-[#5b6678]">{chargement ? "…" : TIRET}</p>
+      ) : (
+        <ul>
+          {urgentes.map((d) => {
+            const x = d.detail ?? {};
+            const valeur = d.type === "CONGE" ? (x.dureeJours != null ? `${x.dureeJours} j` : TIRET) : francs(x.montant);
+            return (
+              <li key={`${d.type}-${d.demandeId}`} className="border-b border-[#e5e7eb] last:border-0">
+                <button
+                  type="button"
+                  onClick={() => ouvrir(d)}
+                  className="flex w-full items-center gap-3 px-1 py-2.5 text-left text-sm hover:bg-[#f5f6f8]"
+                >
+                  <span className="w-[86px] shrink-0 truncate text-[#5b6678] tabular-nums">{x.ref ?? TIRET}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-[#4a7c2f]">{x.objet ?? d.etapeAttendue}</span>
+                    <span className="block truncate text-xs text-[#5b6678]">
+                      {[x.demandeur, x.projet].filter(Boolean).join(" · ") || TIRET}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold text-[#1c2433] tabular-nums">{valeur}</span>
+                  <span className="w-[76px] shrink-0 text-right text-[13px] text-[#5b6678]">{ilYA(x.recue)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Carte>
   );
 }
