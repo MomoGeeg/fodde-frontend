@@ -26,6 +26,7 @@ const emptyForm = {
   poste: "",
   departement: "",
   pole: "",
+  site: "",
   superieurId: "",
   typeContrat: "CDD",
   dateDebutContrat: "",
@@ -167,6 +168,7 @@ export default function RHEmployeForm() {
           poste: emp.poste,
           departement: emp.departement || "",
           pole: emp.pole || "",
+          site: emp.site || "",
           superieurId: emp.superieurId || "",
           typeContrat: emp.typeContrat || "CDD",
           contratId: emp.contratId || "",
@@ -276,6 +278,7 @@ export default function RHEmployeForm() {
         // En modification, la date d'embauche de la fiche est gardée ; à la création, c'est la date de début du contrat.
         dateEmbauche: isEditMode ? form.dateEmbauche || null : form.dateDebutContrat,
         pole: form.pole || null,
+        site: form.site.trim() || null,
         superieurId: form.superieurId || null,
       };
 
@@ -506,6 +509,21 @@ export default function RHEmployeForm() {
                   <OptionsServices valeur={form.departement} departement={form.pole} />
                 </select>
                 <FieldError msg={errors.departement} />
+              </div>
+              <div>
+                <FormLabel>Site</FormLabel>
+                <input
+                  list="sites-fodde"
+                  value={form.site}
+                  onChange={set("site")}
+                  maxLength={60}
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:outline-none"
+                />
+                <datalist id="sites-fodde">
+                  <option value="Siège" />
+                  <option value="Antenne 1" />
+                  <option value="Antenne 2" />
+                </datalist>
               </div>
               <div>
                 <FormLabel>Supérieur direct</FormLabel>
