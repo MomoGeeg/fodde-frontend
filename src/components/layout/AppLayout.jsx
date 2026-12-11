@@ -53,7 +53,8 @@ const STYLE_MAQUETTE = {
 
 /**
  * Mise en page unique de l'application : un menu par sujet, filtré selon les
- * rôles de l'utilisateur, un en-tête avec le titre de la page, et la page.
+ * rôles de l'utilisateur, un en-tête avec le titre de la page (caché sur grand écran pour la RAF,
+ * dont les pages portent leur propre titre), et la page.
  * Sur mobile, le menu s'ouvre par-dessus le contenu.
  */
 export default function AppLayout() {
@@ -162,7 +163,7 @@ export default function AppLayout() {
 
       {/* ── Contenu ───────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col print:block">
-        <header className={`flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6 ${estRAFSeul(roles) && location.pathname === "/" ? "lg:hidden" : ""}`}>
+        <header className={`flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6 ${estRAFSeul(roles) ? "lg:hidden" : ""}`}>
           <button
             className="rounded p-1.5 text-gray-600 hover:bg-gray-100 lg:hidden"
             onClick={() => setMenuOuvert(true)}
