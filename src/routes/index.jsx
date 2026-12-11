@@ -55,6 +55,8 @@ import ListePresencePage from "@/pages/rh/raf/presences/ListePresencePage";
 import RecapPresencesPage from "@/pages/rh/raf/presences/RecapPresencesPage";
 import FichePresencePage from "@/pages/rh/raf/presences/FichePresencePage";
 import RafParametresPage from "@/pages/raf/RafParametresPage";
+import MaPresencePage from "@/pages/presences/MaPresencePage";
+import JustificatifPage from "@/pages/presences/JustificatifPage";
 import RHEvaluations from "@/pages/rh/RHEvaluations";
 import SecretariatRapports from "@/pages/secretariat/SecretariatRapports";
 import SecretariatValidations from "@/pages/secretariat/SecretariatValidations";
@@ -163,6 +165,8 @@ export default function AppRoutes() {
 
           {/* ── Demandes ouvertes à tous : missions, achats, congés (chacun voit les siens) ── */}
           <Route path="mes-demandes" element={<MesDemandes />} />
+          <Route path="ma-presence" element={<MaPresencePage />} />
+          <Route path="presences/justificatifs/:id" element={<JustificatifPage />} />
           <Route path="missions" element={<MissionsPage />} />
           <Route path="missions/nouvelle" element={<MissionFormPage />} />
           <Route path="missions/:id" element={<MissionFichePage />} />

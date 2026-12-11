@@ -28,6 +28,7 @@ import {
   UserPlus,
   Users,
   Clock,
+  CalendarCheck,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,6 +137,7 @@ export const NAVIGATION = [
       { label: "Missions", path: "/missions", icon: MapPin, sauf: MENU.sansMissions },
       { label: "Acquisitions", path: "/acquisitions", icon: Package, menu: MENU.acquisitions },
       { label: "Congés", path: "/conges", icon: CalendarDays },
+      { label: "Ma présence", path: "/ma-presence", icon: CalendarCheck },
     ],
   },
   {
@@ -197,7 +199,7 @@ const NAVIGATION_SE = [
   { titre: "Projets", items: ["/projets", "/finances/budgets", "/bailleurs", "/se/indicateurs"].map(entree) },
   {
     titre: "Activité",
-    items: ["/finances/depenses", "/missions", "/acquisitions", "/conges", "/terrain/rapports"].map(entree),
+    items: ["/finances/depenses", "/missions", "/acquisitions", "/conges", "/terrain/rapports", "/ma-presence"].map(entree),
   },
   { titre: "Organisation", items: ["/rh/employes", "/logistique", "/documents"].map(entree) },
 ];
@@ -217,6 +219,7 @@ const NAVIGATION_RAF = [
     items: [
       { label: "À valider", path: "/validations", icon: Check, compteur: "aValider" },
       { label: "Mes demandes", path: "/mes-demandes", icon: Send },
+      { label: "Ma présence", path: "/ma-presence", icon: CalendarCheck },
     ],
   },
   {
@@ -271,6 +274,7 @@ const NAVIGATION_RP = [
     items: [
       { label: "À valider", path: "/a-valider", icon: FileCheck },
       { label: "Mes demandes", path: "/mes-demandes", icon: ClipboardList },
+      { label: "Ma présence", path: "/ma-presence", icon: CalendarCheck },
     ],
   },
   {

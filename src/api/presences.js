@@ -58,3 +58,48 @@ export function useImporterPointages() {
     onSuccess: () => qc.invalidateQueries({ queryKey: CLE }),
   });
 }
+
+// ── Ma présence et justificatifs ─────────────────────────────────────────────
+
+export function useMaPresence(mois) {
+  return useQuery({
+    queryKey: [...CLE, "moi", mois],
+    queryFn: () => api.get("/api/presences/moi", { params: { mois } }).then((r) => r.data),
+    enabled: !!mois,
+    retry: false,
+  });
+}
+
+/** Dépôt : texte obligatoire, fichier facultatif (PDF, JPG ou PNG). */
+export function useDeposerJustificatif() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ date, texte, fichier }) => {
+      const corps = new FormData();
+      corps.append("date", date);
+      corps.append("texte", texte);
+      if (fichier) corps.append("fichier", fichier);
+      return api.post("/api/presences/justificatifs", corps).then((r) => r.data);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: CLE });
+      qc.invalidateQueries({ queryKey: ["circuits"] });
+    },
+  });
+}
+
+export function useJustificatif(id) {
+  return useQuery({
+    queryKey: [...CLE, "justificatif", id],
+    queryFn: () => api.get(`/api/presences/justificatifs/${id}`).then((r) => r.data),
+    enabled: !!id,
+  });
+}
+
+/** Ouvre le document joint dans un nouvel onglet (téléchargé avec le jeton de session). */
+export async function ouvrirDocumentJustificatif(id) {
+  const r = await api.get(`/api/presences/justificatifs/${id}/document`, { responseType: "blob" });
+  const url = URL.createObjectURL(r.data);
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
