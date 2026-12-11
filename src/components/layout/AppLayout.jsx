@@ -30,25 +30,25 @@ const STYLE_COMMUN = {
 
 /** Menu de la RAF selon sa maquette (07/12/2026), resserré pour tenir sans défiler sur un portable. */
 const STYLE_MAQUETTE = {
-  aside: "w-[268px] bg-[#1a1a1a] font-inter text-[#e5e7eb]",
-  entete: "border-b border-[#2b2b2b] px-5 py-3.5",
-  marque: "gap-3",
-  logo: "h-8 w-8 rounded-[6px] bg-white object-contain",
-  nomOng: "text-base font-bold text-white",
-  nav: "flex flex-col px-3 py-2.5 [@media(max-height:760px)]:py-1.5",
-  section: "flex flex-col gap-0.5",
-  titreSection: "px-3 pb-1 pt-3 text-[10.5px] font-medium uppercase tracking-[.08em] text-[#8b9099] [@media(max-height:760px)]:pt-2",
-  entree: "flex min-h-9 items-center gap-3 rounded-lg px-3.5 text-sm transition-colors [@media(max-height:760px)]:min-h-8",
+  aside: "w-[248px] bg-[#1a1a1a] font-inter text-[#e5e7eb]",
+  entete: "border-b border-[#2b2b2b] px-5 py-3 [@media(max-height:820px)]:py-2.5",
+  marque: "gap-2.5",
+  logo: "h-7 w-7 rounded-[6px] bg-white object-contain [@media(max-height:820px)]:h-6 [@media(max-height:820px)]:w-6",
+  nomOng: "text-[15px] font-bold text-white",
+  nav: "flex flex-col px-3 py-2 [@media(max-height:820px)]:py-1",
+  section: "flex flex-col gap-px",
+  titreSection: "px-3 pb-0.5 pt-2.5 text-[10px] font-medium uppercase tracking-[.08em] text-[#8b9099] [@media(max-height:820px)]:pt-1.5 [@media(max-height:640px)]:!pt-1",
+  entree: "flex min-h-8 items-center gap-2.5 rounded-lg px-3 text-[13px] transition-colors [@media(max-height:820px)]:min-h-7 [@media(max-height:820px)]:text-[12.5px] [@media(max-height:640px)]:!min-h-[26px] [@media(max-height:640px)]:!text-xs",
   actif: "bg-[#4a7c2f] font-semibold text-white",
   inactif: "font-medium text-[#e5e7eb] hover:bg-white/5",
-  icone: 17,
+  icone: 15,
   trait: 1.8,
-  pied: "border-t border-[#2b2b2b] px-5 py-3",
+  pied: "border-t border-[#2b2b2b] px-4 py-2.5 [@media(max-height:820px)]:py-2",
   piedInterieur: "",
-  avatar: "h-9 w-9 bg-[#4a7c2f] text-[13px] font-semibold",
-  nom: "text-[13px] font-semibold text-white",
-  fonction: "text-[11px] text-[#9ca3af]",
-  deconnexion: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white",
+  avatar: "h-8 w-8 bg-[#4a7c2f] text-xs font-semibold",
+  nom: "text-[12.5px] font-semibold text-white",
+  fonction: "text-[10.5px] text-[#9ca3af]",
+  deconnexion: "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white",
 };
 
 /**
@@ -124,7 +124,7 @@ export default function AppLayout() {
           {sections.map((section, i) => (
             <div key={section.titre ?? i} className={section.separe ? "mb-3 border-t border-white/10 pt-3" : m.section}>
               {section.titre && <p className={m.titreSection}>{section.titre}</p>}
-              {section.espace && <div className="mx-3 my-2.5 border-t border-[#2b2b2b]" role="separator" />}
+              {section.espace && <div className="mx-3 my-2 border-t border-[#2b2b2b] [@media(max-height:820px)]:my-1" role="separator" />}
               {section.items.map(({ label, path, icon: Icon, exact, compteur }) => (
                 <NavLink
                   key={path}
