@@ -12,7 +12,7 @@ import { CHAMP, CadreFormulaire, Ligne } from "@/components/demande/Formulaire";
 import Jauge from "@/components/demande/Jauge";
 import { messageErreur } from "@/lib/erreurs";
 import { dateCourte, montant } from "@/lib/format";
-import { aAcces } from "@/lib/navigation";
+import { aAcces, estRAFSeul } from "@/lib/navigation";
 import useAuthStore from "@/stores/auth.store";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileText, Plus } from "lucide-react";
@@ -74,6 +74,7 @@ export function BailleursPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
+      {estRAFSeul(user?.roles) && <h1 className="hidden text-xl font-bold text-gray-900 lg:block">Bailleurs</h1>}
       {peutGerer && (
         <div className="flex justify-end gap-2">
           <Link
