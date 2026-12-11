@@ -309,10 +309,9 @@ export function FenetreRenvoi({ demande, onFermer }) {
 
 function AValider({ demandes, chargement }) {
   const navigate = useNavigate();
-  const urgentes = demandes
-    .filter((d) => d.detail?.recue)
-    .sort((a, b) => Date.parse(a.detail.recue) - Date.parse(b.detail.recue))
-    .slice(0, 5);
+  const date = (d) => (d.detail?.recue ? Date.parse(d.detail.recue) : Infinity);
+  const toutes = [...demandes].sort((a, b) => date(a) - date(b));
+  const libelleType = (t) => ONGLETS.find((o) => o.type === t)?.label ?? t;
   const ouvrir = (d) =>
     navigate(d.lien ?? "/validations", { state: { retour: { to: "/", label: "Accueil" } } });
   return (
@@ -320,21 +319,11 @@ function AValider({ demandes, chargement }) {
       <TitreCarte lien="/validations" libelleLien="Tout voir">
         À valider
       </TitreCarte>
-      <div className="flex flex-wrap gap-x-5 gap-y-1.5 border-b border-[#e5e7eb] pb-3">
-        {ONGLETS.map((o) => (
-          <span key={o.type} className="flex items-center gap-1.5 text-[13px] font-semibold text-[#5b6678]">
-            {o.label}
-            <span className="rounded-full bg-[#eceef1] px-1.5 text-[11px] font-semibold tabular-nums">
-              {demandes.filter((d) => d.type === o.type).length}
-            </span>
-          </span>
-        ))}
-      </div>
-      {urgentes.length === 0 ? (
+      {toutes.length === 0 ? (
         <p className="py-6 text-center text-sm text-[#5b6678]">{chargement ? "…" : TIRET}</p>
       ) : (
-        <ul>
-          {urgentes.map((d) => {
+        <ul className="max-h-[26rem] overflow-y-auto">
+          {toutes.map((d) => {
             const x = d.detail ?? {};
             const valeur = d.type === "CONGE" ? (x.dureeJours != null ? `${x.dureeJours} j` : TIRET) : francs(x.montant);
             return (
@@ -346,9 +335,9 @@ function AValider({ demandes, chargement }) {
                 >
                   <span className="w-[86px] shrink-0 truncate text-[#5b6678] tabular-nums">{x.ref ?? TIRET}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-[#4a7c2f]">{x.objet ?? d.etapeAttendue}</span>
+                    <span className="block truncate font-semibold text-[#4a7c2f]">{x.objet ?? libelleType(d.type)}</span>
                     <span className="block truncate text-xs text-[#5b6678]">
-                      {[x.demandeur, x.projet].filter(Boolean).join(" · ") || TIRET}
+                      {(x.objet ? [libelleType(d.type), x.demandeur, x.projet] : [d.etapeAttendue]).filter(Boolean).join(" · ") || TIRET}
                     </span>
                   </span>
                   <span className="shrink-0 font-semibold text-[#1c2433] tabular-nums">{valeur}</span>
