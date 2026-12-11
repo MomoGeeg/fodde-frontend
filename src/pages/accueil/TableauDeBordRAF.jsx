@@ -575,35 +575,36 @@ function FondsParBailleur({ fonds }) {
   return (
     <Carte className="min-w-0">
       <TitreCarte>Fonds par bailleur</TitreCarte>
-      <div className="h-[120px] w-[120px]">
-        {total > 0 ? (
-          <PieChart width={120} height={120}>
-            <Pie data={parts} dataKey="valeur" innerRadius={38} outerRadius={60} startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
-              {parts.map((p) => (
-                <Cell key={p.nom} fill={p.couleur} />
-              ))}
-            </Pie>
-          </PieChart>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-full border-[22px] border-[#e5e7eb] text-sm text-[#5b6678]">
-            {TIRET}
-          </div>
-        )}
+      <div className="flex items-center gap-5">
+        <div className="h-[120px] w-[120px] shrink-0">
+          {total > 0 ? (
+            <PieChart width={120} height={120}>
+              <Pie data={parts} dataKey="valeur" innerRadius={38} outerRadius={60} startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
+                {parts.map((p) => (
+                  <Cell key={p.nom} fill={p.couleur} />
+                ))}
+              </Pie>
+            </PieChart>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded-full border-[22px] border-[#e5e7eb] text-sm text-[#5b6678]">
+              {TIRET}
+            </div>
+          )}
+        </div>
+        <ul className="min-w-0 flex-1 space-y-1.5 text-[13px] text-[#1c2433]">
+          {parts.length ? (
+            parts.map((p) => (
+              <li key={p.nom} className="flex items-center gap-2" title={p.nom}>
+                <Pastille couleur={p.couleur} />
+                <span className="min-w-0 truncate">{p.nom}</span>
+                <span className="ml-auto shrink-0 tabular-nums text-[#5b6678]">{Math.round((p.valeur / total) * 100)} %</span>
+              </li>
+            ))
+          ) : (
+            <li className="text-[#5b6678]">{TIRET}</li>
+          )}
+        </ul>
       </div>
-      <ul className="mt-4 space-y-1.5 text-[13px] text-[#1c2433]">
-        {parts.length ? (
-          parts.map((p) => (
-            <li key={p.nom} className="flex items-center gap-2">
-              <Pastille couleur={p.couleur} />
-              <span>
-                {p.nom} · {Math.round((p.valeur / total) * 100)} %
-              </span>
-            </li>
-          ))
-        ) : (
-          <li className="text-[#5b6678]">{TIRET}</li>
-        )}
-      </ul>
     </Carte>
   );
 }
