@@ -1,4 +1,4 @@
-import { LIBELLES_ROLES, estRAFSeul, menuPour, titrePage } from "@/lib/navigation";
+import { LIBELLES_ROLES, estComptableSeul, estRAFSeul, menuPour, titrePage } from "@/lib/navigation";
 import useAuthStore from "@/stores/auth.store";
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -65,8 +65,10 @@ export default function AppLayout() {
 
   const roles = user?.roles ?? [];
   const sections = menuPour(roles);
-  // Menu de la RAF dessiné selon sa maquette ; les autres rôles gardent le menu commun.
-  const m = estRAFSeul(roles) ? STYLE_MAQUETTE : STYLE_COMMUN;
+  // Menus de la RAF et du comptable dessinés selon leur maquette ; les autres rôles gardent le menu commun.
+  const comptable = estComptableSeul(roles);
+  const maquette = estRAFSeul(roles) || comptable;
+  const m = maquette ? STYLE_MAQUETTE : STYLE_COMMUN;
   const titre = titrePage(location.pathname);
 
   // Fermer le menu mobile après chaque navigation
@@ -125,6 +127,7 @@ export default function AppLayout() {
             <div key={section.titre ?? i} className={section.separe ? "mb-3 border-t border-white/10 pt-3" : m.section}>
               {section.titre && <p className={m.titreSection}>{section.titre}</p>}
               {section.espace && <div className="mx-3 my-2 border-t border-[#2b2b2b] [@media(max-height:820px)]:my-1" role="separator" />}
+              {section.blanc && <div className="h-4 [@media(max-height:820px)]:h-2" />}
               {section.items.map(({ label, path, icon: Icon, exact, compteur }) => (
                 <NavLink
                   key={path}
@@ -144,7 +147,7 @@ export default function AppLayout() {
         <div className={`shrink-0 ${m.pied}`}>
           <div className={`flex items-center gap-3 ${m.piedInterieur}`}>
             <div className={`flex shrink-0 items-center justify-center rounded-full text-white ${m.avatar}`}>
-              {(user?.prenom?.[0] ?? "") + (user?.nom?.[0] ?? "")}
+              {comptable ? "CO" : (user?.prenom?.[0] ?? "") + (user?.nom?.[0] ?? "")}
             </div>
             <div className="min-w-0 flex-1">
               <p className={`truncate ${m.nom}`}>
@@ -163,7 +166,7 @@ export default function AppLayout() {
 
       {/* ── Contenu ───────────────────────────────────────── */}
       <div className="flex min-w-0 flex-1 flex-col print:block">
-        <header className={`flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6 ${estRAFSeul(roles) ? "lg:hidden" : ""}`}>
+        <header className={`flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 print:hidden lg:px-6 ${maquette ? "lg:hidden" : ""}`}>
           <button
             className="rounded p-1.5 text-gray-600 hover:bg-gray-100 lg:hidden"
             onClick={() => setMenuOuvert(true)}
@@ -174,7 +177,7 @@ export default function AppLayout() {
           <h1 className="truncate text-base font-semibold text-gray-900">{titre}</h1>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 print:overflow-visible print:p-0 lg:p-6">
+        <main className={`flex-1 overflow-y-auto p-4 print:overflow-visible print:p-0 ${comptable ? "bg-[#f5f6f8] lg:px-8 lg:py-7" : "lg:p-6"}`}>
           <Outlet />
         </main>
       </div>

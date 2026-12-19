@@ -1,6 +1,8 @@
 import { telechargerFichier, useDocuments } from "@/api/documents.api";
 import api from "@/api/axios";
+import { espaceDe } from "@/lib/navigation";
 import { dateCourte } from "@/lib/format";
+import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -30,6 +32,7 @@ const couleurFormat = (f) =>
   ({ PDF: "bg-[#b03a2e]", DOCX: "bg-[#2c5aa0]", XLSX: "bg-[#4a7c2f]", ZIP: "bg-[#5b6678]" })[f] ?? "bg-[#5b6678]";
 
 export default function DocumentsPage() {
+  const roles = useAuthStore((s) => s.user?.roles);
   const { data: documents = [], isLoading, isError } = useDocuments();
   const { data: projets = [] } = useQuery({
     queryKey: ["projets"],
@@ -81,7 +84,7 @@ export default function DocumentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-gray-500">Espace RP › Documents</p>
+          <p className="text-sm text-gray-500">{espaceDe(roles)} › Documents</p>
           <h1 className="text-2xl font-bold text-gray-900">Documents</h1>
         </div>
         <Link to="/documents/nouveau" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">

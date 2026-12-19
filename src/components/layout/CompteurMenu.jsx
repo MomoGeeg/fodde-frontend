@@ -3,6 +3,7 @@ import { rapportsBailleursApi } from "@/api/rapportsBailleurs";
 import { useAValider } from "@/api/circuits";
 import { useValidationsRAF } from "@/api/validationsRAF";
 import { useAbsentsDuJour } from "@/api/presences";
+import { useCompta } from "@/api/comptabilite";
 
 /** Rapports aux bailleurs à produire dont l'échéance tombe dans les 30 jours ou est dépassée. */
 function useRapportsAProduire() {
@@ -50,11 +51,18 @@ function CompteurAbsents() {
   return <Pastille nombre={data} />;
 }
 
+/** Demandes à intégrer et lignes à payer (menu du comptable). */
+function CompteurComptable({ cle }) {
+  const { data } = useCompta("/compteurs", null, { staleTime: 60_000 });
+  return <Pastille nombre={data?.[cle]} />;
+}
+
 /** Compteur affiché à droite d'une entrée du menu (`compteur` de l'entrée). */
 export default function CompteurMenu({ cle }) {
   if (cle === "aValider") return <CompteurAValider />;
   if (cle === "validationsRAF") return <CompteurValidations />;
   if (cle === "rapportsAProduire") return <CompteurRapports />;
   if (cle === "absentsDuJour") return <CompteurAbsents />;
+  if (cle === "appelsAPreparer" || cle === "decaissementsAPayer") return <CompteurComptable cle={cle} />;
   return null;
 }

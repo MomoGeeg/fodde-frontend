@@ -2,6 +2,7 @@ import api from "@/api/axios";
 import { STATUTS_ACQUISITION } from "@/api/acquisitions";
 import { useMissions } from "@/api/missions";
 import { dateCourte, montant } from "@/lib/format";
+import { espaceDe } from "@/lib/navigation";
 import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -86,7 +87,7 @@ export default function MesDemandes() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-gray-500">Espace RP › Mes demandes</p>
+          <p className="text-sm text-gray-500">{espaceDe(user?.roles)} › Mes demandes</p>
           <h1 className="text-2xl font-bold text-gray-900">Mes demandes</h1>
         </div>
         {onglet === "MISSIONS" ? (

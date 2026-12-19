@@ -32,7 +32,7 @@ const dansJours = (n) => {
 
 /** Demandes qui attendent la décision du SE, et les missions (pour le terrain). */
 async function chargerSE() {
-  const [depenses, missions, allocations, documents, alertes, depensesMois, acquisitions] = await Promise.all([
+  const [depenses, missions, allocations, documents, alertes, depensesMois, acquisitions, moteur] = await Promise.all([
     liste("/api/depenses?statut=EN_APPROBATION_SE"),
     liste("/api/missions"),
     liste("/api/allocations/en-validation"),
@@ -43,6 +43,7 @@ async function chargerSE() {
       .then((r) => r.data?.total ?? 0)
       .catch(() => null),
     liste("/api/acquisitions"),
+    liste("/api/circuits/a-valider/detail"),
   ]);
   return {
     depenses,
@@ -52,6 +53,7 @@ async function chargerSE() {
     alertes: alertes.filter((a) => !a.lue),
     depensesMois,
     bons: acquisitions.filter((a) => a.statut === "BON_COMMANDE" && !a.conformeDe),
+    bonsCompta: moteur.filter((m) => m.type === "ACHAT" && m.branche),
   };
 }
 
@@ -86,12 +88,20 @@ export default function TableauDeBordSE() {
   const se = useQuery({ queryKey: ["accueil", "se"], queryFn: chargerSE, staleTime: 60_000 });
   const { data: employes = [], isLoading: chargeEmployes } = useEmployes();
   const { data: conges = [] } = useConges();
-  const d = se.data ?? { depenses: [], missions: [], allocations: [], documents: [], alertes: [], depensesMois: null, bons: [] };
+  const d = se.data ?? { depenses: [], missions: [], allocations: [], documents: [], alertes: [], depensesMois: null, bons: [], bonsCompta: [] };
 
   const aujourdhui = iso(new Date());
 
   // ── À valider ─────────────────────────────────────────────────────────────
   const aValider = [
+    ...d.bonsCompta.map((b) => ({
+      id: `bon-${b.demandeId}`,
+      lien: `/comptabilite/bons/${b.demandeId}`,
+      type: "Bon de commande",
+      titre: b.detail?.objet ?? b.detail?.ref,
+      detail: [b.detail?.ref, b.detail?.demandeur, b.detail?.projet].filter(Boolean).join(" · "),
+      montant: b.detail?.montant,
+    })),
     ...d.bons.map((a) => ({
       id: `bc-${a.id}`,
       lien: `/acquisitions/${a.id}`,

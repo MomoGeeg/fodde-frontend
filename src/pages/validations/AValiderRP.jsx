@@ -1,13 +1,12 @@
 import { useAcquisitions } from "@/api/acquisitions";
+import api from "@/api/axios";
 import { sousActivitesApi } from "@/api/sousActivites";
 import { ilYA, joursDepuis, montantSA } from "@/lib/sousActivite";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-// Sources pas encore branchées : appels de fonds et rapports d'activité à valider par le RP.
-// Les onglets sont là, vides, en attendant leur circuit.
-const APPELS_DE_FONDS = [];
+// Source pas encore branchée : rapports d'activité à valider par le RP (onglet vide en attendant son circuit).
 const RAPPORTS_ACTIVITE = [];
 
 const ONGLETS = [
@@ -32,6 +31,25 @@ export default function AValiderRP() {
     queryFn: () => sousActivitesApi.liste({ onglet: "A_VALIDER" }),
   });
   const acquisitions = useAcquisitions();
+  const moteur = useQuery({
+    queryKey: ["circuits", "a-valider", "detail"],
+    queryFn: () => api.get("/api/circuits/a-valider/detail").then((r) => (Array.isArray(r.data) ? r.data : [])),
+  });
+  const lignesAF = (moteur.data ?? [])
+    .filter((d) => d.type === "APPEL_DE_FONDS" && d.branche)
+    .map((d) => ({
+      cle: `af-${d.demandeId}`,
+      type: "Appel de fonds",
+      ref: d.detail?.ref ?? "·",
+      intitule: d.detail?.objet ?? "Appel de fonds",
+      projetCode: d.detail?.projet,
+      projetDetail: null,
+      demandeur: d.detail?.demandeur,
+      demandeurRole: null,
+      montant: d.detail?.montant,
+      date: d.detail?.recue,
+      lien: `/comptabilite/appels/${d.demandeId}`,
+    }));
 
   const lignesSA = (sousActivites.data?.lignes ?? []).map((l) => ({
     cle: `sa-${l.id}`,
@@ -63,18 +81,18 @@ export default function AValiderRP() {
       lien: `/acquisitions/${a.id}`,
     }));
 
-  const toutes = [...lignesSA, ...lignesAcq].sort((x, y) => (x.date ?? "").localeCompare(y.date ?? ""));
+  const toutes = [...lignesSA, ...lignesAcq, ...lignesAF].sort((x, y) => (x.date ?? "").localeCompare(y.date ?? ""));
   const projets = [...new Set(toutes.map((l) => l.projetCode).filter(Boolean))].sort();
 
   const lignes = toutes
-    .filter((l) => (onglet === "TOUTES" || l.type === "Sous-activité") && onglet !== "APPELS_DE_FONDS" && onglet !== "RAPPORTS_ACTIVITE")
+    .filter((l) => onglet === "TOUTES" || l.type === { SOUS_ACTIVITES: "Sous-activité", APPELS_DE_FONDS: "Appel de fonds" }[onglet])
     .filter((l) => !projet || l.projetCode === projet)
     .filter((l) => {
       const q = recherche.trim().toLowerCase();
       return !q || [l.ref, l.intitule, l.demandeur, l.projetCode].some((v) => v?.toLowerCase().includes(q));
     });
 
-  const chargement = sousActivites.isLoading || acquisitions.isLoading;
+  const chargement = sousActivites.isLoading || acquisitions.isLoading || moteur.isLoading;
 
   return (
     <div className="space-y-6">
@@ -87,7 +105,7 @@ export default function AValiderRP() {
         <div className="flex gap-6 overflow-x-auto border-b border-gray-200 px-6">
           {ONGLETS.map((o) => {
             const actif = onglet === o.cle;
-            const nombre = { TOUTES: toutes.length, SOUS_ACTIVITES: lignesSA.length, APPELS_DE_FONDS: APPELS_DE_FONDS.length, RAPPORTS_ACTIVITE: RAPPORTS_ACTIVITE.length }[o.cle];
+            const nombre = { TOUTES: toutes.length, SOUS_ACTIVITES: lignesSA.length, APPELS_DE_FONDS: lignesAF.length, RAPPORTS_ACTIVITE: RAPPORTS_ACTIVITE.length }[o.cle];
             return (
               <button
                 key={o.cle}
