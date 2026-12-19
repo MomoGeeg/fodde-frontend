@@ -12,7 +12,7 @@ function Code({ libelle, valeur, enregistrer }) {
       maxLength={20}
       onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       onBlur={(e) => e.target.value.trim() !== (valeur ?? "") && enregistrer(e.target.value.trim())}
-      className={`!h-[34px] max-w-40 ${valeur ? "" : "border-[#c0392b]"}`}
+      className={`!h-[34px] max-w-40 ${valeur ? "" : "!border-[#c0392b]"}`}
     />
   );
 }
@@ -40,16 +40,20 @@ export default function ParametresComptaPage() {
             </Tableau>
           </Carte>
           <div className="space-y-4">
-            <Carte titre="Tranches et virements">
+            <Carte titre="Opérations sans ligne budgétaire">
               <Tableau colonnes={[{ label: "Opération" }, { ...colonne, label: "Compte Sage" }]}>
-                <Ligne>
-                  <Cellule gras>Tranches reçues</Cellule>
-                  <Cellule><Code libelle="Compte Sage des tranches" valeur={p.compteTranches} enregistrer={garder("TRANCHES")} /></Cellule>
-                </Ligne>
-                <Ligne>
-                  <Cellule gras>Virements entre comptes</Cellule>
-                  <Cellule><Code libelle="Compte Sage des virements" valeur={p.compteVirements} enregistrer={garder("VIREMENTS")} /></Cellule>
-                </Ligne>
+                {[
+                  ["Tranches reçues", "TRANCHES", p.compteTranches],
+                  ["Virements entre comptes", "VIREMENTS", p.compteVirements],
+                  ["Charges sociales", "CHARGES_SOCIALES", p.compteChargesSociales],
+                  ["Frais bancaires", "FRAIS_BANCAIRES", p.compteFraisBancaires],
+                  ["Autres opérations", "AUTRES", p.compteAutres],
+                ].map(([libelle, type, valeur]) => (
+                  <Ligne key={type}>
+                    <Cellule gras>{libelle}</Cellule>
+                    <Cellule><Code libelle={`Compte Sage : ${libelle}`} valeur={valeur} enregistrer={garder(type)} /></Cellule>
+                  </Ligne>
+                ))}
               </Tableau>
             </Carte>
             {[["Journaux", "Compte", "JOURNAL", p.journaux], ["Codes analytiques", "Projet", "PROJET", p.projets]].map(([titre, libelle, type, lignes]) => (

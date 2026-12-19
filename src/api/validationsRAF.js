@@ -18,6 +18,8 @@ export const TYPES_VALIDATION = [
   { cle: "PROGRAMME", label: "Programmes" },
   { cle: "SOUS_ACTIVITE", label: "Sous-activités" },
   { cle: "PRESENCE", label: "Justificatifs" },
+  { cle: "APPEL_DE_FONDS", label: "Appels de fonds" },
+  { cle: "ACHAT", label: "Bons de commande" },
 ];
 
 const LIBELLE_TYPE = {
@@ -28,12 +30,16 @@ const LIBELLE_TYPE = {
   PROGRAMME: "Programme",
   SOUS_ACTIVITE: "Sous-activité",
   PRESENCE: "Justificatif de présence",
+  APPEL_DE_FONDS: "Appel de fonds",
+  ACHAT: "Bon de commande",
 };
 
 /** Circuits branchés sur le moteur : leur liste vient de CircuitValidationService, jamais des anciennes règles. */
 const LIENS_MOTEUR = {
   SOUS_ACTIVITE: (id) => `/activites/${id}`,
   PRESENCE: (id) => `/presences/justificatifs/${id}`,
+  APPEL_DE_FONDS: (id) => `/comptabilite/appels/${id}`,
+  ACHAT: (id) => `/comptabilite/bons/${id}`,
 };
 
 /**

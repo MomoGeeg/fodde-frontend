@@ -2,6 +2,17 @@ import AppLayout from "@/components/layout/AppLayout";
 import RequireRole from "@/components/shared/RequireRole";
 import { ACCES, ACCUEIL_ADMIN, R, estAdminSeul, estRAFSeul } from "@/lib/navigation";
 import AccueilPage from "@/pages/accueil/AccueilPage";
+import AppelFondsFiche from "@/pages/comptabilite/AppelFondsFiche";
+import AppelsFondsPage from "@/pages/comptabilite/AppelsFondsPage";
+import BonFiche from "@/pages/comptabilite/BonFiche";
+import BonsPage from "@/pages/comptabilite/BonsPage";
+import DecaissementsPage from "@/pages/comptabilite/DecaissementsPage";
+import ExportSagePage from "@/pages/comptabilite/ExportSagePage";
+import MouvementsPage from "@/pages/comptabilite/MouvementsPage";
+import ParametresComptaPage from "@/pages/comptabilite/ParametresComptaPage";
+import ProformaFiche from "@/pages/comptabilite/ProformaFiche";
+import ProformasPage from "@/pages/comptabilite/ProformasPage";
+import RapprochementPage from "@/pages/comptabilite/RapprochementPage";
 import { BailleurFichePage, BailleurFormPage, BailleursPage, FinancementFormPage } from "@/pages/bailleurs/BailleursPages";
 import { IndicateurFichePage, IndicateurFormPage, IndicateursPage } from "@/pages/indicateurs/IndicateursPages";
 import { GESTIONNAIRES_INDICATEURS } from "@/api/indicateurs";
@@ -130,7 +141,27 @@ export default function AppRoutes() {
             <Route path="projets/:id" element={<ProjetDetail />} />
             <Route path="projets/:id/edit" element={<ProjetForm />} />
             <Route path="activites" element={<ActivitesList />} />
+          </Route>
+          {/* Fiche lue aussi par le comptable : pièce d'un appel de fonds. */}
+          <Route element={<Acces roles={[...ACCES.projets, R.COMPTABLE]} />}>
             <Route path="activites/:id" element={<SousActiviteFiche />} />
+          </Route>
+
+          {/* ── Comptabilité ────────────────────────────────── */}
+          <Route element={<Acces roles={ACCES.comptabilite} />}>
+            <Route path="comptabilite/appels" element={<AppelsFondsPage />} />
+            <Route path="comptabilite/decaissements" element={<DecaissementsPage />} />
+            <Route path="comptabilite/proformas" element={<ProformasPage />} />
+            <Route path="comptabilite/proformas/:id" element={<ProformaFiche />} />
+            <Route path="comptabilite/bons" element={<BonsPage />} />
+            <Route path="comptabilite/mouvements" element={<MouvementsPage />} />
+            <Route path="comptabilite/rapprochement" element={<RapprochementPage />} />
+            <Route path="comptabilite/sage" element={<ExportSagePage />} />
+            <Route path="comptabilite/parametres" element={<ParametresComptaPage />} />
+          </Route>
+          <Route element={<Acces roles={ACCES.fichesComptabilite} />}>
+            <Route path="comptabilite/appels/:id" element={<AppelFondsFiche />} />
+            <Route path="comptabilite/bons/:id" element={<BonFiche />} />
           </Route>
 
           {/* ── Finances ────────────────────────────────────── */}

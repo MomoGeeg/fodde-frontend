@@ -114,6 +114,25 @@ export function Onglets({ options, valeur, changer, filet = true }) {
   );
 }
 
+/** Choix exclusif de 34 px ; l'option active est noire. options : [{cle, label}]. */
+export function Segments({ options, valeur, changer, libelle }) {
+  return (
+    <div role="group" aria-label={libelle} className="inline-flex h-[34px] max-w-full overflow-x-auto rounded-lg border border-[#d6dce5] bg-white">
+      {options.map((o) => (
+        <button
+          key={o.cle}
+          type="button"
+          aria-pressed={valeur === o.cle}
+          onClick={() => changer(o.cle)}
+          className={`whitespace-nowrap px-3 text-[13px] ${valeur === o.cle ? "bg-[#1a1a1a] font-semibold text-white" : "text-[#1c2433] hover:bg-[#f7f8fa]"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Tableau 13 px. colonnes : [{label, droite, className}] ; un enfant par ligne (<Ligne>). */
 export function Tableau({ colonnes, vide, children }) {
   return (
@@ -194,7 +213,7 @@ export function Fenetre({ titre, fermer, action, libelleAction, inactif, childre
     return () => window.removeEventListener("keydown", touche);
   }, [fermer]);
   return (
-    <div className="font-inter fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(26,26,26,0.25)] p-4 sm:py-20" role="dialog" aria-modal="true" aria-label={titre}>
+    <div className="font-inter fixed inset-0 z-50 flex lg:left-[248px] items-start justify-center overflow-y-auto bg-[rgba(26,26,26,0.25)] p-4 sm:py-20" role="dialog" aria-modal="true" aria-label={titre}>
       <form
         className="w-full max-w-[560px] rounded-[14px] bg-white p-6 text-[#1c2433] shadow-[0_16px_40px_rgba(26,26,26,0.18)]"
         onSubmit={(e) => {

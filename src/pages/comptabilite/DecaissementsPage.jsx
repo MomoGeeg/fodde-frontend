@@ -1,9 +1,8 @@
 import { formulaire, ouvrirPiece, useAction, useCompta } from "@/api/comptabilite";
 import { francs, jourMois } from "@/lib/tresorerieFormats";
-import { Segments } from "@/pages/tresorerie/commun";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Attente, Bouton, Carte, Cellule, Champ, Depot, Double, Fenetre, Ligne, Liste, Onglets, Page, Pastille, Saisie, Tableau } from "./commun";
+import { Attente, Bouton, Carte, Cellule, Champ, Depot, Double, Fenetre, Ligne, Liste, Onglets, Page, Pastille, Saisie, Segments, Tableau } from "./commun";
 import { MODES, aujourdhui, nomCompte } from "./formats";
 
 const REFERENCE = { ESPECES: "N° de décharge", CHEQUE: "N° de chèque", VIREMENT: "Référence du virement" };

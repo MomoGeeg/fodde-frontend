@@ -1,9 +1,8 @@
 import { useAction, useCompta } from "@/api/comptabilite";
 import { francs, jourMois } from "@/lib/tresorerieFormats";
-import { Segments } from "@/pages/tresorerie/commun";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Attente, Bouton, Carte, Cellule, Double, Ligne, Onglets, Page, Pastille, Tableau } from "./commun";
+import { Attente, Bouton, Carte, Cellule, Double, Ligne, Onglets, Page, Pastille, Segments, Tableau } from "./commun";
 import { STATUTS_APPEL, dateFr, nomCompte } from "./formats";
 
 const ONGLETS = [

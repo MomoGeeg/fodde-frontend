@@ -29,6 +29,8 @@ import {
   Users,
   Clock,
   CalendarCheck,
+  List,
+  Upload,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -73,6 +75,9 @@ export const ACCES = {
   logistique: [R.LOG, R.RAF, R.SE, R.ADMIN],
   saisieLogistique: [R.LOG, R.ADMIN],
   administration: [R.ADMIN],
+  comptabilite: [R.COMPTABLE, R.RAF, R.ADMIN],
+  /** Fiches lues aussi par les valideurs : RP (appels de fonds) et Directeur exécutif (bons). */
+  fichesComptabilite: [R.COMPTABLE, R.RAF, R.ADMIN, R.RP, R.SE],
   /** Le coordonnateur (chef de projet) valide le suivi de ses animateurs. */
   terrain: [R.TT, R.SUP, R.ANIM, R.CP, R.RP, R.ADMIN],
   superviseur: [R.SUP, R.CP, R.RP, R.ADMIN],
@@ -250,6 +255,45 @@ const NAVIGATION_RAF = [
   },
 ];
 
+// Menu du comptable (maquette « Espace Comptabilité », 19/12/2026). `blanc` = groupe sans titre, détaché par un simple espace.
+const NAVIGATION_COMPTABLE = [
+  { items: [{ label: "Accueil", path: "/", icon: Home, exact: true }] },
+  {
+    titre: "À traiter",
+    items: [
+      { label: "Appels de fonds", path: "/comptabilite/appels", icon: File, compteur: "appelsAPreparer" },
+      { label: "Décaissements", path: "/comptabilite/decaissements", icon: CircleDollarSign, compteur: "decaissementsAPayer" },
+    ],
+  },
+  {
+    titre: "Achats",
+    items: [
+      { label: "Pro forma", path: "/comptabilite/proformas", icon: ClipboardList },
+      { label: "Bons de commande", path: "/comptabilite/bons", icon: List },
+    ],
+  },
+  {
+    titre: "Trésorerie",
+    items: [
+      { label: "Mouvements et virements", path: "/comptabilite/mouvements", icon: Landmark },
+      { label: "Rapprochement bancaire", path: "/comptabilite/rapprochement", icon: Check },
+    ],
+  },
+  { titre: "Comptabilité", items: [{ label: "Export Sage", path: "/comptabilite/sage", icon: Upload }] },
+  { titre: "Demandes", items: [{ label: "Mes demandes", path: "/mes-demandes", icon: Send }] },
+  {
+    blanc: true,
+    items: [
+      { label: "Documents", path: "/documents", icon: File, exact: true },
+      { label: "Paramètres", path: "/comptabilite/parametres", icon: Settings },
+    ],
+  },
+];
+
+/** Vrai pour le comptable sans rôle de la RAF, de direction, de programmes ni d'administration. */
+export const estComptableSeul = (userRoles = []) =>
+  aAcces(userRoles, [R.COMPTABLE]) && !aAcces(userRoles, [R.RAF, R.SE, R.RP, R.ADMIN]);
+
 /** Menu sans les entrées dont la page n'existe pas encore, ni les sections devenues vides. */
 const sansPagesAbsentes = (menu) =>
   menu
@@ -337,6 +381,7 @@ export function menuPour(userRoles = []) {
   if (aAcces(userRoles, [R.RP]) && !aAcces(userRoles, [R.SE, R.RAF, R.RH, R.COMPTABLE, R.LOG, R.ADMIN])) {
     return NAVIGATION_RP;
   }
+  if (estComptableSeul(userRoles)) return NAVIGATION_COMPTABLE;
   if (estRAFSeul(userRoles)) return sansPagesAbsentes(NAVIGATION_RAF);
   const menu = NAVIGATION.map((section) => ({
     ...section,
@@ -359,7 +404,7 @@ function regrouperApresDemandes(menu) {
 /** Libellé de la page courante (entrée de menu la plus précise qui correspond). */
 export function titrePage(pathname) {
   let meilleur = null;
-  for (const section of [...NAVIGATION, ...sansPagesAbsentes(NAVIGATION_RAF).slice(1)]) {
+  for (const section of [...NAVIGATION, ...sansPagesAbsentes(NAVIGATION_RAF).slice(1), ...NAVIGATION_COMPTABLE.slice(1)]) {
     for (const item of section.items) {
       const chemin = item.path.split("?")[0];
       const correspond = chemin === "/" ? pathname === "/" : pathname === chemin || pathname.startsWith(chemin + "/");
@@ -368,6 +413,12 @@ export function titrePage(pathname) {
   }
   return meilleur?.label ?? "";
 }
+
+/** Nom de l'espace affiché dans le fil d'Ariane des pages communes. */
+export const espaceDe = (userRoles = []) => {
+  if (estComptableSeul(userRoles)) return "Espace Comptabilité";
+  return estRAFSeul(userRoles) ? "Espace RAF" : "Espace RP";
+};
 
 /** Libellés lisibles des rôles (affichés sous le nom de l'utilisateur). */
 export const LIBELLES_ROLES = {

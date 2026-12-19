@@ -1,7 +1,7 @@
 // Accueil du comptable : chiffres, demandes à traiter, alertes, décaissements par projet et soldes.
 import { useCompta } from "@/api/comptabilite";
 import { couleurCompte } from "@/lib/comptesTresorerie";
-import { MOIS_LONGS, francs, jourMois, m1 } from "@/lib/tresorerieFormats";
+import { francs, jourMois, m1 } from "@/lib/tresorerieFormats";
 import {
   Attente, Bouton, Carte, Cellule, Double, GrilleKpi, Kpi, Ligne, Onglets, Page, Pastille, PointCompte, Tableau,
 } from "@/pages/comptabilite/commun";
@@ -121,7 +121,7 @@ export default function TableauDeBordComptable() {
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Carte
-          titre={`Décaissements par projet · ${MOIS_LONGS[Number((t.moisDecaissements ?? "").slice(5, 7)) - 1] ?? ""}`}
+          titre={`Décaissements par projet · ${t.moisDecaissements}`}
           droite={<b className="text-sm">{millions(totalProjets)}</b>}
         >
           {t.decaissementsParProjet.length === 0 ? (

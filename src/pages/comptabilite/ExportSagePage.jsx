@@ -22,7 +22,7 @@ export default function ExportSagePage() {
   const [generation, setGeneration] = useState(false);
   const requete = useCompta("/sage", { mois });
   const s = requete.data;
-  const dans = (cle) => (s?.lignes ?? []).filter((l) => cle === "TOUTES" || l.etat === cle);
+  const dans = (cle) => [...(s?.lignes ?? [])].reverse().filter((l) => cle === "TOUTES" || l.etat === cle);
   const lignes = dans(onglet);
 
   const generer = async () => {

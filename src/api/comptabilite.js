@@ -61,7 +61,8 @@ export async function exporterSage(mois) {
   const url = URL.createObjectURL(data);
   const a = document.createElement("a");
   a.href = url;
-  a.download = /filename="?([^";]+)"?/.exec(headers["content-disposition"] ?? "")?.[1] ?? `sage-${mois}.csv`;
+  const nom = /filename\*=UTF-8''([^;]+)/i.exec(headers["content-disposition"] ?? "")?.[1];
+  a.download = nom ? decodeURIComponent(nom) : `export-sage-${mois}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

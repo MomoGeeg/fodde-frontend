@@ -1,10 +1,11 @@
 import { estATraiter } from "@/api/acquisitions";
 import api from "@/api/axios";
-import { R, aAcces, estTerrain, sansDemandesTerrain } from "@/lib/navigation";
+import { R, aAcces, estComptableSeul, estTerrain, sansDemandesTerrain } from "@/lib/navigation";
 import useAuthStore from "@/stores/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
+import TableauDeBordComptable from "./TableauDeBordComptable";
 import TableauDeBordRH from "./TableauDeBordRH";
 import TableauDeBordRP from "./TableauDeBordRP";
 import TableauDeBordRAF from "./TableauDeBordRAF";
@@ -175,6 +176,7 @@ export default function AccueilPage() {
   const { user } = useAuthStore();
   const roles = user?.roles ?? [];
   const estRAF = aAcces(roles, [R.RAF]) && !aAcces(roles, [R.SE, R.RP]);
+  if (estComptableSeul(roles)) return <TableauDeBordComptable />;
   return estRAF ? <TableauDeBordRAF /> : <AccueilCommun />;
 }
 

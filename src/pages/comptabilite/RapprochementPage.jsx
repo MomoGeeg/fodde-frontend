@@ -1,8 +1,7 @@
 import { useAction, useCompta } from "@/api/comptabilite";
 import { TIRET, francs, jourMois } from "@/lib/tresorerieFormats";
-import { Segments } from "@/pages/tresorerie/commun";
 import { useState } from "react";
-import { Attente, Bouton, Carte, Cellule, Ligne, Montant, NavMois, Page, Tableau } from "./commun";
+import { Attente, Bouton, Carte, Cellule, Ligne, Montant, NavMois, Page, Segments, Tableau } from "./commun";
 import { pdfRapprochement } from "./documents";
 import { dateFr, decaler, moisCourant, nomCompte } from "./formats";
 
@@ -129,22 +128,32 @@ function Rapprochement({ compte, mois, changerMois, segments }) {
   );
 }
 
-export default function RapprochementPage() {
-  const { data: comptes, ...requete } = useCompta("/comptes");
-  const [compteId, setCompte] = useState(null);
-  const [mois, setMois] = useState(null);
-  if (!comptes?.length) return <Page fil={[{ label: "Rapprochement bancaire" }]} titre="Rapprochement bancaire"><Attente requete={requete} /></Page>;
-  // À l'ouverture : le premier compte en écart, sinon le premier de la liste.
-  const compte = comptes.find((c) => c.id === compteId) ?? comptes.find((c) => c.ecart != null) ?? comptes[0];
+/** Compte et mois choisis à l'ouverture (premier compte en écart), puis gardés : enregistrer ou valider ne change pas de page. */
+function ChoixCompte({ comptes }) {
+  const [choix, setChoix] = useState(() => {
+    const c = comptes.find((x) => x.ecart != null) ?? comptes[0];
+    return { id: c.id, mois: moisARapprocher(c) };
+  });
+  const compte = comptes.find((c) => c.id === choix.id) ?? comptes[0];
   return (
     <Rapprochement
       compte={compte}
-      mois={mois ?? moisARapprocher(compte)}
-      changerMois={(m) => {
-        setCompte(compte.id);
-        setMois(m);
-      }}
-      segments={<Segments libelle="Compte" valeur={compte.id} changer={(id) => { setCompte(id); setMois(null); }} options={comptes.map((c) => ({ cle: c.id, label: c.nom }))} />}
+      mois={choix.mois}
+      changerMois={(mois) => setChoix({ id: compte.id, mois })}
+      segments={
+        <Segments
+          libelle="Compte"
+          valeur={compte.id}
+          changer={(id) => setChoix({ id, mois: moisARapprocher(comptes.find((c) => c.id === id)) })}
+          options={comptes.map((c) => ({ cle: c.id, label: c.nom }))}
+        />
+      }
     />
   );
+}
+
+export default function RapprochementPage() {
+  const requete = useCompta("/comptes");
+  if (!requete.data?.length) return <Page fil={[{ label: "Rapprochement bancaire" }]} titre="Rapprochement bancaire"><Attente requete={requete} /></Page>;
+  return <ChoixCompte comptes={requete.data} />;
 }

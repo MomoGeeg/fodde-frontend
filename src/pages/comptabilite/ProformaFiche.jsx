@@ -86,13 +86,14 @@ function CreerBon({ p, offre, fermer }) {
   const [champs, setChamps] = useState({ referenceBailleur: "", dateLivraison: "", lieuLivraison: "", modalitesPaiement: "" });
   const creation = useAction({ succes: "Bon de commande soumis à la validation", apres: (r) => navigate(`/comptabilite/bons/${r.id}`) });
   const total = p.articles.reduce((s, a) => s + Number(a.quantite) * Number(prix[a.ordre] || 0), 0);
+  const depasse = total > Number(offre.montant);
   const champ = (cle) => ({ value: champs[cle], onChange: (e) => setChamps({ ...champs, [cle]: e.target.value }) });
   return (
     <Fenetre
       titre="Créer le bon de commande"
       fermer={fermer}
       libelleAction="Créer le bon de commande"
-      inactif={p.articles.some((a) => !prix[a.ordre]) || total <= 0 || creation.isPending}
+      inactif={p.articles.some((a) => !prix[a.ordre]) || total <= 0 || depasse || creation.isPending}
       action={() =>
         creation.mutate({
           chemin: `/proformas/${p.id}/bon-commande`,
@@ -117,7 +118,7 @@ function CreerBon({ p, offre, fermer }) {
           <Cellule gras>Total TTC</Cellule>
           <Cellule>{""}</Cellule>
           <Cellule>{""}</Cellule>
-          <Cellule droite className={`font-bold ${total && total !== Number(offre.montant) ? "text-[#a33a2b]" : ""}`}>{francs(total)}</Cellule>
+          <Cellule droite className={`font-bold ${depasse ? "text-[#a33a2b]" : ""}`}>{francs(total)}</Cellule>
         </tr>
       </Tableau>
       <div className="grid gap-3 min-[480px]:grid-cols-2">
@@ -186,7 +187,7 @@ function Comparatif({ p }) {
         ))}
       </Tableau>
       <Champ libelle="Motif du choix" className="mt-3">
-        <Saisie value={motif} maxLength={500} disabled={ferme} onChange={(e) => setMotif(e.target.value)} onBlur={() => garder(offre, motif)} className={motifManquant ? "border-[#c0392b]" : ""} />
+        <Saisie value={motif} maxLength={500} disabled={ferme} onChange={(e) => setMotif(e.target.value)} onBlur={() => garder(offre, motif)} className={motifManquant ? "!border-[#c0392b]" : ""} />
       </Champ>
       {p.motifRenvoi && <p className="mt-3 text-[13px] font-semibold text-[#a33a2b]">Bon de commande renvoyé : {p.motifRenvoi}</p>}
       <div className="mt-3 flex justify-end">

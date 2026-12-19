@@ -1,9 +1,8 @@
 import { formulaire, useAction, useCompta } from "@/api/comptabilite";
 import { couleurCompte } from "@/lib/comptesTresorerie";
 import { francs, jourMois } from "@/lib/tresorerieFormats";
-import { Segments } from "@/pages/tresorerie/commun";
 import { useState } from "react";
-import { Attente, Bouton, Carte, Cellule, Champ, Depot, Fenetre, Ligne, Liste, Montant, Page, Pastille, PointCompte, Saisie, Tableau } from "./commun";
+import { Attente, Bouton, Carte, Cellule, Champ, Depot, Fenetre, Ligne, Liste, Montant, Page, Pastille, PointCompte, Saisie, Segments, Tableau } from "./commun";
 import { aujourdhui, bornes, decaler, libelleMois, moisCourant, nomCompte } from "./formats";
 
 const TAILLE = 10;
